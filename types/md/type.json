@@ -1,0 +1,7 @@
+{
+  "type": "md",
+  "title": "MD（分子動力学）",
+  "codes": "LAMMPS, GROMACS, その他古典 MD/MLIP-MD",
+  "description": "MD（分子動力学）の exp 計画・input 作成・OpenPBS 実行・平衡化/統計収束検証・解析",
+  "keywords": ["simulation", "molecular-dynamics", "md", "lammps", "gromacs", "openpbs"]
+}

@@ -1,0 +1,58 @@
+# simulation-workbench（開発者向け）
+
+シミュレーション用プラグイン集。種別ごとに 1 プラグイン（`sim-<type>`）を、**Claude Code 用と Codex 用で別々のプラグインとして**公開する。共通コアは各プラグインに同梱する。
+
+## 構成
+| パス | 内容 | 編集 |
+|---|---|---|
+| `core/skills/<phase>/SKILL.md` | スキルのテンプレート（`{{type}}`, `{{title}}`, `{{codes}}` を置換） | ✓ |
+| `core/references/` | 共通規約: phase・exp/job/run・検証 V0–V7・失敗の型（`failures.md`）・ガードレール（`guardrails.md`）・物理的妥当性（`physical-validity.md`）・OpenPBS・比較 | ✓ |
+| `core/guardrails.json` | 全種別共通の組み込みガードレール（`core.` 接頭辞）→ プラグインの `references/core/guardrails.json` | ✓ |
+| `core/templates/` | metadata.yaml / README.md（exp 記録）/ job.yaml / submit.sh / ワークスペース用 AGENTS.md | ✓ |
+| `core/scripts/` | `simwb.py`（記録: new-exp/new-job/status/validate/index/guard/render、検証: conv/gci/blockavg/concat）, `simguard.py`（ガードレール実行器）, `pbs_guard.py`（hook）, `simcheck.py`（種別 `*_check.py` と simwb の共通判定モジュール。YAML 読み込み `load_yaml`・表読み込み `read_table`・物理的妥当性 `phys_*`） | ✓ |
+| `core/agents/`, `core/hooks/` | サブエージェント、hook（Claude 用 / Codex 用） | ✓ |
+| `types/<type>/` | `type.json` と種別固有の `overview/plan/input/run/check/analyze.md` | ✓ |
+| `types/<type>/guardrails.json` | 種別のガードレール（id は種別 prefix）→ プラグインの `references/type/guardrails.json` | ✓ |
+| `types/<type>/thresholds.json` | 判定の閾値の既定 → プラグインの `references/type/thresholds.json` | ✓ |
+| `types/<type>/schema.json` | metadata.yaml `system`・job.yaml `params`・推奨 QoI 名の schema → `references/type/schema.json` | ✓ |
+| `types/<type>/scripts/*.py` | 種別固有スクリプト（ログ解析・抽出）→ プラグインの `scripts/` | ✓ |
+| `types/<type>/templates/` | 種別固有テンプレート（input 雛形）→ プラグインの `templates/type/` | ✓ |
+| `plugins/claude/sim-<type>/.claude-plugin/plugin.json` | Claude 版の version・description（リリースの起点） | ✓ |
+| `plugins/codex/sim-<type>/.codex-plugin/plugin.json` | Codex 版の version・description・interface（リリースの起点） | ✓ |
+| `plugins/{claude,codex}/sim-<type>/` のその他 | 生成物 | ✗ |
+| `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` | 生成物 | ✗ |
+| `docs/phase-transitions.md` | 種別間の phase 遷移の比較 | ✓ |
+
+exp / job / run の分け方の規約は `core/references/units.md`。
+
+種別: `dft`, `md`, `dem`, `fem`, `cfd`, `phasefield`, `ca`。
+
+## 作業手順
+1. `core/` または `types/<type>/` を編集。
+2. `python3 scripts/build.py` で生成 → `python3 -m unittest discover -s tests`。
+3. 影響を受けるプラグインの manifest の `version` を上げて再 build。Claude 版と Codex 版の version は独立（片方だけの変更なら片方だけ上げる）。`core/` を変更した場合は両プラットフォームの全プラグインが対象。
+4. main に merge すると、release workflow が未作成のタグ `claude-sim-<type>-v<version>` / `codex-sim-<type>-v<version>` と GitHub Release を作る。
+
+## 規約
+- プラットフォーム差は `core/` のテンプレート内で `{{#claude}}…{{/claude}}` / `{{#codex}}…{{/codex}}` で書き分ける。Claude 版のみ: `agents/`（サブエージェント）, `hooks/hooks.json`。Codex 版のみ: ルートの `hooks.json`。
+- スキル名は `<verb>-<object>`（例 `plan-experiment`, `verify-inputs`, `discuss-results`）。種別名は入れない。複数プラグインを同時に入れた場合はプラグイン名の名前空間（`sim-dft:plan-experiment`）で区別され、description に種別名を入れて選択を助ける。
+- 全プラグインで同じスキル一式を持つ（種別差は references/type/ と scripts/・templates/type/ に置く）。
+- version は semver。破壊的変更（metadata.yaml / job.yaml のスキーマ・ディレクトリ規約の変更）は minor 以上（0.x の間は minor）。
+- スキル本文は手順とゲートに絞り、知識は `references/` に置く。SKILL.md からの参照は `../../references/...` の相対パス。
+- スクリプトは Python 標準ライブラリのみ（クラスタ環境で追加インストール不要にするため）。
+- 種別スクリプトは `types/<type>/scripts/<prefix>_*.py`（prefix: `dft` `md` `dem` `fem` `cfd` `pf`）。共有ヘルパー（`dft_common.py`, `md_common.py` など）を置いてよい。同ディレクトリの import は `sys.path.insert(0, <このファイルのディレクトリ>)` で行う。
+- `<prefix>_check.py` は共通呼び出し規約に従う: `python3 scripts/<prefix>_check.py <run_dir> [options]` → stdout に job.yaml の `verification:` に貼れる YAML、fail があれば exit 1、入力不正は exit 2。verdict は `pass | fail | n/a | unknown` のみ（`core/references/verification.md`）。fail 時は `failure:` ブロック（`core/references/failures.md`）も出す。
+- 種別スクリプトは `simcheck`（`core/scripts/simcheck.py`）を使う: `sys.path.insert(0, <このファイルのディレクトリ>)` の後 `import simcheck`。出力（`Verdict`/`Failure`/`emit`）・exit code・PBS 層の分類（`classify_pbs`）・閾値（`load_thresholds`）・schema 検証（`validate_schema`）を自前で実装しない。
+- 閾値は `types/<type>/thresholds.json`、schema は `types/<type>/schema.json`（形式は `core/references/verification.md`「閾値」、`conventions.md`「schema」）。コードに閾値を埋め込まない。
+- 判定はジョブ（`submit.sh`）に入れない。結果確認時（`verify-results`）に実行する。
+- ジョブスクリプト名は `submit.sh` 固定（`pbs_guard.py` の対象）。
+- テストは `tests/helpers.py` の `run_type_script(type, script, args)` で種別スクリプトを実行する（`core/scripts` を PYTHONPATH に追加）。
+- Claude/Codex の製品名をプラグイン名・スキル名に入れない。
+- **注意事項はガードレール化する**。「X に注意」と md に書くだけにしない。`types/<type>/guardrails.json`（共通は `core/guardrails.json`）に、ゲート（design/input/check/analyze）で実行されるルールとして書く。新しい注意事項を足すときは **md と guardrails.json の両方**（md = 理由と対処、json = 実行。相互に rule id / `ref` で指す）。自動化できるものは `script`（判定スクリプト）か `builtin`（`phys.*` など）、できないものだけ `manual`。
+- guardrails.json の形式: `{"rules": [{id, gate, severity: error|warn, summary, scope: exp|job|run, check: {script, args} | {manual} | {builtin, ...}, ref}]}`（`core/references/guardrails.md`）。判定スクリプトは **exit 0 = pass（n/a 含む）/ 1 = fail / 2 = unknown・入力不正**、stdout 1 行目 `PASS|FAIL|UNKNOWN: 要約`（`simcheck.guard_result`）。閾値は thresholds.json のキー（`tol` / `min_key` / `max_key`）、物理法則の定数（0, 1）だけリテラル可。placeholder `{exp_dir}` `{job_dir}` `{run_dir}` `{workspace}` `{params.<key>}` `{meta.<パス>}`。
+- 評価は `python3 scripts/simwb.py guard <exp_dir> --gate <gate>`。結果 `.guard/<gate>.json`、ack/waiver は metadata.yaml `guardrails`、hook が input ゲートを qsub の前提にする。build の lint が id・接頭辞・check 形式・script/ref/閾値キーの実在を検査する。
+- YAML は `simcheck.load_yaml` で読む（PyYAML 不要）。表（CSV/空白区切り）は `simcheck.read_table`。種別スクリプトで自前実装しない。基準 input への params 差し込みは `simwb.py render`（自前で実装しない）。
+- 検証手法を追加するときは `core/references/verification.md` の V0–V7 のどれに当たるかを決め、`types/<type>/check.md` の該当節に書く。
+
+## 新しい種別の追加
+`types/<new>/type.json` と 6 つの md、`thresholds.json`、`schema.json`、`guardrails.json` を作り build。`docs/phase-transitions.md` の比較表に列を追加。

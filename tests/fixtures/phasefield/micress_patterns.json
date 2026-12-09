@@ -1,0 +1,6 @@
+{"_note": "合成ログ用。実 MICRESS の文言ではない（外部化の確認用）",
+ "code": "micress",
+ "finished": ["^SYNTH-RUN END"],
+ "step": "^SYNTH-STEP t=(?P<t>\\S+) dt=(?P<dt>\\S+)",
+ "cutback": ["^SYNTH-CUT"],
+ "rules_extra": [{"regex": "SYNTH-TQ-FAIL", "category": "input", "subcategory": "parameter", "severity": "fail", "detail": "合成 TQ 失敗"}]}

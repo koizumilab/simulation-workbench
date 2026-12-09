@@ -1,0 +1,11 @@
+Time Step 1, time = 0.5, dt = 0.5
+ 0 Nonlinear |R| = 1.000000e+02
+ 1 Nonlinear |R| = 1.000000e-01
+ 2 Nonlinear |R| = 1.000000e-05
+ Solve Converged!
+Time Step 2, time = 1, dt = 0.5
+ 0 Nonlinear |R| = 5.000000e+01
+ 1 Nonlinear |R| = 5.000000e-02
+ 2 Nonlinear |R| = 5.000000e-07
+ Solve Converged!
+Finished Executing

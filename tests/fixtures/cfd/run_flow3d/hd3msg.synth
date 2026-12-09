@@ -1,0 +1,26 @@
+# SYNTHETIC FLOW-3D-like log for tests. Format is an assumption, NOT real FLOW-3D output.
+STEP cycle=1 t=1.100000e-04 dt=1.100000e-04
+STEP cycle=2 t=2.300000e-04 dt=1.200000e-04
+STEP cycle=3 t=3.600000e-04 dt=1.300000e-04
+STEP cycle=4 t=5.000000e-04 dt=1.400000e-04
+STEP cycle=5 t=6.500000e-04 dt=1.500000e-04
+SYNTH pressure iteration not converged
+STEP cycle=6 t=8.100000e-04 dt=1.600000e-04
+STEP cycle=7 t=9.800000e-04 dt=1.700000e-04
+SYNTH dt limited by stability
+STEP cycle=8 t=1.160000e-03 dt=1.800000e-04
+STEP cycle=9 t=1.350000e-03 dt=1.900000e-04
+STEP cycle=10 t=1.550000e-03 dt=2.000000e-04
+STEP cycle=11 t=1.760000e-03 dt=2.100000e-04
+STEP cycle=12 t=1.980000e-03 dt=2.200000e-04
+SYNTH pressure iteration not converged
+STEP cycle=13 t=2.210000e-03 dt=2.300000e-04
+STEP cycle=14 t=2.450000e-03 dt=2.400000e-04
+SYNTH dt limited by stability
+STEP cycle=15 t=2.700000e-03 dt=2.500000e-04
+STEP cycle=16 t=2.960000e-03 dt=2.600000e-04
+STEP cycle=17 t=3.230000e-03 dt=2.700000e-04
+STEP cycle=18 t=3.510000e-03 dt=2.800000e-04
+STEP cycle=19 t=3.800000e-03 dt=2.900000e-04
+STEP cycle=20 t=4.100000e-03 dt=3.000000e-04
+SYNTH run complete

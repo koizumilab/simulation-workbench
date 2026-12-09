@@ -1,0 +1,29 @@
+ vasp.6.3.2 (synthetic fixture)
+   NELM   =     60;   NELMIN=  2; NELMDL= -5     # of ELM steps
+   EDIFF  =   0.1E-05   stopping-criterion for ELM
+   IBRION =      -1    ionic relax
+   NSW    =     0    number of steps for IOM
+   ISIF   =      2    stress and relaxation
+   EDIFFG = -.200E-01   stopping-criterion for IOM
+   ISPIN  =      2    spin polarized calculation?
+   ENCUT  =  500 eV
+   number of ions     NIONS =      2
+ --------------------------------------- Iteration      1(   1)  ---------------------------------------
+ --------------------------------------- Iteration      1(   2)  ---------------------------------------
+ --------------------------------------- Iteration      1(   3)  ---------------------------------------
+    aborting loop EDIFF was not reached (unconverged)
+  free  energy   TOTEN  =      -10.00100000 eV
+
+  energy  without entropy=      -10.00000000  energy(sigma->0) =      -10.00050000
+  volume of cell :       32.00
+ number of electron       8.0000000 magnetization       0.0
+ POSITION                                       TOTAL-FORCE (eV/Angst)
+ ---------------------------------------------------------------
+      0.00000      0.00000      0.00000        0.000000      0.000000     0.005000
+      1.00000      1.00000      1.00000        0.000000      0.000000    -0.005000
+ ---------------------------------------------------------------
+    total drift:                               0.000000      0.000000      0.000000
+  in kB      -0.50     -0.50     -0.50      0.00      0.00      0.00
+  external pressure =       -0.50 kB  Pullay stress =        0.00 kB
+ General timing and accounting informations for this job:
+  Total CPU time used (sec):       10.0

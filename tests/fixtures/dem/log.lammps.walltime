@@ -1,0 +1,10 @@
+LAMMPS (29 Aug 2024)
+Setting up Verlet run ...
+  Unit style    : si
+  Current step  : 0
+  Time step     : 1e-05
+Per MPI rank memory allocation (min/avg/max) = 5.2 | 5.2 | 5.2 Mbytes
+   Step          Atoms         KinEng         c_rke      
+         0   500            0              0            
+      1000   500            1.2000000e-03  2.0000000e-05
+      2000   500            3.0000000e-05  1.0000000e-06

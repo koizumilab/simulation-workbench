@@ -1,0 +1,35 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: generated files are in sync
+        run: python3 scripts/build.py --check
+      - name: tests (stdlib only)
+        run: python3 -m unittest discover -s tests -v
+      - name: tests (with PyYAML)
+        run: |
+          python3 -m pip install pyyaml
+          python3 -m unittest discover -s tests -v
+      - name: warn if plugin changed without version bump
+        if: github.event_name == 'pull_request'
+        run: |
+          base="origin/${{ github.base_ref }}"
+          for m in plugins/claude/*/.claude-plugin/plugin.json plugins/codex/*/.codex-plugin/plugin.json; do
+            d=$(dirname "$(dirname "$m")"); name=${d#plugins/}
+            git diff --quiet "$base" -- "$d" && continue
+            new=$(jq -r .version "$m")
+            old=$(git show "$base:$m" 2>/dev/null | jq -r .version || echo none)
+            [ "$new" = "$old" ] && echo "::warning file=$m::$name は変更されていますが version が $old のままです（merge してもリリースされません）"
+          done
+          exit 0

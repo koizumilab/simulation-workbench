@@ -1,0 +1,18 @@
+ PAW_PBE O 06Sep2000
+   6.0
+ parameters from PSCTR are:
+   VRHFIN =O: synthetic
+   LEXCH  = PE
+   TITEL  = PAW_PBE O 06Sep2000
+   ZVAL   =   6.0    mass and valenz
+   ENMAX  =  400.0; ENMIN  =  300.000 eV
+ End of Dataset
+ PAW_GGA Fe_pv 06Sep2000
+   14.0
+ parameters from PSCTR are:
+   VRHFIN =Fe: synthetic
+   LEXCH  = PE
+   TITEL  = PAW_GGA Fe_pv 06Sep2000
+   ZVAL   =   14.0    mass and valenz
+   ENMAX  =  293.238; ENMIN  =  219.928 eV
+ End of Dataset

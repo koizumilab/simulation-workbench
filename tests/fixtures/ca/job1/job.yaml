@@ -1,0 +1,16 @@
+id: j01-base
+params: {cell_size: 2.5}
+status: finished
+runs:
+  - run: 1
+    exit_status: 0
+    verdict: null
+  - run: 2
+    exit_status: 271
+    verdict: null
+  - run: 3
+    exit_status: 139
+    verdict: null
+  - run: 4
+    exit_status: 0
+    verdict: null

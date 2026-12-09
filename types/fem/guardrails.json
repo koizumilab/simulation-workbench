@@ -1,0 +1,266 @@
+{
+  "rules": [
+    {
+      "id": "fem.qoi.stress_singularity",
+      "gate": "design",
+      "severity": "warn",
+      "summary": "QoI が応力特異点（鋭い角・点荷重・点拘束）上の局所応力になっていない。なら積分量・離れた位置・実形状 R に変更",
+      "check": {
+        "manual": "QoI の位置・定義を確認し、特異点上でない（または QoI を変更した）ことを記録"
+      },
+      "ref": "plan.md#設計上の注意"
+    },
+    {
+      "id": "fem.material.source_recorded",
+      "gate": "design",
+      "severity": "warn",
+      "summary": "全材料に出典（試験データ・文献・フィット手順）を system.materials[].source に記録",
+      "check": {
+        "script": "fem_guard.py",
+        "args": [
+          "sources",
+          "{exp_dir}"
+        ]
+      },
+      "ref": "plan.md#system-のキー",
+      "scope": "exp"
+    },
+    {
+      "id": "fem.convergence.depends_on_h",
+      "gate": "input",
+      "severity": "error",
+      "summary": "収束試験 exp への depends_on があり、job の h が収束済み h（design.fixed.h_converged）以下",
+      "check": {
+        "script": "fem_guard.py",
+        "args": [
+          "depends-h",
+          "{job_dir}"
+        ]
+      },
+      "ref": "plan.md#典型的な-exp"
+    },
+    {
+      "id": "fem.units.density_consistency",
+      "gate": "input",
+      "severity": "error",
+      "summary": "単位系を system.geometry.units に宣言し、材料密度の桁が単位系と整合（t/mm³ と kg/m³ の取り違え防止）",
+      "check": {
+        "script": "fem_guard.py",
+        "args": [
+          "units",
+          "{exp_dir}"
+        ]
+      },
+      "ref": "input.md#点検表dry-check",
+      "scope": "exp"
+    },
+    {
+      "id": "fem.element.locking",
+      "gate": "input",
+      "severity": "warn",
+      "summary": "1 次の完全積分・定ひずみ要素を曲げ・非圧縮に使っていない（2 次/低減/ハイブリッドを検討）",
+      "check": {
+        "script": "fem_guard.py",
+        "args": [
+          "locking",
+          "{job_dir}"
+        ]
+      },
+      "ref": "input.md#点検表dry-check"
+    },
+    {
+      "id": "fem.model.rigid_body_modes",
+      "gate": "input",
+      "severity": "error",
+      "summary": "静的解析で剛体モードが拘束され、境界条件の適用面・方向・座標系が意図通り（datacheck/線形 1 増分で確認）",
+      "check": {
+        "manual": "datacheck または線形 1 増分の結果で拘束不足（zero pivot）がないことを確認して記録"
+      },
+      "ref": "input.md#点検表dry-check"
+    },
+    {
+      "id": "fem.mesh.quality",
+      "gate": "input",
+      "severity": "warn",
+      "summary": "メッシュ品質（ヤコビアン・アスペクト比・歪み角）が基準内で、負ヤコビアンが 0",
+      "check": {
+        "manual": "メッシュ品質の指標と最悪値を確認して記録"
+      },
+      "ref": "input.md#点検表dry-check"
+    },
+    {
+      "id": "fem.explicit.load_smoothing",
+      "gate": "input",
+      "severity": "warn",
+      "summary": "陽解法の荷重・変位は smooth step 振幅、履歴出力に ALLIE/ALLKE/ALLAE/ALLWK/ETOTAL を要求",
+      "check": {
+        "manual": "振幅定義とエネルギー履歴出力の要求を確認して記録"
+      },
+      "ref": "input.md#点検表dry-check"
+    },
+    {
+      "id": "fem.explicit.energy_balance",
+      "gate": "check",
+      "severity": "error",
+      "summary": "陽解法のエネルギー収支: ETOTAL 変動と ALLAE/ALLIE が閾値内（V5.etotal_drift_rel, V5.allae_allie_max）",
+      "check": {
+        "script": "fem_balance.py",
+        "args": [
+          "energy",
+          "{run_dir}/energy.csv",
+          "--run-dir",
+          "{run_dir}"
+        ]
+      },
+      "ref": "check.md#v5-物理整合"
+    },
+    {
+      "id": "fem.explicit.quasi_static_ke",
+      "gate": "check",
+      "severity": "error",
+      "summary": "準静的の運動エネルギー比 ALLKE/ALLIE が閾値内（V5.allke_allie_max）",
+      "check": {
+        "script": "fem_balance.py",
+        "args": [
+          "energy",
+          "{run_dir}/energy.csv",
+          "--quasi-static",
+          "--run-dir",
+          "{run_dir}"
+        ]
+      },
+      "ref": "check.md#v5-物理整合"
+    },
+    {
+      "id": "fem.static.reaction_balance",
+      "gate": "check",
+      "severity": "error",
+      "summary": "反力の総和と外力の相対差が閾値内（V5.reaction_balance_rel）。{run_dir}/reaction.csv の最終行（列 RF, APPLIED）",
+      "check": {
+        "script": "fem_balance.py",
+        "args": [
+          "reaction",
+          "--csv",
+          "{run_dir}/reaction.csv",
+          "--run-dir",
+          "{run_dir}"
+        ]
+      },
+      "ref": "check.md#v5-物理整合"
+    },
+    {
+      "id": "fem.phys.finite_history",
+      "gate": "check",
+      "severity": "error",
+      "summary": "変位・応力の履歴に NaN/Inf がない（history.csv: U_MAX, S_MISES_MAX）",
+      "check": {
+        "builtin": "phys.finite",
+        "file": "{run_dir}/history.csv",
+        "columns": [
+          "U_MAX",
+          "S_MISES_MAX"
+        ]
+      },
+      "ref": "check.md#v5-物理整合"
+    },
+    {
+      "id": "fem.phys.finite_energy",
+      "gate": "check",
+      "severity": "error",
+      "summary": "エネルギー・反力の履歴に NaN/Inf がない",
+      "check": {
+        "builtin": "phys.finite",
+        "file": "{run_dir}/energy.csv",
+        "columns": [
+          "ALLIE",
+          "ALLKE",
+          "ALLWK"
+        ]
+      },
+      "ref": "check.md#v5-物理整合"
+    },
+    {
+      "id": "fem.phys.volume_ratio_positive",
+      "gate": "check",
+      "severity": "error",
+      "summary": "超弾性・塑性で体積比 J > 0（history.csv: J_MIN の最小値が 0 超）。J ≤ 0 は要素の反転",
+      "check": {
+        "builtin": "phys.range",
+        "file": "{run_dir}/history.csv",
+        "columns": [
+          "J_MIN"
+        ],
+        "min": 0
+      },
+      "ref": "check.md#v5-物理整合"
+    },
+    {
+      "id": "fem.phys.energy_nonneg",
+      "gate": "check",
+      "severity": "error",
+      "summary": "運動エネルギー ALLKE・粘性散逸 ALLVD・摩擦散逸 ALLFD が負にならない（第二法則。許容 V5.nonneg_rel_tol）",
+      "check": {
+        "builtin": "phys.nonneg",
+        "file": "{run_dir}/energy.csv",
+        "columns": [
+          "ALLKE",
+          "ALLVD",
+          "ALLFD"
+        ],
+        "tol": "V5.nonneg_rel_tol"
+      },
+      "ref": "check.md#v5-物理整合"
+    },
+    {
+      "id": "fem.phys.qoi_magnitude",
+      "gate": "analyze",
+      "severity": "warn",
+      "summary": "QoI の桁が妥当（解析解・概算・文献値と大きく外れない）",
+      "check": {
+        "builtin": "phys.plausible",
+        "file": "{exp_dir}/analysis/qoi.csv",
+        "columns": [
+          "VALUE"
+        ]
+      },
+      "ref": "analyze.md"
+    },
+    {
+      "id": "fem.phys.symmetry",
+      "gate": "check",
+      "severity": "warn",
+      "summary": "対称な問題（形状・荷重・拘束）で解が対称。対称性が破れていれば座屈・分岐・メッシュ非対称・荷重の取り違えを疑う",
+      "check": {
+        "manual": "対称位置の変位・反力を比較し、差が許容内であることを記録"
+      },
+      "ref": "check.md#v5-物理整合"
+    },
+    {
+      "id": "fem.verification.patch_test",
+      "gate": "check",
+      "severity": "error",
+      "summary": "パッチテスト: 一定応力場の再現誤差が閾値内（V6.patch_test_tol）。{run_dir}/patch.csv の列 ERR",
+      "check": {
+        "script": "fem_order.py",
+        "args": [
+          "patch",
+          "--csv",
+          "{run_dir}/patch.csv",
+          "--run-dir",
+          "{run_dir}"
+        ]
+      },
+      "ref": "check.md#v6-検証validationとコード検証"
+    },
+    {
+      "id": "fem.verification.single_element_user_material",
+      "gate": "check",
+      "severity": "error",
+      "summary": "UMAT・ユーザー材料は単一要素試験（単軸・純せん断・体積変化）で解析解・接線の数値微分と一致",
+      "check": {
+        "manual": "単一要素試験の結果を記録"
+      },
+      "ref": "check.md#v6-検証validationとコード検証"
+    }
+  ]
+}

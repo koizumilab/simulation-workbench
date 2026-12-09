@@ -1,0 +1,5 @@
+                      :-) GROMACS - gmx mdrun, 2023 (-:
+Started mdrun on rank 0 Mon Dec  8 10:00:00 2026
+Step 100, time 0.2 (ps)  LINCS WARNING
+relative constraint deviation after LINCS:
+Steepest Descents did not converge to Fmax < 1000 in 50001 steps.

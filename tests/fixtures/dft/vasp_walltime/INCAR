@@ -1,0 +1,4 @@
+ENCUT = 500
+ISPIN = 2
+IBRION = 2
+NSW = 20

@@ -1,0 +1,20 @@
+{
+  "type": "cfd",
+  "title": "CFD（数値流体力学）",
+  "codes": "FLOW-3D, OpenFOAM, ANSYS Fluent, その他有限体積/LBM コード",
+  "description": "CFD（数値流体力学・熱流体解析）の exp 計画・input 作成（FLOW-3D/OpenFOAM/Fluent）・OpenPBS 実行・残差/格子収束(GCI)/エネルギー収支/統計収束検証・溶融池の熱履歴抽出（組織計算への入力）・解析",
+  "keywords": [
+    "simulation",
+    "cfd",
+    "fluid-dynamics",
+    "thermal-fluid",
+    "heat-transfer",
+    "flow-3d",
+    "melt-pool",
+    "solidification",
+    "openfoam",
+    "fluent",
+    "gci",
+    "openpbs"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "_comment": "元素集合の定義（dft_guard.py が読む）。出典の無いものは「経験則・要確認」。集合の増減は guardrails の判定に直結するので変更時は判断ログに理由を残す。",
+  "magnetic": {
+    "elements": [
+      "Fe",
+      "Co",
+      "Ni",
+      "Mn",
+      "Cr"
+    ],
+    "source": "経験則・要確認（磁性を持つ 3d 元素）",
+    "note": "Gd 等の f 元素・V・Ti・Cu 等の化合物依存の磁性は含めていない（必要なら追加）。含むのに ISPIN=1/nspin=1 なら警告"
+  },
+  "hubbard_u_candidates": {
+    "elements": [
+      "V",
+      "Cr",
+      "Mn",
+      "Fe",
+      "Co",
+      "Ni",
+      "Mo",
+      "W",
+      "Ce",
+      "Pr",
+      "Nd",
+      "Pm",
+      "Sm",
+      "Eu",
+      "Gd",
+      "Tb",
+      "Dy",
+      "Ho",
+      "Er",
+      "Tm",
+      "Yb",
+      "Lu",
+      "U",
+      "Np",
+      "Pu"
+    ],
+    "anions": [
+      "O",
+      "F"
+    ],
+    "source": "3d/4d/5d 遷移金属は Materials Project の +U 対象（Jain et al., PRB 84, 045115 (2011)）。f 元素は +U か f-in-core PP の選択が必要（経験則・要確認）",
+    "note": "anions（O, F）と共存する場合に U の有無と出典の記録を要求。系ごとの要否は要確認"
+  },
+  "heavy_soc": {
+    "elements": [
+      "Hf",
+      "Ta",
+      "W",
+      "Re",
+      "Os",
+      "Ir",
+      "Pt",
+      "Au",
+      "Hg",
+      "Tl",
+      "Pb",
+      "Bi",
+      "La",
+      "Ce",
+      "Pr",
+      "Nd",
+      "Pm",
+      "Sm",
+      "Eu",
+      "Gd",
+      "Tb",
+      "Dy",
+      "Ho",
+      "Er",
+      "Tm",
+      "Yb",
+      "Lu",
+      "Th",
+      "U",
+      "Np",
+      "Pu"
+    ],
+    "source": "経験則・要確認（原子番号 72 以上が目安。SOC の要否は QoI 依存）",
+    "note": "含むのに SOC の要否が記録されていなければ警告"
+  },
+  "hard": {
+    "elements": [
+      "O",
+      "N",
+      "F",
+      "C"
+    ],
+    "min_encut_eV": 400,
+    "source": "VASP PAW_PBE 標準 PP の ENMAX が約 400 eV（版で異なる。要確認）",
+    "note": "POTCAR が無い段階（design/input 前半）の下限の目安。POTCAR があるときは ENMAX（dft_potcheck / pp-encut）が正。H は約 250 eV のため含めていない"
+  },
+  "semicore_recommended": {
+    "elements": [
+      "Li",
+      "Na",
+      "K",
+      "Rb",
+      "Cs",
+      "Ca",
+      "Sr",
+      "Ba",
+      "Sc",
+      "Ti",
+      "V",
+      "Y",
+      "Zr",
+      "Nb"
+    ],
+    "suffixes": [
+      "_sv",
+      "_pv"
+    ],
+    "source": "VASP 公式の推奨 POTCAR 一覧に半内殻入り（_sv/_pv）が載る元素（版で異なる。要確認）",
+    "note": "POTCAR の名前が suffixes のいずれも持たなければ警告（意図して標準 PP を使うなら理由を記録して ack）。QE は判定せず unknown"
+  },
+  "hydrogen": {
+    "elements": [
+      "H"
+    ],
+    "source": "零点エネルギー（ZPE）は H を含む反応・吸着エネルギーで効く",
+    "note": "H を含む exp で ZPE の要否が README/metadata に記録されていなければ警告"
+  }
+}

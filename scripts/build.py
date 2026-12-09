@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+"""core/ と types/<type>/ から Claude 用・Codex 用の別々のプラグインと marketplace を生成する。
+
+  plugins/claude/sim-<type>/   Claude Code 用（.claude-plugin/plugin.json, skills, agents, hooks/hooks.json）
+  plugins/codex/sim-<type>/    Codex 用（.codex-plugin/plugin.json, skills, hooks.json）
+  .claude-plugin/marketplace.json  → plugins/claude/*
+  .agents/plugins/marketplace.json → plugins/codex/*
+
+usage:
+  python3 scripts/build.py           # 生成
+  python3 scripts/build.py --check   # 生成物がコミット済みの内容と一致するか検査（CI）
+
+手で編集するのは各プラグインの manifest（plugins/<platform>/sim-<type>/.<platform>-plugin/plugin.json）のみ。
+version はプラットフォームごとに独立。無ければ type.json から 0.1.0 で作成する。
+
+core のテンプレートでは {{type}} {{title}} {{codes}} を置換し、
+{{#claude}}...{{/claude}} / {{#codex}}...{{/codex}} は該当プラットフォームでのみ残す。
+"""
+import argparse
+import filecmp
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
+import simguard  # noqa: E402  ガードレールの lint
+CORE = os.path.join(ROOT, "core")
+TYPES = os.path.join(ROOT, "types")
+REPO_URL = "https://github.com/koizumilab/simulation-workbench"
+AUTHOR = {"name": "koizumilab", "url": "https://github.com/koizumilab"}
+MARKETPLACE = "simulation-workbench"
+PLATFORMS = ["claude", "codex"]
+# スキルは <verb>-<object>。core/skills/<name>/ のディレクトリ名 = スキル名。表示順と README の説明。
+SKILLS = [
+    ("route-experiment", "入口。exp の phase から次のスキルを選ぶ"),
+    ("plan-experiment", "P1 目的・QoI → P2 対象系 → P3 条件設計"),
+    ("prepare-inputs", "P4 input と submit.sh の作成"),
+    ("verify-inputs", "P4 投入前の点検（dry-check・job 間差分・小規模試験）"),
+    ("run-jobs", "P5 OpenPBS 投入・監視・再投入"),
+    ("verify-results", "P6 検証 V0–V7・診断"),
+    ("discuss-results", "P7 比較・不確かさ・結論"),
+    ("record-experiment", "記録: metadata.yaml / README.md / job.yaml の作成・更新・検査"),
+]
+TYPE_DOCS = [f"{x}.md" for x in ("overview", "plan", "input", "run", "check", "analyze")]
+SKILL_NAME = re.compile(r"[a-z]+-[a-z]+(-[a-z]+)*")
+PATH_NOTE = "> 相対パスはこの SKILL.md のあるディレクトリ基準。コマンド実行時は絶対パスに直す。\n"
+
+
+def load_types():
+    out = []
+    for t in sorted(os.listdir(TYPES)):
+        p = os.path.join(TYPES, t, "type.json")
+        if os.path.isfile(p):
+            with open(p) as f:
+                d = json.load(f)
+            assert d["type"] == t, f"{p}: type mismatch"
+            out.append(d)
+    return out
+
+
+def render(text, t, platform):
+    for pf in PLATFORMS:
+        keep = r"\1" if pf == platform else ""
+        text = re.sub(r"\{\{#" + pf + r"\}\}(.*?)\{\{/" + pf + r"\}\}", keep, text, flags=re.S)
+    for k in ("type", "title", "codes"):
+        text = text.replace("{{" + k + "}}", t[k])
+    return text
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def dump_json(path, obj):
+    write(path, json.dumps(obj, ensure_ascii=False, indent=2) + "\n")
+
+
+def read(path):
+    with open(path) as f:
+        return f.read()
+
+
+def plugin_dir(root, platform, t):
+    return os.path.join(root, "plugins", platform, f"sim-{t['type']}")
+
+
+def manifest_path(root, platform, t):
+    return os.path.join(plugin_dir(root, platform, t), f".{platform}-plugin", "plugin.json")
+
+
+def build_plugin(t, out_root, platform, manifest):
+    name = f"sim-{t['type']}"
+    pdir = plugin_dir(out_root, platform, t)
+    if os.path.isdir(pdir):
+        shutil.rmtree(pdir)
+
+    for sname, _ in SKILLS:
+        text = render(read(os.path.join(CORE, "skills", sname, "SKILL.md")), t, platform)
+        text = re.sub(r"(\n# [^\n]+\n)", lambda m: m.group(1) + "\n" + PATH_NOTE, text, count=1)
+        write(os.path.join(pdir, "skills", sname, "SKILL.md"), text)
+
+    if platform == "claude":
+        for a in sorted(os.listdir(os.path.join(CORE, "agents"))):
+            write(os.path.join(pdir, "agents", f"{name}-{a}"),
+                  render(read(os.path.join(CORE, "agents", a)), t, platform))
+        write(os.path.join(pdir, "hooks", "hooks.json"), read(os.path.join(CORE, "hooks", "claude-hooks.json")))
+    else:
+        write(os.path.join(pdir, "hooks.json"), read(os.path.join(CORE, "hooks", "codex-hooks.json")))
+
+    for f in sorted(os.listdir(os.path.join(CORE, "references"))):
+        write(os.path.join(pdir, "references", "core", f),
+              render(read(os.path.join(CORE, "references", f)), t, platform))
+    tdir = os.path.join(TYPES, t["type"])
+    for f in sorted(os.listdir(tdir)):
+        if f.endswith(".md"):
+            write(os.path.join(pdir, "references", "type", f), read(os.path.join(tdir, f)))
+    for f in sorted(os.listdir(tdir)):  # thresholds / schema / guardrails / elements など types/<t>/*.json（type.json を除く）
+        if f.endswith(".json") and f != "type.json":
+            write(os.path.join(pdir, "references", "type", f), read(os.path.join(tdir, f)))
+    write(os.path.join(pdir, "references", "core", "guardrails.json"), read(os.path.join(CORE, "guardrails.json")))
+    missing = [f for f in TYPE_DOCS if not os.path.isfile(os.path.join(tdir, f))]
+    if missing:
+        print(f"warning: types/{t['type']}: {', '.join(missing)} がない（未作成の種別）", file=sys.stderr)
+
+    for f in sorted(os.listdir(os.path.join(CORE, "templates"))):
+        write(os.path.join(pdir, "templates", f), render(read(os.path.join(CORE, "templates", f)), t, platform))
+    scripts = [(os.path.join(CORE, "scripts"), "core/scripts")]
+    if os.path.isdir(os.path.join(tdir, "scripts")):
+        scripts.append((os.path.join(tdir, "scripts"), f"types/{t['type']}/scripts"))
+    for sdir, label in scripts:
+        for f in sorted(os.listdir(sdir)):
+            if f.endswith(".py"):
+                dst = os.path.join(pdir, "scripts", f)
+                if os.path.exists(dst):
+                    sys.exit(f"{label}/{f} がスクリプト名で衝突")
+                write(dst, read(os.path.join(sdir, f)))
+                os.chmod(dst, 0o755)
+    tt = os.path.join(tdir, "templates")
+    if os.path.isdir(tt):
+        for dp, _, fs in os.walk(tt):
+            for f in sorted(fs):
+                src = os.path.join(dp, f)
+                write(os.path.join(pdir, "templates", "type", os.path.relpath(src, tt)), read(src))
+
+    dump_json(os.path.join(pdir, f".{platform}-plugin", "plugin.json"), manifest)
+    write(os.path.join(pdir, "README.md"), plugin_readme(t, name, platform))
+    return f"{platform}/{name}"
+
+
+def plugin_readme(t, name, platform):
+    skills = "\n".join(f"| `{s}` | {d} |" for s, d in SKILLS)
+    if platform == "claude":
+        install = f"/plugin install {name} --marketplace koizumilab/simulation-workbench"
+        extra = (f"- エージェント: `{name}-checker`（job 単位の V0/V1 判定、読み取り専用）\n"
+                 "- hook: qsub 前の submit.sh 検査、一括 qdel の禁止（`hooks/hooks.json` → `scripts/pbs_guard.py`）")
+        title = "Claude Code 用"
+    else:
+        install = ("codex plugin marketplace add koizumilab/simulation-workbench\n"
+                   f"codex plugin add {name}@simulation-workbench")
+        extra = "- hook: qsub 前の submit.sh 検査、一括 qdel の禁止（`hooks.json` → `scripts/pbs_guard.py`）"
+        title = "Codex 用"
+    return f"""# {name}（{title}）
+
+{t['title']}シミュレーションを exp（1 比較）単位で進めるプラグイン。対応コード: {t['codes']}。
+
+## インストール
+```
+{install}
+```
+
+> このディレクトリは `scripts/build.py` の生成物。編集は `core/` と `types/{t['type']}/` で行う（`.{platform}-plugin/plugin.json` を除く）。
+
+| スキル | 役割 |
+|---|---|
+{skills}
+
+{extra}
+- 参照: `references/core/`（共通規約・検証）, `references/type/`（{t['title']}固有）
+"""
+
+
+def default_manifest(t, platform):
+    m = {
+        "name": f"sim-{t['type']}",
+        "version": "0.1.0",
+        "description": t["description"],
+        "author": AUTHOR,
+        "homepage": REPO_URL,
+        "repository": REPO_URL,
+        "keywords": t["keywords"],
+    }
+    if platform == "codex":
+        m["skills"] = "./skills/"
+        m["interface"] = {
+            "displayName": f"sim-{t['type']}",
+            "shortDescription": t["title"],
+            "longDescription": t["description"],
+            "developerName": AUTHOR["name"],
+            "category": "Research",
+            "capabilities": ["Interactive", "Read", "Write"],
+            "defaultPrompt": [f"{t['title']}の新しい比較 exp を計画したい", "この exp の結果を検証して"],
+            "websiteURL": REPO_URL,
+        }
+    return m
+
+
+def load_manifest(t, platform):
+    p = manifest_path(ROOT, platform, t)
+    if not os.path.isfile(p):
+        return default_manifest(t, platform)
+    with open(p) as f:
+        m = json.load(f)
+    if m.get("name") != f"sim-{t['type']}":
+        sys.exit(f"{p}: name は sim-{t['type']} であること")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", str(m.get("version", ""))):
+        sys.exit(f"{p}: version は semver（x.y.z）であること")
+    return m
+
+
+def build(out_root):
+    types = load_types()
+    names = []
+    for platform in PLATFORMS:
+        for t in types:
+            names.append(build_plugin(t, out_root, platform, load_manifest(t, platform)))
+    desc = "シミュレーション（DFT/MD/DEM/FEM/CFD/Phase Field/CA）の exp 計画・実行・検証・解析プラグイン集"
+    dump_json(os.path.join(out_root, ".claude-plugin", "marketplace.json"), {
+        "name": MARKETPLACE,
+        "owner": AUTHOR,
+        "metadata": {"description": f"{desc}（Claude Code 用）"},
+        "plugins": [{"name": f"sim-{t['type']}", "source": f"./plugins/claude/sim-{t['type']}",
+                     "description": t["description"]} for t in types],
+    })
+    dump_json(os.path.join(out_root, ".agents", "plugins", "marketplace.json"), {
+        "name": MARKETPLACE,
+        "interface": {"displayName": "Simulation Workbench"},
+        "plugins": [{"name": f"sim-{t['type']}",
+                     "source": {"source": "local", "path": f"./plugins/codex/sim-{t['type']}"},
+                     "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+                     "category": "Research"} for t in types],
+    })
+    return names
+
+
+def lint_guardrails(pdir, n):
+    """references/{core,type}/guardrails.json: 構造・id 接頭辞と一意性・script の実在・ref のファイル実在・閾値キーの実在。"""
+    errs = []
+    t = n.split("sim-", 1)[1]
+    ref = os.path.join(pdir, "references")
+    th = None
+    tp = os.path.join(ref, "type", "thresholds.json")
+    if os.path.isfile(tp):
+        th = {k for k in json.loads(read(tp)) if not k.startswith("_")}
+    seen = {}
+    for label, prefixes in (("core", ("core.",)), ("type", (simguard.TYPE_PREFIX.get(t, t) + ".",))):
+        p = os.path.join(ref, label, "guardrails.json")
+        if not os.path.isfile(p):
+            if label == "core":
+                errs.append(f"{n}: references/core/guardrails.json がない")
+            continue
+        try:
+            rules = json.loads(read(p)).get("rules", [])
+        except ValueError as e:
+            errs.append(f"{n}: {label}/guardrails.json が JSON として不正: {e}")
+            continue
+        errs += [f"{n}: {e}" for e in simguard.lint_rules(rules, prefixes, f"{label}/guardrails.json", th)]
+        for r in rules:
+            if not isinstance(r, dict):
+                continue
+            if r.get("id") in seen:
+                errs.append(f"{n}: rule id が core と種別で重複: {r['id']}")
+            seen[r.get("id")] = label
+            c = r.get("check") or {}
+            if isinstance(c, dict) and "script" in c and not os.path.isfile(os.path.join(pdir, "scripts", str(c["script"]))):
+                errs.append(f"{n}: {r.get('id')}: script {c['script']} が scripts/ にない")
+            rf = str(r.get("ref") or "").split("#")[0]
+            if rf and not any(os.path.isfile(os.path.join(ref, d, rf)) for d in ("type", "core")):
+                errs.append(f"{n}: {r.get('id')}: ref {rf} が references/type, references/core にない")
+    return errs
+
+
+def lint(root, names):
+    errs = []
+    for n in names:
+        platform = n.split("/")[0]
+        pdir = os.path.join(root, "plugins", n)
+        for dp, _, fs in os.walk(pdir):
+            for f in fs:
+                text = read(os.path.join(dp, f))
+                if f.endswith((".md", ".json")) and re.search(r"\{\{(type|title|codes)\}\}", text):
+                    errs.append(f"未置換プレースホルダ: {os.path.join(dp, f)}")
+                if re.search(r"\{\{[#/](claude|codex)\}\}", text):
+                    errs.append(f"プラットフォーム分岐の閉じ忘れ: {os.path.join(dp, f)}")
+        for s in os.listdir(os.path.join(pdir, "skills")):
+            m = re.search(r"^name:\s*(\S+)", read(os.path.join(pdir, "skills", s, "SKILL.md")), re.M)
+            if not m or m.group(1) != s:
+                errs.append(f"skill 名とディレクトリ名の不一致: {n}/{s}")
+            if not SKILL_NAME.fullmatch(s):
+                errs.append(f"skill 名が <verb>-<object> でない: {n}/{s}")
+        if sorted(os.listdir(os.path.join(pdir, "skills"))) != sorted(x for x, _ in SKILLS):
+            errs.append(f"{n}: skills が SKILLS 一覧と不一致")
+        errs += lint_guardrails(pdir, n)
+        other = "codex" if platform == "claude" else "claude"
+        if os.path.exists(os.path.join(pdir, f".{other}-plugin")):
+            errs.append(f"{n}: .{other}-plugin が混入")
+    return errs
+
+
+def tree(root):
+    paths = [os.path.join(root, ".claude-plugin", "marketplace.json"),
+             os.path.join(root, ".agents", "plugins", "marketplace.json")]
+    for dp, _, fs in os.walk(os.path.join(root, "plugins")):
+        paths += [os.path.join(dp, f) for f in fs]
+    return {os.path.relpath(p, root) for p in paths if os.path.exists(p)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    if not a.check:
+        names = build(ROOT)
+        errs = lint(ROOT, names)
+        for e in errs:
+            print(e, file=sys.stderr)
+        print(f"built: {', '.join(names)}")
+        sys.exit(1 if errs else 0)
+    with tempfile.TemporaryDirectory() as tmp:
+        names = build(tmp)
+        errs = lint(tmp, names)
+        want, have = tree(tmp), tree(ROOT)
+        for p in sorted(want - have):
+            errs.append(f"未生成（build.py を実行）: {p}")
+        for p in sorted(have - want):
+            errs.append(f"余分なファイル: {p}")
+        for p in sorted(want & have):
+            if not filecmp.cmp(os.path.join(tmp, p), os.path.join(ROOT, p), shallow=False):
+                errs.append(f"生成物と不一致（build.py を実行）: {p}")
+    for e in errs:
+        print(e, file=sys.stderr)
+    if errs:
+        sys.exit(1)
+    print(f"ok: {', '.join(names)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,6 @@
+&control
+ calculation='scf'
+/
+&system
+ ecutwfc=40
+/

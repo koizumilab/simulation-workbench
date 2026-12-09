@@ -1,0 +1,56 @@
+name: release
+# main への push で、各プラグインの manifest の version に対応するタグが無ければタグと GitHub Release を作る。
+#   plugins/claude/sim-<type>/.claude-plugin/plugin.json → claude-sim-<type>-v<version>
+#   plugins/codex/sim-<type>/.codex-plugin/plugin.json   → codex-sim-<type>-v<version>
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: generated files are in sync
+        run: python3 scripts/build.py --check
+      - name: tag and release changed versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for m in plugins/claude/*/.claude-plugin/plugin.json plugins/codex/*/.codex-plugin/plugin.json; do
+            platform=$(echo "$m" | cut -d/ -f2)
+            name=$(jq -r .name "$m"); ver=$(jq -r .version "$m"); type=${name#sim-}
+            tag="${platform}-${name}-v${ver}"
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "skip $tag (exists)"; continue
+            fi
+            prev=$(git tag -l "${platform}-${name}-v*" --sort=-v:refname | head -1)
+            range=${prev:+$prev..}HEAD
+            if [ "$platform" = claude ]; then
+              title="$name $ver (Claude Code)"
+              install="/plugin install $name --marketplace koizumilab/simulation-workbench"
+            else
+              title="$name $ver (Codex)"
+              install=$'codex plugin marketplace add koizumilab/simulation-workbench\ncodex plugin add '"$name"'@simulation-workbench'
+            fi
+            {
+              echo "## $title"
+              echo
+              echo "### Changes"
+              git log --no-merges --format='- %s (%h)' "$range" -- core "types/$type" "plugins/$platform/$name" scripts/build.py || true
+              echo
+              echo "### Install"
+              echo '```'
+              echo "$install"
+              echo '```'
+            } > notes.md
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
+            echo "released $tag"
+          done

@@ -1,0 +1,14 @@
+{
+  "type": "ca",
+  "title": "CA（セルオートマトン凝固組織）",
+  "codes": "ExaCA",
+  "description": "CA（セルオートマトン法による凝固組織）の exp 計画・input 作成（温度履歴の受け渡し含む）・OpenPBS 実行・セル/統計収束検証・粒組織解析",
+  "keywords": [
+    "simulation",
+    "cellular-automata",
+    "solidification",
+    "microstructure",
+    "exaca",
+    "openpbs"
+  ]
+}

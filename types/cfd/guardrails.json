@@ -1,0 +1,415 @@
+{
+ "rules": [
+  {
+   "id": "cfd.thermal.output_interval",
+   "gate": "analyze",
+   "severity": "error",
+   "summary": "熱履歴の出力間隔が液相線→固相線の区間を十分な点数で捉えている",
+   "check": {
+    "script": "cfd_guard.py",
+    "args": [
+     "output-interval",
+     "{run_dir}"
+    ]
+   },
+   "ref": "analyze.md#組織計算への熱履歴の受け渡し"
+  },
+  {
+   "id": "cfd.thermal.full_history",
+   "gate": "analyze",
+   "severity": "error",
+   "summary": "熱履歴が溶融前から凝固完了まで（多パスは再溶融を含め）全履歴で出力されている",
+   "check": {
+    "script": "cfd_guard.py",
+    "args": [
+     "full-history",
+     "{run_dir}"
+    ]
+   },
+   "ref": "analyze.md#組織計算への熱履歴の受け渡し"
+  },
+  {
+   "id": "cfd.thermal.handoff_meta",
+   "gate": "analyze",
+   "severity": "error",
+   "summary": "熱履歴に座標系・時間原点・単位・物性データ参照が記録されている",
+   "check": {
+    "script": "cfd_guard.py",
+    "args": [
+     "thermal-meta",
+     "{run_dir}"
+    ]
+   },
+   "ref": "analyze.md#組織計算への熱履歴の受け渡し"
+  },
+  {
+   "id": "cfd.thermal.property_consistency",
+   "gate": "design",
+   "severity": "error",
+   "summary": "液相線・固相線・潜熱を下流（ExaCA/MICRESS）と同じ物性データ（パス+ハッシュ）で定義した",
+   "check": {
+    "manual": "system.fluid.properties_ref が下流 exp と同じファイル・同じハッシュを指すことを確認し ack を記録する"
+   },
+   "ref": "analyze.md#組織計算への熱履歴の受け渡し",
+   "scope": "exp"
+  },
+  {
+   "id": "cfd.thermal.handoff_provenance",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "熱履歴の成果物に出所（exp/job/run、ハッシュ）を記録し、下流は depends_on で参照する",
+   "check": {
+    "manual": "成果物の出所とハッシュを README に記録し、下流 exp の depends_on を確認して ack を記録する"
+   },
+   "ref": "analyze.md#組織計算への熱履歴の受け渡し",
+   "scope": "exp"
+  },
+  {
+   "id": "cfd.thermal.grid_effect_on_microstructure",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "熱解析の格子収束（温度範囲・冷却速度・G/R）が下流の組織指標に効くことを確認した",
+   "check": {
+    "manual": "冷却速度 G·R と溶融池寸法の格子 3 水準の変化を確認し、下流の組織指標への影響の見積もりを ack に記録する"
+   },
+   "ref": "check.md#熱流体の検証"
+  },
+  {
+   "id": "cfd.mesh.quality",
+   "gate": "input",
+   "severity": "error",
+   "summary": "格子品質（non-orthogonality・skewness）が閾値内（OpenFOAM の checkMesh）",
+   "check": {
+    "script": "cfd_mesh.py",
+    "args": [
+     "{job_dir}/log.checkMesh"
+    ]
+   },
+   "ref": "input.md#点検表dry-check"
+  },
+  {
+   "id": "cfd.mesh.quality_other",
+   "gate": "input",
+   "severity": "error",
+   "summary": "FLOW-3D/Fluent の格子・FAVOR 品質を確認した（メッシュブロックの縦横比・隣接比、FAVOR の確認）",
+   "check": {
+    "manual": "コード固有の格子診断（FLOW-3D は prepin の警告・FAVOR 表示）を確認し ack を記録する"
+   },
+   "ref": "input.md#flow-3d"
+  },
+  {
+   "id": "cfd.wall.yplus",
+   "gate": "check",
+   "severity": "error",
+   "summary": "y+ が壁処理（低 Re / 壁関数）の範囲内",
+   "check": {
+    "script": "cfd_mesh.py",
+    "args": [
+     "{run_dir}/log.yPlus",
+     "--wall",
+     "auto"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "cfd.scheme.second_order",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "対流項が 2 次精度（1 次風上は初期化のみ）",
+   "check": {
+    "manual": "fvSchemes（または FLOW-3D の移流スキーム選択）を確認し ack を記録する"
+   },
+   "ref": "input.md#点検表dry-check"
+  },
+  {
+   "id": "cfd.numerics.diffusion_number",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "陽的に扱う拡散の拡散数 αΔt/Δx² が安定限界内",
+   "check": {
+    "script": "cfd_guard.py",
+    "args": [
+     "diffusion",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#熱的時間刻み",
+   "scope": "job"
+  },
+  {
+   "id": "cfd.run.converged",
+   "gate": "check",
+   "severity": "error",
+   "summary": "V0/V1（正常終了・残差低下・Co・bounding・FLOW-3D は dt 崩壊と圧力反復）が fail でない",
+   "check": {
+    "script": "cfd_check.py",
+    "args": [
+     "{run_dir}"
+    ]
+   },
+   "ref": "check.md#v1-反復収束"
+  },
+  {
+   "id": "cfd.run.monitor_steady",
+   "gate": "check",
+   "severity": "error",
+   "summary": "QoI モニタ（Cd・Δp・最高温度など）が末尾窓で定常",
+   "check": {
+    "manual": "cfd_steady.py を QoI ごとに実行し結果を ack に記録する（残差だけで判定しない）"
+   },
+   "ref": "check.md#v1-反復収束"
+  },
+  {
+   "id": "cfd.balance.mass",
+   "gate": "check",
+   "severity": "error",
+   "summary": "質量収支 inflow−outflow−storage_rate が閾値内（符号規約は列名で固定）",
+   "check": {
+    "builtin": "phys.balance",
+    "file": "{run_dir}/phys/balance_mass.csv",
+    "columns": [
+     "inflow",
+     "outflow",
+     "storage_rate"
+    ],
+    "tol": "V5.mass_balance_rel"
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "cfd.balance.energy",
+   "gate": "check",
+   "severity": "error",
+   "summary": "エネルギー収支 heat_in−(heat_loss+storage_rate+latent_rate+evaporation_loss) が閾値内",
+   "check": {
+    "builtin": "phys.balance",
+    "file": "{run_dir}/phys/balance_energy.csv",
+    "columns": [
+     "heat_in",
+     "heat_loss",
+     "storage_rate",
+     "latent_rate",
+     "evaporation_loss"
+    ],
+    "tol": "V5.energy_balance_rel"
+   },
+   "ref": "check.md#熱流体の検証"
+  },
+  {
+   "id": "cfd.thermal.boundary_layer",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "温度場の第 1 セル/壁近傍の解像が熱境界層厚 δ_T に対して十分",
+   "check": {
+    "manual": "cfd_thermal.py numbers の δ_T 目安とセル高さを比較し ack を記録する"
+   },
+   "ref": "check.md#熱境界層の格子解像"
+  },
+  {
+   "id": "cfd.grid.gci_done",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "格子収束（V2）が exp_level で pass/n/a",
+   "check": {
+    "script": "cfd_guard.py",
+    "args": [
+     "exp-verdict",
+     "{exp_dir}",
+     "--level",
+     "V2"
+    ]
+   },
+   "ref": "check.md#v2-離散化収束格子時間刻み",
+   "scope": "exp"
+  },
+  {
+   "id": "cfd.phys.temperature_positive",
+   "gate": "check",
+   "severity": "error",
+   "summary": "全時刻・全セルの温度が 0 K より大きく有限",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/phys/field_ranges.csv",
+    "columns": [
+     "T_min",
+     "T_max"
+    ],
+    "min": 0,
+    "min_exclusive": true
+   },
+   "ref": "check.md#物理的妥当性"
+  },
+  {
+   "id": "cfd.phys.density_positive",
+   "gate": "check",
+   "severity": "error",
+   "summary": "密度が正で有限",
+   "check": {
+    "builtin": "phys.nonneg",
+    "file": "{run_dir}/phys/field_ranges.csv",
+    "columns": [
+     "rho_min"
+    ],
+    "strict": true
+   },
+   "ref": "check.md#物理的妥当性"
+  },
+  {
+   "id": "cfd.phys.diffusivity_nonneg",
+   "gate": "check",
+   "severity": "error",
+   "summary": "熱伝導率・粘性・k・ω・ε が非負（乱流量の負値クリップを超える負値がない）",
+   "check": {
+    "builtin": "phys.nonneg",
+    "file": "{run_dir}/phys/field_ranges.csv",
+    "columns": [
+     "k_min",
+     "mu_min",
+     "tke_min",
+     "omega_min",
+     "epsilon_min"
+    ]
+   },
+   "ref": "check.md#物理的妥当性"
+  },
+  {
+   "id": "cfd.phys.liquid_fraction_range",
+   "gate": "check",
+   "severity": "error",
+   "summary": "液相率が [0,1]（丸め許容は閾値）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/phys/field_ranges.csv",
+    "columns": [
+     "liquid_fraction_min",
+     "liquid_fraction_max"
+    ],
+    "min": 0,
+    "max": 1,
+    "tol": "V5.fraction_range_tol"
+   },
+   "ref": "check.md#物理的妥当性"
+  },
+  {
+   "id": "cfd.phys.finite",
+   "gate": "check",
+   "severity": "error",
+   "summary": "出力の QoI・場の統計量に NaN/Inf がない",
+   "check": {
+    "builtin": "phys.finite",
+    "file": "{run_dir}/phys/field_ranges.csv",
+    "columns": [
+     "T_min",
+     "T_max",
+     "rho_min",
+     "liquid_fraction_max"
+    ]
+   },
+   "ref": "check.md#物理的妥当性"
+  },
+  {
+   "id": "cfd.phys.mach_incompressible",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "非圧縮仮定の下で Ma が上限未満",
+   "check": {
+    "builtin": "phys.regime",
+    "file": "{run_dir}/phys/numbers.csv",
+    "columns": [
+     "Ma_max"
+    ],
+    "max_key": "V5.mach_incompressible_max",
+    "when": "system.physics.compressible == false"
+   },
+   "ref": "check.md#物理的妥当性"
+  },
+  {
+   "id": "cfd.phys.peak_temperature_boiling",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "蒸発モデルが無いとき、ピーク温度が沸点を大きく超えない",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/phys/field_ranges.csv",
+    "columns": [
+     "T_max"
+    ],
+    "max_meta": "system.fluid.boiling_point",
+    "tol": "V5.boiling_overshoot_rel",
+    "when": "system.physics.evaporation == false"
+   },
+   "ref": "check.md#物理的妥当性"
+  },
+  {
+   "id": "cfd.phys.flow_regime",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "Re・Pe・Ra の領域が想定（層流/乱流・移流/拡散支配）と整合",
+   "check": {
+    "builtin": "phys.regime",
+    "file": "{run_dir}/phys/numbers.csv",
+    "columns": [
+     "Re",
+     "Pe",
+     "Ra"
+    ]
+   },
+   "ref": "check.md#熱流体の検証"
+  },
+  {
+   "id": "cfd.phys.melt_pool_plausible",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "溶融池寸法（深さ・幅・長さ）が桁として妥当（ビーム半径・熱拡散長の見積もりと比較）",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{run_dir}/phys/melt_pool.csv",
+    "columns": [
+     "depth",
+     "width",
+     "length"
+    ],
+    "min_key": "V5.melt_pool_size_min",
+    "max_key": "V5.melt_pool_size_max"
+   },
+   "ref": "check.md#熱流体の検証"
+  },
+  {
+   "id": "cfd.phys.nusselt_plausible",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "Nu が桁として妥当",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{run_dir}/phys/nusselt.csv",
+    "columns": [
+     "Nu"
+    ],
+    "min_key": "V5.nusselt_min",
+    "max_key": "V5.nusselt_max"
+   },
+   "ref": "check.md#物理的妥当性"
+  },
+  {
+   "id": "cfd.phys.symmetry",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "対称な形状・条件で解が対称（破れが物理的か数値的かを切り分けた）",
+   "check": {
+    "manual": "左右反転した場の差（または対称面の法線流束）を確認し、破れの原因（物理的不安定/数値）を ack に記録する"
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "cfd.phys.second_law",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "熱が高温側から低温側へ流れる（局所的な逆向き熱流束・負の散逸がない）",
+   "check": {
+    "manual": "壁・界面の熱流束の向きと温度差の符号、粘性散逸が非負であることを確認し ack を記録する"
+   },
+   "ref": "check.md#物理的妥当性"
+  }
+ ]
+}

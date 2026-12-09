@@ -1,0 +1,18 @@
+Exec   : pimpleFoam
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+
+Time = 0.001
+
+Courant Number mean: 0.1 max: 0.4
+smoothSolver:  Solving for Ux, Initial residual = 0.1, Final residual = 1e-06, No Iterations 2
+Time = 0.002
+
+Courant Number mean: 0.1 max: 0.9
+smoothSolver:  Solving for Ux, Initial residual = 0.2, Final residual = 1e-06, No Iterations 2
+Time = 0.003
+
+Courant Number mean: 0.1 max: 3.5
+smoothSolver:  Solving for Ux, Initial residual = 0.3, Final residual = 1e-06, No Iterations 2
+#0  Foam::error::printStack(Foam::Ostream&) at ??:?
+#1  Foam::sigFpe::sigHandler(int) at ??:?
+Floating point exception (core dumped)

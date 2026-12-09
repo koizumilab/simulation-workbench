@@ -1,0 +1,22 @@
+     Program PWSCF v.7.2 starts on  1Jan2026
+     number of atoms/cell      =     2
+     unit-cell volume          =     270.0000 (a.u.)^3
+     iteration #  8
+     estimated scf accuracy    <       1.0E-11 Ry
+     convergence NOT achieved after 100 iterations: stopping
+
+     Forces acting on atoms (cartesian axes, Ry/au):
+
+     atom    1 type  1   force =     0.00000000    0.00000000    0.00040000
+     atom    2 type  1   force =     0.00000000    0.00000000   -0.00040000
+     Total force =     0.000566     Total SCF correction =     0.000001
+
+     total   stress  (Ry/bohr**3)                   (kbar)     P=       -1.50
+  -0.00001019   0.00000000   0.00000000          -1.50        0.00        0.00
+   0.00000000  -0.00001019   0.00000000           0.00       -1.50        0.00
+   0.00000000   0.00000000  -0.00001019           0.00        0.00       -1.50
+!    total energy              =     -55.25000000 Ry
+
+     total magnetization       =     2.00 Bohr mag/cell
+     Error in routine c_bands (1):
+     too many bands are not converged

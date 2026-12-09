@@ -1,0 +1,9 @@
+# 力場・近接リスト・静電（全段で include する。段間で read_restart では pair_style 等が
+# 復元されない場合があるため毎回ここで再指定する）。<...> を埋める。
+pair_style      lj/cut/coul/long 10.0        # <力場に合わせる。units real: Å>
+pair_modify     mix arithmetic tail yes
+kspace_style    pppm 1.0e-5                  # <相対力精度。ログ "estimated relative force accuracy" で確認>
+# pair_coeff      1 1 0.1553 3.166             # <全原子型を網羅>
+# bond_style / angle_style / dihedral_style / special_bonds <力場に合わせる>
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes    # ログで Dangerous builds = 0 を確認

@@ -1,0 +1,5 @@
+Time = 100
+
+yPlus yPlus write:
+    patch wall y+ : min = 0.31, max = 1.2, average = 0.74
+    patch cyl y+ : min = 0.5, max = 2.4, average = 0.9

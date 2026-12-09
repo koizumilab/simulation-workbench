@@ -1,0 +1,234 @@
+{
+  "system": {
+    "type": "object",
+    "required": [
+      "forcefield",
+      "code"
+    ],
+    "properties": {
+      "description": {
+        "type": "string"
+      },
+      "composition": {
+        "type": "object",
+        "properties": {
+          "molecules": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "natoms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      },
+      "forcefield": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "files": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid_range": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "temperature": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "pressure": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "water_model": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "electrostatics": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "cutoff": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "accuracy": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "vdw": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "cutoff": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "tail_correction": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "constraints": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ensemble": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "NVE",
+          "NVT",
+          "NPT",
+          "NPH",
+          null
+        ]
+      },
+      "code": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "sources": {
+        "type": [
+          "array",
+          "null"
+        ]
+      }
+    }
+  },
+  "params": {
+    "type": "object",
+    "properties": {
+      "temperature": {
+        "type": "number",
+        "minimum": 0
+      },
+      "pressure": {
+        "type": "number"
+      },
+      "timestep": {
+        "type": "number",
+        "minimum": 0
+      },
+      "natoms": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "box": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "cutoff": {
+        "type": "number",
+        "minimum": 0
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "run_length": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "qoi_names": [
+    "density",
+    "potential_energy",
+    "energy_drift",
+    "temperature",
+    "pressure",
+    "volume",
+    "diffusion_coefficient",
+    "viscosity",
+    "surface_tension",
+    "heat_of_vaporization",
+    "elastic_constants",
+    "bulk_modulus",
+    "free_energy",
+    "melting_temperature",
+    "lattice_constant",
+    "rdf_peak_position"
+  ]
+}

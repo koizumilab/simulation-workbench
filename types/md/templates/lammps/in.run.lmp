@@ -1,0 +1,40 @@
+# P5 段 2–4 共通（NVT 平衡化 / NPT 平衡化 / production / NVE ドリフト試験）。段の差は -v で与える（下表）。
+#   lmp -in in.run.lmp -v rst_in min.rst -v tag nvt  -v ensemble nvt -v velinit yes -v nsteps 100000 -v seed <seed> -log log.nvt.lammps
+#   lmp -in in.run.lmp -v rst_in nvt.rst -v tag npt  -v ensemble npt -v nsteps 500000                              -log log.npt.lammps
+#   lmp -in in.run.lmp -v rst_in npt.rst -v tag prod -v ensemble npt -v nsteps 5000000 -v dump yes                -log log.prod.lammps
+#   NVE ドリフト試験: -v ensemble nve（本計算と同じ dt・カットオフで。平衡化後の restart から）
+#   extend: -v rst_in prod.rst -v tag prod2 ...（物理条件は変えない。reset_timestep しない）
+# 注: 速度は restart から継続。velinit yes は最小化後（速度なし）の段のみ。
+variable        seed     index 12345    # 速度初期化 用。job.yaml の seed に記録
+variable        rst_in   index min.rst
+variable        tag      index run      # 出力名: ${tag}.rst, ${tag}.a/b.rst, ${tag}.lammpstrj
+variable        ensemble index nvt      # nvt | npt | nve
+variable        velinit  index no       # yes: velocity create（最初の平衡化のみ）
+variable        dump     index no       # yes: 非折返し座標を dump（MSD 用。production のみ）
+variable        temp     index 300.0
+variable        press    index 1.0      # real: atm / metal: bar
+variable        dt       index 1.0      # fs（real）。拘束なし全原子+H は 0.5-1 fs
+variable        nsteps   index 100000
+variable        tdamp    equal 100*${dt}
+variable        pdamp    equal 1000*${dt}
+
+read_restart    ${rst_in}
+include         ff.lmp
+timestep        ${dt}
+if "${velinit} == yes" then "velocity all create ${temp} ${seed} mom yes rot yes dist gaussian"
+if "${ensemble} == nve" then "fix int all nve" &
+elif "${ensemble} == npt" "fix int all npt temp ${temp} ${temp} ${tdamp} iso ${press} ${press} ${pdamp}" &
+else "fix int all nvt temp ${temp} ${temp} ${tdamp}"
+# fix           shk all shake 1.0e-4 20 0 b <bond type> a <angle type>   # H 結合拘束時のみ（dt 2 fs）
+# NVT/NPT の並進ドリフト抑制が必要なら: fix mom all momentum 1000 linear 1 1 1
+
+compute         mom all momentum        # V5: 全運動量（≈0）
+thermo          1000
+# econserve = etotal + 熱浴/圧力浴の累積エネルギー（保存量）。使用版で未対応なら削除（要確認）
+thermo_style    custom step time temp press pe ke etotal econserve vol density c_mom[1] c_mom[2] c_mom[3]
+thermo_modify   flush yes
+if "${dump} == yes" then "dump d all custom 10000 ${tag}.lammpstrj id type xu yu zu"
+restart         500000 ${tag}.a.rst ${tag}.b.rst                        # 交互書き出し
+timer           timeout 23:30:00 every 1000   # walltime 前に終了し write_restart を実行（時間は submit.sh に合わせる）
+run             ${nsteps}
+write_restart   ${tag}.rst

@@ -1,0 +1,409 @@
+{
+ "_comment": "ゲートで機械的に止める/警告するルール。実行器は simwb.py guard（core）。script は dft_guard.py/dft_potcheck.py（exit 0=pass, 1=fail, 2=unknown）。閾値は thresholds.json のキー。",
+ "rules": [
+  {
+   "id": "dft.pp.encut_enmax",
+   "gate": "input",
+   "severity": "error",
+   "summary": "ENCUT が最大 ENMAX の係数倍以上（VASP。セル緩和は別係数）。QE は ecutwfc/ecutrho が UPF 推奨以上かつ ecutrho/ecutwfc が下限以上（V5.encut_enmax_factor*, V5.qe_*）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "pp-encut",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表dry-check"
+  },
+  {
+   "id": "dft.pp.hard_element_encut",
+   "gate": "input",
+   "severity": "error",
+   "summary": "硬い元素（elements.json hard: O/N/F/C）を含むのに ENCUT が下限の目安未満。POTCAR/UPF があれば pp-encut が正（POTCAR が無い段階向け）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "hard-encut",
+     "{job_dir}"
+    ]
+   },
+   "ref": "plan.md#元素の組み合わせで変わる計算条件"
+  },
+  {
+   "id": "dft.pp.element_order",
+   "gate": "input",
+   "severity": "error",
+   "summary": "POSCAR と POTCAR の元素順が一致（QE は ATOMIC_SPECIES ラベルと UPF の element が一致）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "pp-order",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表dry-check"
+  },
+  {
+   "id": "dft.pp.functional_mix",
+   "gate": "input",
+   "severity": "error",
+   "summary": "PP の生成汎関数が元素間で混在していない（PAW_PBE と PAW_GGA の混在など）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "pp-functional",
+     "{job_dir}"
+    ]
+   },
+   "ref": "plan.md#ppの選定"
+  },
+  {
+   "id": "dft.convergence.adopted_match",
+   "gate": "input",
+   "severity": "error",
+   "summary": "depends_on の収束 exp の採用値（conclusion.adopted: encut/ecutwfc/ecutrho/kspacing/kmesh）と job の input が一致（vary は除外）。採用値が未記録なら unknown",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "adopted-match",
+     "{job_dir}"
+    ]
+   },
+   "ref": "plan.md#設計上の注意"
+  },
+  {
+   "id": "dft.magnetic.ispin",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "磁性元素（elements.json magnetic）を含むのに ISPIN=1（QE: nspin≠2）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "magnetic-ispin",
+     "{job_dir}"
+    ]
+   },
+   "ref": "plan.md#元素の組み合わせで変わる計算条件"
+  },
+  {
+   "id": "dft.smearing.tetrahedron_relax",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "緩和計算（NSW>0 / relax）で四面体法（ISMEAR=-5 / occupations=tetrahedra）を使っていない",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "smearing",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表dry-check"
+  },
+  {
+   "id": "dft.soc.heavy_element",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "重元素（elements.json heavy_soc）を含むのに SOC の要否が記録されていない（system.spin.soc=true か README/metadata に SOC の判断）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "soc-record",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "plan.md#元素の組み合わせで変わる計算条件",
+   "scope": "exp"
+  },
+  {
+   "id": "dft.hubbard.system_record",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "+U 候補元素（elements.json hubbard_u_candidates）と O/F を含む系で system.hubbard_u に U の有無と出典が記録されている（U なしは none と理由）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "hubbard-record",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "plan.md#元素の組み合わせで変わる計算条件"
+  },
+  {
+   "id": "dft.hubbard.mixed_energy",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "job 間で +U あり/なしが混在していない（混在したエネルギー比較には混合補正が必要）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "hubbard-mix",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "plan.md#元素の組み合わせで変わる計算条件"
+  },
+  {
+   "id": "dft.pp.semicore_choice",
+   "gate": "input",
+   "severity": "warn",
+   "scope": "job",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "semicore",
+     "{job_dir}"
+    ]
+   },
+   "summary": "半内殻入り PP が推奨される元素（elements.json semicore_recommended）に半内殻なしの POTCAR（VASP のみ。QE は unknown）",
+   "ref": "plan.md#ppの選定"
+  },
+  {
+   "id": "dft.pp.transferability",
+   "gate": "check",
+   "severity": "warn",
+   "scope": "exp",
+   "check": {
+    "manual": "使用 PP で単体（代表化合物）の格子定数・体積弾性率を参照値と比較し、差が QoI の許容差内であることを確認した。ゴースト状態の兆候（不自然な低エネルギー状態）が無いことを確認した"
+   },
+   "summary": "PP の転移性（V6）とゴースト状態",
+   "ref": "check.md#v6-検証validation"
+  },
+  {
+   "id": "dft.smearing.metal_insulator",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "check": {
+    "manual": "金属/絶縁体が混在する系で smearing（ISMEAR/SIGMA, occupations/degauss）を job 間・参照状態間で統一した"
+   },
+   "summary": "金属・絶縁体の混在と smearing の整合",
+   "ref": "plan.md#元素の組み合わせで変わる計算条件"
+  },
+  {
+   "id": "dft.vdw.record",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "check": {
+    "manual": "層状物質・分子結晶・吸着系の vdW 補正の要否を判断し、system.vdw に記録した（exp 内で統一）"
+   },
+   "summary": "vdW 補正の要否の記録",
+   "ref": "plan.md#元素の組み合わせで変わる計算条件"
+  },
+  {
+   "id": "dft.molecule.reference_correction",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "check": {
+    "manual": "分子参照（O2, N2, H2 など）の GGA 誤差補正の有無と出典・補正量を記録した"
+   },
+   "summary": "分子参照の既知誤差と補正",
+   "ref": "plan.md#元素の組み合わせで変わる計算条件"
+  },
+  {
+   "id": "dft.hydrogen.zpe",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "hydrogen-zpe",
+     "{exp_dir}"
+    ]
+   },
+   "summary": "水素を含む exp で ZPE 補正の要否が README/metadata に記録されている",
+   "ref": "plan.md#元素の組み合わせで変わる計算条件"
+  },
+  {
+   "id": "dft.phys.finite",
+   "gate": "check",
+   "severity": "error",
+   "summary": "QoI（エネルギー・力・応力・体積）に NaN/Inf が無い（有限性）",
+   "check": {
+    "builtin": "phys.finite",
+    "file": "{run_dir}/qoi.csv",
+    "columns": [
+     "energy_eV",
+     "energy_per_atom_eV",
+     "max_force_eV_A",
+     "net_force_eV_A",
+     "pressure_kbar",
+     "volume_A3"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.nonneg",
+   "gate": "check",
+   "severity": "error",
+   "summary": "体積・原子数・最大力が非負（定義域）",
+   "check": {
+    "builtin": "phys.nonneg",
+    "file": "{run_dir}/qoi.csv",
+    "columns": [
+     "volume_A3",
+     "natoms",
+     "max_force_eV_A"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.net_force_zero",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "合力 ≈ 0（並進不変性。固定原子・外場があれば対象外。許容 V5.net_force_max）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/qoi.csv",
+    "columns": [
+     "net_force_eV_A"
+    ],
+    "tol": "V5.net_force_max"
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.volume_per_atom",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "原子あたり体積の桁（V5.volume_per_atom_min/max。スラブ・分子は対象外）",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{run_dir}/qoi.csv",
+    "columns": [
+     "volume_per_atom_A3"
+    ],
+    "min_key": "V5.volume_per_atom_min",
+    "max_key": "V5.volume_per_atom_max"
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.formation_energy",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "形成エネルギーの桁（V5.formation_energy_min/max）",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{exp_dir}/analysis/qoi.csv",
+    "columns": [
+     "formation_energy_eV_per_atom"
+    ],
+    "min_key": "V5.formation_energy_min",
+    "max_key": "V5.formation_energy_max"
+   },
+   "ref": "check.md#v6-検証validation"
+  },
+  {
+   "id": "dft.phys.lattice_constant",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "格子定数の桁（V5.lattice_constant_min/max）",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{exp_dir}/analysis/qoi.csv",
+    "columns": [
+     "lattice_constant_A"
+    ],
+    "min_key": "V5.lattice_constant_min",
+    "max_key": "V5.lattice_constant_max"
+   },
+   "ref": "check.md#v6-検証validation"
+  },
+  {
+   "id": "dft.phys.electron_count",
+   "gate": "check",
+   "severity": "error",
+   "summary": "電子数 = Σ ZVAL x 原子数 - 電荷（中性。荷電系は INCAR NELECT / QE tot_charge で明示し補正を記録）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "electron-count",
+     "{run_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.symmetry_preserved",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "緩和後も空間群が保持される（spglib がある環境のみ。無ければ unknown で人が確認）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "symmetry",
+     "{run_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.magmom_expected",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "総磁気モーメントが期待（system.spin.total_magmom、非磁性なら 0）と整合",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "magmom",
+     "{run_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.phonon_imaginary",
+   "gate": "analyze",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "フォノンに虚振動が無い（analysis/phonon_freqs.csv、許容 V5.phonon_imag_tol）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "phonon",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.born_stability",
+   "gate": "analyze",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "弾性定数の剛性行列が正定値（Born 安定性。analysis/elastic.csv）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "born",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.phys.eos_fit",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "EOS の Birch–Murnaghan フィットが妥当（極小が範囲内、B0>0、B0' 範囲、残差、範囲を変えた B0 の安定。analysis/eos.csv）",
+   "check": {
+    "script": "dft_guard.py",
+    "args": [
+     "eos",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+Checking geometry...
+    Mesh non-orthogonality Max: 52.3 average: 8.1
+    Max skewness = 1.7 OK.
+    Max aspect ratio = 85 OK.
+
+Mesh OK.
+
+End

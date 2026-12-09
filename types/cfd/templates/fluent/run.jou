@@ -1,0 +1,6 @@
+; Fluent バッチ実行の雛形。起動: fluent 3ddp -g -t<N> -mpi=<mpi> -cnf=$PBS_NODEFILE -i run.jou > fluent.log 2>&1
+; TUI コマンドは Fluent のバージョンで異なる場合がある（要確認）。
+/file/read-case-data <CASE>.cas.h5
+/solve/iterate <NITER>
+/file/write-case-data <OUT>.cas.h5
+/exit yes

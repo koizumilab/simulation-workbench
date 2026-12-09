@@ -1,0 +1,47 @@
+ vasp.6.3.2 (synthetic fixture)
+   NELM   =     60;   NELMIN=  2; NELMDL= -5     # of ELM steps
+   EDIFF  =   0.1E-05   stopping-criterion for ELM
+   IBRION =      2    ionic relax
+   NSW    =     20    number of steps for IOM
+   ISIF   =      2    stress and relaxation
+   EDIFFG = -.200E-01   stopping-criterion for IOM
+   ISPIN  =      2    spin polarized calculation?
+   ENCUT  =  500 eV
+   number of ions     NIONS =      2
+ --------------------------------------- Iteration      1(   1)  ---------------------------------------
+ --------------------------------------- Iteration      1(   2)  ---------------------------------------
+ --------------------------------------- Iteration      1(   3)  ---------------------------------------
+    aborting loop because EDIFF is reached
+  free  energy   TOTEN  =      -10.10100000 eV
+
+  energy  without entropy=      -10.10000000  energy(sigma->0) =      -10.10050000
+  volume of cell :       32.00
+ number of electron       8.0000000 magnetization       2.0000
+ --------------------------------------- Iteration      2(   1)  ---------------------------------------
+ --------------------------------------- Iteration      2(   2)  ---------------------------------------
+ --------------------------------------- Iteration      2(   3)  ---------------------------------------
+    aborting loop because EDIFF is reached
+  free  energy   TOTEN  =      -10.20100000 eV
+
+  energy  without entropy=      -10.20000000  energy(sigma->0) =      -10.20050000
+  volume of cell :       32.00
+ number of electron       8.0000000 magnetization       2.0000
+ --------------------------------------- Iteration      3(   1)  ---------------------------------------
+ --------------------------------------- Iteration      3(   2)  ---------------------------------------
+ --------------------------------------- Iteration      3(   3)  ---------------------------------------
+    aborting loop because EDIFF is reached
+  free  energy   TOTEN  =      -10.25100000 eV
+
+  energy  without entropy=      -10.25000000  energy(sigma->0) =      -10.25050000
+  volume of cell :       32.00
+ number of electron       8.0000000 magnetization       2.0000
+ POSITION                                       TOTAL-FORCE (eV/Angst)
+ ---------------------------------------------------------------
+      0.00000      0.00000      0.00000        0.000000      0.000000     0.005000
+      1.00000      1.00000      1.00000        0.000000      0.000000    -0.005000
+ ---------------------------------------------------------------
+    total drift:                               0.000000      0.000000      0.000000
+  in kB      -0.50     -0.50     -0.50      0.00      0.00      0.00
+  external pressure =       -0.50 kB  Pullay stress =        0.00 kB
+ reached required accuracy - stopping structural energy minimisation
+  Total CPU time used (sec):       10.0

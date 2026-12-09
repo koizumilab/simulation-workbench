@@ -1,0 +1,9 @@
+# core の submit.sh テンプレートの「実行コマンド」部分に差し込む。job ごとに変えるのは params 由来の値だけ。
+# NCORE/KPAR/-nk はノード構成に合わせて調整。入力は params から生成して runs/<n>/ に置く（job に完成 input を手でコピーしない）。
+# --- VASP ---
+mpirun -np "$(wc -l < "$PBS_NODEFILE")" vasp_std > vasp.out 2>&1 || rc=$?
+# --- QE（上を消してこちら）---
+# mpirun -np "$(wc -l < "$PBS_NODEFILE")" pw.x -nk 4 -in pw.in > pw.out 2>&1 || rc=$?
+# --- 多段 relax -> static（同一 job 内。units.md「多段計算」）---
+# mkdir -p ../static && cp CONTCAR ../static/POSCAR && cp WAVECAR CHGCAR ../static/ 2>/dev/null; cd ../static   # static 用 INCAR は基準 INCAR から mode 差分だけ変えて生成
+# mpirun -np "$(wc -l < "$PBS_NODEFILE")" vasp_std > vasp.out 2>&1 || rc=$?

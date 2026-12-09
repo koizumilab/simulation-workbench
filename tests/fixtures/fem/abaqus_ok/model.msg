@@ -1,0 +1,2 @@
+ ***WARNING: 3 elements have distorted
+ THE ANALYSIS HAS COMPLETED SUCCESSFULLY

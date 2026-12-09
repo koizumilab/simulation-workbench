@@ -1,0 +1,9 @@
+&control
+ calculation='relax'
+/
+&system
+ nspin=2
+ ecutwfc=40
+/
+K_POINTS automatic
+ 4 4 4 0 0 0

@@ -1,0 +1,19 @@
+LAMMPS (29 Aug 2024)
+PPPM initialization ...
+  G vector (1/distance) = 0.3
+  estimated absolute RMS force accuracy = 0.0003
+  estimated relative force accuracy = 9.1e-07
+Neighbor list info ...
+Minimization stats:
+  Stopping criterion = energy tolerance
+  Energy initial, next-to-last, final = 
+        -100.0   -200.0   -200.0
+WARNING: Using a manybody potential with bonds/angles/dihedrals (src/pair.cpp:1)
+   Step          Temp          Press          PotEng         TotEng    
+         0   300            1.5           -2000          -1900       
+       100   301            1.4           -2001          -1899       
+       200   299            1.6           -2002          -1901       
+Loop time of 1.5 on 4 procs for 200 steps with 1000 atoms
+Total # of neighbors = 5
+Dangerous builds = 0
+Total wall time: 0:00:02

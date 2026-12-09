@@ -1,0 +1,6 @@
+Time Step 1, time = 0.5, dt = 0.5
+ 0 Nonlinear |R| = 1.0e-02
+ 1 Nonlinear |R| = nan
+ Nonlinear solve did not converge due to DIVERGED_FNORM_NAN iterations 1
+ Solve Did NOT Converge!
+Aborting as solve did not converge

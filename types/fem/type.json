@@ -1,0 +1,7 @@
+{
+  "type": "fem",
+  "title": "FEM（有限要素法）",
+  "codes": "Abaqus, ANSYS, LS-DYNA, FEniCS, MOOSE, deal.II, その他",
+  "description": "FEM（有限要素法）の exp 計画・input 作成・OpenPBS 実行・メッシュ収束/V&V 検証・解析",
+  "keywords": ["simulation", "fem", "finite-element", "abaqus", "fenics", "moose", "openpbs"]
+}

@@ -1,0 +1,6 @@
+                      :-) GROMACS - gmx mdrun, 2023 (-:
+Started mdrun on rank 0 Mon Dec  8 10:00:00 2026
+Steepest Descents converged to Fmax < 1000 in 53 steps
+               Core t (s)   Wall t (s)        (%)
+Performance:      120.5        0.199
+Finished mdrun on rank 0 Mon Dec  8 11:00:00 2026

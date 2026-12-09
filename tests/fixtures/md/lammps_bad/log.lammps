@@ -1,0 +1,9 @@
+LAMMPS (29 Aug 2024)
+Minimization stats:
+  Stopping criterion = max iterations
+   Step          Temp          Press          PotEng         TotEng    
+         0   300            1.5           -2000          -1900       
+       100   nan            nan            nan            nan       
+Loop time of 1.5 on 4 procs for 100 steps with 1000 atoms
+Dangerous builds = 3
+ERROR: Lost atoms: original 1000 current 998 on proc 0 at step 100 (src/thermo.cpp:1)

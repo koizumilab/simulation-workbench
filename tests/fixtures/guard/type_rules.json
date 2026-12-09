@@ -1,0 +1,20 @@
+{"rules": [
+  {"id": "dft.fx.job_ok", "gate": "input", "severity": "error", "summary": "常に pass",
+   "check": {"script": "fx_guard.py", "args": ["ok", "{job_dir}"]}},
+  {"id": "dft.fx.job_fail", "gate": "input", "severity": "error", "summary": "常に fail",
+   "check": {"script": "fx_guard.py", "args": ["fail"]}},
+  {"id": "dft.fx.exp_unknown", "gate": "input", "severity": "error", "scope": "exp", "summary": "常に unknown",
+   "check": {"script": "fx_guard.py", "args": ["unknown", "{exp_dir}"]}},
+  {"id": "dft.fx.warn_fail", "gate": "input", "severity": "warn", "scope": "exp", "summary": "warn の fail",
+   "check": {"script": "fx_guard.py", "args": ["fail"]}},
+  {"id": "dft.fx.crash", "gate": "input", "severity": "warn", "scope": "exp", "summary": "異常終了は unknown",
+   "check": {"script": "fx_guard.py", "args": ["crash"]}},
+  {"id": "dft.fx.manual", "gate": "input", "severity": "error", "scope": "exp", "summary": "人が確認",
+   "check": {"manual": "擬ポテンシャルの汎関数が一致することを確認した"}},
+  {"id": "dft.fx.params", "gate": "check", "severity": "error", "summary": "params / meta の展開",
+   "check": {"script": "fx_guard.py", "args": ["echo", "{params.encut}", "{meta.system.code}"]}},
+  {"id": "dft.fx.params_missing", "gate": "check", "severity": "error", "summary": "未定義 params は unknown",
+   "check": {"script": "fx_guard.py", "args": ["echo", "{params.nosuch}"]}},
+  {"id": "dft.fx.run_dir", "gate": "check", "severity": "error", "scope": "run", "summary": "run_dir 展開",
+   "check": {"script": "fx_guard.py", "args": ["echo", "{run_dir}"]}}
+]}

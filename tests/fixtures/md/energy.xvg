@@ -1,0 +1,9 @@
+# This file was created by gmx energy
+@    title "GROMACS Energies"
+@    xaxis  label "Time (ps)"
+@    yaxis  label "(kJ/mol)"
+@ s0 legend "Potential"
+@ s1 legend "Temperature"
+0.0 -1000.0 300.0
+1.0 -1001.0 301.0
+2.0 -1002.0 299.0

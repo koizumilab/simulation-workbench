@@ -1,0 +1,5 @@
+LIGGGHTS (Version 3.8.0)
+    Step    Atoms         KinEng       f_ts[1]       f_ts[2]
+       0      500    0.0000e+00          0.50          0.10
+    1000      498    nan                 0.50          0.10
+ERROR: Lost atoms: original 500 current 498 (../thermo.cpp:411)

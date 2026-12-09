@@ -1,0 +1,7 @@
+{
+  "type": "dft",
+  "title": "DFT（第一原理計算）",
+  "codes": "VASP, Quantum ESPRESSO, その他平面波/局在基底コード",
+  "description": "DFT（第一原理計算）の exp 計画・input 作成・OpenPBS 実行・収束検証・解析",
+  "keywords": ["simulation", "dft", "first-principles", "vasp", "quantum-espresso", "openpbs"]
+}

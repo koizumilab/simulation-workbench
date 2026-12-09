@@ -1,0 +1,11 @@
+LIGGGHTS (Version 3.8.0, compiled 2020-01-01 by user, git commit abc)
+Setting up run at Mon Dec  8 10:00:00 2026
+
+Memory usage per processor = 12.3 Mbytes
+    Step    Atoms         KinEng       f_ts[1]       f_ts[2]
+       0        0              0             0             0
+    1000      500    1.2000e-03          0.15          0.08
+    2000      500    3.0000e-05          0.18          0.10
+Loop time of 12.3 on 4 procs for 2000 steps with 500 atoms
+
+Total wall time: 0:00:13

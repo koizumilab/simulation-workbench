@@ -1,0 +1,119 @@
+{
+  "V1.rayleigh_ratio_max": {
+    "value": 0.3,
+    "unit": "",
+    "source": "経験則・要調整（Δt/Δt_R の上限。推奨は 0.2 以下。dem_timestep.py の V1.dt_rayleigh_frac と対）",
+    "note": "LIGGGHTS: fix check/timestep/gran の f_ts[1]。LAMMPS: ログの Δt と --dt-rayleigh から算出"
+  },
+  "V1.hertz_ratio_max": {
+    "value": 0.3,
+    "unit": "",
+    "source": "経験則・要調整（fix check/timestep/gran 第 2 値の定義は manual で要確認）",
+    "note": "LIGGGHTS のみ"
+  },
+  "V1.dt_rayleigh_frac": {
+    "value": 0.2,
+    "unit": "",
+    "source": "経験則・要調整（推奨 Δt = frac·Δt_R。dem_timestep.py の既定）"
+  },
+  "V1.hertz_steps_min": {
+    "value": 20,
+    "unit": "steps/contact",
+    "source": "経験則・要調整（衝突時間あたり最小ステップ数。dem_timestep.py の既定）"
+  },
+  "V1.dangerous_builds_max": {
+    "value": 0,
+    "unit": "",
+    "source": "LAMMPS 運用慣行: Dangerous builds は近接リストの更新漏れ（接触の取りこぼし）の可能性。0 を期待"
+  },
+  "V1.overlap_max_pct": {
+    "value": 1.0,
+    "unit": "% of d_min",
+    "source": "経験則・要調整（最大重なり/接触する小さい方の粒径）"
+  },
+  "V1.overlap_mean_pct": {
+    "value": 0.5,
+    "unit": "% of d_min",
+    "source": "経験則・要調整（平均重なり）。手動判定用"
+  },
+  "V1.servo_error_rel": {
+    "value": 0.02,
+    "unit": "relative",
+    "source": "経験則・要調整（サーボ制御の目標応力誤差 1–2%）。手動判定用"
+  },
+  "V3.n_seeds_min": {
+    "value": 3,
+    "unit": "",
+    "source": "verification.md「独立試行」（n ≥ 3、推奨 5）"
+  },
+  "V4.box_to_particle_ratio_min": {
+    "value": 10,
+    "unit": "",
+    "source": "経験則・要調整（容器/粒径比 10–20 以上）。手動判定用"
+  },
+  "V5.ke_ratio_max": {
+    "value": 0.0001,
+    "unit": "",
+    "source": "経験則・要調整（運動エネルギー/基準エネルギー。準静的の目安 1e-4〜1e-5）"
+  },
+  "V5.unbalanced_force_ratio_max": {
+    "value": 0.001,
+    "unit": "",
+    "source": "経験則・要調整（平均不釣合力/平均接触力。YADE unbalancedForce()）。手動判定用"
+  },
+  "V5.inertial_number_max": {
+    "value": 0.001,
+    "unit": "",
+    "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004)（準静的 I < 1e-3 は慣用の目安）"
+  },
+  "V5.inertial_dense_max": {
+    "value": 0.1,
+    "unit": "",
+    "source": "GDR MiDi 2004（密な流れ域の上限。これ以上は衝突流）"
+  },
+  "V5.count_balance_rel": {
+    "value": 0,
+    "unit": "relative",
+    "source": "物理: 挿入・削除・流出が無い段では粒子数は保存（載荷段に適用。堆積段は対象外）"
+  },
+  "V5.stress_match_rel": {
+    "value": 0.05,
+    "unit": "relative",
+    "source": "経験則・要調整（Love–Weber 接触応力と壁力応力の相対差。粒子数が少ないと大きくなる）"
+  },
+  "V5.energy_balance_rel": {
+    "value": 0.05,
+    "unit": "relative",
+    "source": "経験則・要調整（外力仕事 = 運動 + 弾性 + 摩擦散逸 + 減衰散逸の相対差）"
+  },
+  "V5.packing_fraction_plausible_min": {
+    "value": 0.3,
+    "unit": "",
+    "source": "充填率 φ の妥当範囲の下限（経験則・要調整。ランダム充填の緩い側）"
+  },
+  "V5.packing_fraction_plausible_max": {
+    "value": 0.75,
+    "unit": "",
+    "source": "充填率 φ の妥当範囲の上限（経験則・要調整。球の最密に近い側）"
+  },
+  "V5.friction_angle_plausible_min": {
+    "value": 10,
+    "unit": "",
+    "source": "安息角・内部摩擦角の妥当範囲の下限 [deg]（経験則・要調整）"
+  },
+  "V5.friction_angle_plausible_max": {
+    "value": 60,
+    "unit": "",
+    "source": "安息角・内部摩擦角の妥当範囲の上限 [deg]（経験則・要調整）"
+  },
+  "V5.qp_peak_plausible_min": {
+    "value": 0.3,
+    "unit": "",
+    "source": "ピーク q/p の妥当範囲の下限（経験則・要調整）"
+  },
+  "V5.qp_peak_plausible_max": {
+    "value": 3,
+    "unit": "",
+    "source": "ピーク q/p の妥当範囲の上限（経験則・要調整）"
+  }
+}
