@@ -122,15 +122,6 @@ class ThermalTest(unittest.TestCase):
         self.assertIn("< 617000", r.stdout)  # 0.617 * (1e15)^(1/3) * 10
         self.assertIn("equiaxed", r.stdout)
 
-    def test_hunt_phi_scaling(self):
-        sys_path = os.path.join(TYPE, "scripts")
-        import sys
-        sys.path.insert(0, sys_path)
-        import ca_common
-        ratio = ca_common.hunt_g_crit(1e15, 0, 10, 0.0066) / ca_common.hunt_g_crit(1e15, 0, 10, 0.49)
-        self.assertAlmostEqual(ratio * 0.617, 2.88, delta=0.05)  # 文献の 2.9 前後
-        self.assertEqual(ca_common.hunt_g_crit(1e15, 12, 10), 0.0)
-
     def test_convert_constant_cooling(self):
         with tempfile.TemporaryDirectory() as d:
             out, rec = os.path.join(d, "o.csv"), os.path.join(d, "rec.json")

@@ -1,0 +1,89 @@
+# 使い方
+
+## 前提
+- 実行は `uv`、Python 3.14 以上。スクリプトは標準ライブラリのみ（クラスタに追加インストール不要）。
+- 計算は OpenPBS。ワークスペースは 1 つのディレクトリ（`experiments/` を作る場所）。
+
+## 1. インストール
+種別ごとに 1 プラグイン。使う種別だけ入れる（複数可。`sim-dft:plan-experiment` のようにプラグイン名で区別される）。
+
+```
+# Claude Code
+/plugin install sim-dft --marketplace koizumilab/simulation-workbench
+
+# Codex
+codex plugin marketplace add koizumilab/simulation-workbench
+codex plugin add sim-dft@simulation-workbench
+```
+
+種別: `sim-dft` `sim-md` `sim-dem` `sim-fem` `sim-cfd` `sim-phasefield` `sim-ca`。
+
+## 2. 始める
+ワークスペースで agent に目的を伝えるだけでよい。スキル（`route-experiment`）が phase を判定して担当スキルに振り分ける。
+
+```
+sim-md で、温度 300 K と 400 K の拡散係数を比較したい
+続きをやりたい            # 再開: phase != done の exp を探して続ける
+```
+
+初回は `AGENTS.md`（ワークスペース規約、PBS キュー・module・資源の既定を記入する欄あり）が作られる。
+
+## 3. 流れと、ユーザーが答えること
+agent が作成・集計・判定・記録を行う。ユーザーに聞かれるのは次だけ（`core/references/conventions.md`「ユーザーへの確認」）。
+
+| phase | スキル | agent がすること | ユーザーが答えること |
+|---|---|---|---|
+| P1–P3 | `plan-experiment` | exp 作成、系・条件・job の設計、design ゲート | **aim**（question・QoI・tolerance・decision） |
+| P4 | `prepare-inputs` → `verify-inputs` | input・`submit.sh` 作成、点検、小規模試験、input ゲート | manual ルールの ack / waiver |
+| P5 | `run-jobs` | qsub、監視、`runs[]` 記録、再投入 | **投入の承認**（job 一覧・資源見積もりをまとめて 1 回） |
+| P6 | `verify-results` | V0–V7 判定、失敗の分類・診断、check ゲート | ログで確定できない項目、manual ack |
+| P7 | `discuss-results` | QoI 抽出、不確かさ、比較表・図、結論、analyze ゲート | なし（結論を左右する変更は承認） |
+
+結論を左右する変更（`fixed` の変更、tolerance・閾値の変更、job の excluded、物理的妥当性の違反の許容、phase 飛ばし）は理由を添えて承認を求められ、判断ログに残る。
+
+## 4. ゲート
+phase の境界（design / input / check / analyze）でガードレールが評価される。合格しないと次へ進まない。
+
+```
+uv run python scripts/simwb.py guard <exp_dir> --gate <gate>
+```
+
+- 結果は `.guard/<gate>.json`。error の fail/unknown は不合格。
+- 解除は修正か、理由付き waiver（`metadata.yaml: guardrails`、README の判断ログにも記載）。
+- input ゲートが未合格または stale（評価後に変更）だと、hook が `qsub` を拒否する。
+- 詳細: `core/references/guardrails.md`。
+
+## 5. 記録
+```
+experiments/
+  README.md                    # exp 一覧
+  exp_<YYYYMMDD>-<slug>/
+    metadata.yaml              # 機械用の正本
+    README.md                  # 判断ログ・結果・結論
+    jobs/<job>/job.yaml        # パラメータ・投入履歴・検証判定
+    jobs/<job>/runs/<n>/       # 1 回の投入の出力
+    analysis/
+    .guard/<gate>.json
+```
+正本は `metadata.yaml` / `job.yaml`。判断は README の判断ログに追記する（会話にだけ残さない）。
+
+## 6. 直接実行するコマンド
+通常は agent が実行する。手で確認・修復するとき用（プラグインルートで実行）。
+
+| 目的 | コマンド |
+|---|---|
+| exp の状況一覧 | `uv run python scripts/simwb.py status [<exp_dir>] [--no-qstat]` |
+| 記録の検査 | `uv run python scripts/simwb.py validate [<exp_dir>]` |
+| 一覧の更新 | `uv run python scripts/simwb.py index` |
+| exp / job 作成 | `simwb.py new-exp <slug>` / `simwb.py new-job <exp_dir> <job-id> --param k=v [--seed N]` |
+| ガードレール評価 | `simwb.py guard <exp_dir> --gate <gate>` |
+| 結果の一次判定 | `uv run python scripts/<prefix>_check.py jobs/<job>/runs/<n>`（stdout が `job.yaml: verification` に貼れる YAML。fail で exit 1） |
+| 収束・不確かさ | `simwb.py conv` / `gci` / `blockavg` / `concat` |
+
+負値の引数は `--opt=-1` の形で書く。
+
+## 7. 規約の置き場所
+- 概念（phase・exp/job/run・検証 V0–V7・失敗の型・ガードレール・OpenPBS）: プラグインの `references/core/`
+- 種別固有（計画・input・実行・検証・解析）: `references/type/`
+- 種別間の違い: [phase-transitions.md](phase-transitions.md)
+- 開発者向け: リポジトリの `AGENTS.md`

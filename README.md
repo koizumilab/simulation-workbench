@@ -54,6 +54,8 @@ experiments/
 | P7 解析 | `discuss-results` | `analysis/`, README 結果・結論 |
 | 記録（全 phase） | `record-experiment` | metadata.yaml / README.md / job.yaml の作成・更新・検査、`experiments/README.md` |
 
+詳しい手順・ユーザーへの確認・コマンドは [docs/usage.md](docs/usage.md)。
+
 exp / job / run の単位の判断（seed・多段・配列）は `core/references/units.md`。
 
 検証レベル: V0 正常終了 / V1 反復収束 / V2 離散化収束 / V3 統計収束 / V4 系サイズ / V5 保存則・物理整合 / V6 validation / V7 再現性。種別ごとの違いは [docs/phase-transitions.md](docs/phase-transitions.md)。
@@ -61,7 +63,10 @@ exp / job / run の単位の判断（seed・多段・配列）は `core/referenc
 ## ガードレール
 種別ごとの注意事項（擬ポテンシャル/力場の妥当性、元素の組合せで変わる条件、上流成果物の受け渡し、物理的妥当性など）を、文書だけでなく**ゲートで実行されるルール**にしている。ゲートは design（P3→P4）・input（P4→P5）・check（P6→P7）・analyze（P7→done）。`python3 scripts/simwb.py guard <exp_dir> --gate <gate>` が core の組み込みルール（`core/guardrails.json`）と種別のルール（`types/<type>/guardrails.json`）を評価し、`.guard/<gate>.json` に残す。error の fail/unknown はゲート不合格で、解除は修正か理由付き waiver（metadata.yaml `guardrails`、README 判断ログにも記載）。人の確認が要る `manual` ルールは ack を記録。input ゲート未合格・stale だと hook が qsub を拒否する。詳細は `core/references/guardrails.md`、物理的妥当性の共通観点は `core/references/physical-validity.md`。
 
-補助スクリプト `scripts/simwb.py`（各プラグイン同梱）: 記録 `new-exp`, `new-job`, `status`, `validate`, `index`, `guard`（ゲート評価）, `render`（基準 input への params 差し込み） / 検証 `conv`（逐次細分化）, `gci`（Richardson/GCI）, `blockavg`（平衡化検出・ブロック平均。`--col` は列名または 0 始まりの番号）, `concat`（extend した run の時系列を時刻で連結）。判定値は `pass | fail | n/a | unknown`。fail の run は失敗の層（scheduler / resource / software / input / numerical / physical）を `runs[].failure` に記録し、次の遷移を決める。判定は結果確認時に実行し、ジョブには入れない。
+補助スクリプト `scripts/simwb.py`（各プラグイン同梱）: 記録 `new-exp`, `new-job`, `status`, `validate`, `index`, `guard`（ゲート評価）, `render`（テンプレートへの params 差し込み） / 検証 `conv`（逐次細分化）, `gci`（Richardson/GCI）, `blockavg`（平衡化検出・ブロック平均。`--col` は列名または 0 始まりの番号）, `concat`（extend した run の時系列を時刻で連結）。判定値は `pass | fail | n/a | unknown`。fail の run は失敗の層（scheduler / resource / software / input / numerical / physical）を `runs[].failure` に記録し、次の遷移を決める。判定は結果確認時に実行し、ジョブには入れない。
+
+## 共有ライブラリ
+複数種別で共有するコードは `lib/<name>/`（`lammps` = md・dem、`thermal` = cfd・ca・phasefield）に置き、`types/<type>/type.json` の `libs` で選んだ種別にだけ同梱する。全種別共通の関数（統計・YAML/表の読み込み・物理的妥当性判定）は `core/scripts/simcheck.py`。コード別の「要確認」は [docs/open-questions.md](docs/open-questions.md)。
 
 ## リリース
 各プラグインはプラットフォームごとに独立した version を持つ。manifest（`plugins/claude/sim-<type>/.claude-plugin/plugin.json` / `plugins/codex/sim-<type>/.codex-plugin/plugin.json`）の `version` を上げて main に merge すると、タグ `claude-sim-<type>-v<version>` / `codex-sim-<type>-v<version>` と GitHub Release が自動で作られる。開発手順は [AGENTS.md](AGENTS.md)。

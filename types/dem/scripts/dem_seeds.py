@@ -9,40 +9,16 @@ u = SE（標準誤差）。比較は simwb の規約（差 > 2 u_comb）に従�
 import argparse
 import math
 import os
-import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import simcheck as sc  # noqa: E402
 import simwb  # noqa: E402  列読み込み（load_series）
 
-# t_{0.975, df}
-T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262,
-        10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110,
-        18: 2.101, 19: 2.093, 20: 2.086, 21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060,
-        26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042}
-
-
-def t975(df):
-    if df in T975:
-        return T975[df]
-    if df <= 40:
-        return 2.021
-    if df <= 60:
-        return 2.000
-    if df <= 120:
-        return 1.980
-    return 1.960
-
-
 def summarize(x):
-    n = len(x)
-    if n < 2:
+    if len(x) < 2:
         raise ValueError("n >= 2 が必要")
-    m = statistics.fmean(x)
-    s = statistics.stdev(x)
-    se = s / math.sqrt(n)
-    return {"n": n, "mean": m, "sd": s, "se": se, "ci95": t975(n - 1) * se, "rel_se": se / abs(m) if m else float("inf")}
+    return sc.summarize(x)
 
 
 def main(argv=None):

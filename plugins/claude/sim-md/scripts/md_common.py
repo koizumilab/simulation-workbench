@@ -2,77 +2,20 @@
 
 CSV 列の読み込み・統計的非効率・blockavg・concat・PBS 分類・閾値・YAML 出力は core（simwb.py / simcheck.py）を使う。
 ここには MD（LAMMPS/GROMACS）固有のログ解析と小さな数値ヘルパーだけを置く。
-LAMMPS のログ解析（parse_lammps_thermo, lammps_scan）は DEM など LAMMPS を使う他種別でも再利用できる
-（引数はパスか文字列のみ。閾値判定・failure 分類は呼び出し側で行う）。
+LAMMPS のログ解析（parse_lammps_thermo, lammps_scan）は lib/lammps の simlammps.py（dem と共用）。
 """
 import math
+import os
 import re
 import statistics
-from collections import Counter
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 KB = {"eV": 8.617333262e-5, "kcal/mol": 1.987204259e-3, "kJ/mol": 8.314462618e-3}  # エネルギー/K
 TO_MEV = {"eV": 1000.0, "kcal/mol": 43.3641, "kJ/mol": 10.3643}  # 1 単位 = x meV（モル当たり）
 
-LMP_ERR = re.compile(r"^\s*ERROR\b|Lost atoms|Out of range atoms|Bond atoms .* missing|Neighbor list overflow")
-NAN = re.compile(r"(^|\s)[-+]?(nan|inf)(\s|$)", re.I)
-
-
-def _isfloat(s):
-    try:
-        float(s)
-        return True
-    except ValueError:
-        return False
-
-
-def parse_lammps_thermo(path):
-    """LAMMPS log の thermo ブロックを返す: [{'header': [...], 'rows': [[float]...]}, ...]。
-    `thermo_style one/custom` 形式（先頭列 Step）のみ。multi 形式は非対応。"""
-    secs, cur = [], None
-    with open(path, errors="replace") as f:
-        for line in f:
-            t = line.split()
-            if not t:
-                continue
-            if t[0] == "Step" and not any(_isfloat(x) for x in t):
-                cur = {"header": t, "rows": []}
-                secs.append(cur)
-            elif line.startswith("Loop time of"):
-                cur = None
-            elif cur is not None and len(t) == len(cur["header"]) and all(_isfloat(x) for x in t):
-                cur["rows"].append([float(x) for x in t])
-    return secs
-
-
-def lammps_scan(text):
-    """LAMMPS ログ全文から判定材料を抜き出す（判定はしない）。行番号は 1 始まり。
-
-    戻り値: {finished: 終了マーカー有無, errors/nan: [(行, 文字列)], warnings: Counter,
-             min_stops: [(行, 停止理由)], dangerous: [(行, 件数)], kspace_acc: [(行, 精度)]}
-    """
-    lines = text.splitlines()
-    out = {"finished": bool(re.search(r"^Total wall time:", text, re.M)), "errors": [], "nan": [],
-           "min_stops": [], "dangerous": [], "kspace_acc": [], "warnings": Counter(),
-           "dangerous_unchecked": "Dangerous builds not checked" in text}
-    for i, l in enumerate(lines, 1):
-        s = l.strip()
-        if LMP_ERR.search(l):
-            out["errors"].append((i, s))
-        if NAN.search(l) and not l.lstrip().startswith(("WARNING", "#")):
-            out["nan"].append((i, s))
-        if l.startswith("WARNING:"):
-            w = " ".join(l.split("WARNING:", 1)[1].split())[:50]
-            out["warnings"][re.sub(r"\d+", "N", w)] += 1
-        m = re.search(r"Stopping criterion = (.+)", l)
-        if m:
-            out["min_stops"].append((i, m.group(1).strip()))
-        m = re.search(r"Dangerous builds = (\d+)", l)
-        if m:
-            out["dangerous"].append((i, int(m.group(1))))
-        m = re.search(r"estimated relative force accuracy = ([\d.eE+-]+)", l)
-        if m:
-            out["kspace_acc"].append((i, float(m.group(1))))
-    return out
+from simlammps import NAN, parse_lammps_thermo, lammps_scan, isfloat as _isfloat  # noqa: E402,F401  LAMMPS ログ解析は lib/lammps
 
 
 def parse_xvg(path):

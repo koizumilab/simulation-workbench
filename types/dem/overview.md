@@ -17,6 +17,6 @@
 | P7 analyze | 粗視化（coarse-graining）で連続体量、ファブリックテンソル、seed 平均 |
 
 ## スクリプト・雛形・ガードレール
-`scripts/dem_timestep.py`, `dem_check.py`（LAMMPS/LIGGGHTS ログ自動判別）, `dem_common.py`（ログ解析・分類の共通）, `dem_guard.py`（ガードレール判定）, `dem_packing.py`, `dem_triaxial.py`, `dem_seeds.py`, `dem_numbers.py`、`templates/type/`（`in.dem.lammps`・`in.dem.liggghts` 各 1 つ＝STAGE で堆積/載荷を切替、YADE 三軸雛形）、`references/type/guardrails.json`（ゲートで止める/警告するルール）。
+`scripts/dem_timestep.py`, `dem_check.py`（LAMMPS/LIGGGHTS ログ自動判別）, `dem_common.py`（記録読み込み・KE 比）, `simlammps.py`（lib/lammps: ログ解析・分類）, `dem_guard.py`（ガードレール判定）, `dem_packing.py`, `dem_triaxial.py`, `dem_seeds.py`, `dem_numbers.py`、`templates/type/`（`in.dem.lammps`・`in.dem.liggghts` 各 1 つ＝STAGE で堆積/載荷を切替、YADE 三軸雛形）、`references/type/guardrails.json`（ゲートで止める/警告するルール）。
 
 **コード**: 研究室は DEM を LAMMPS（GRANULAR パッケージ）でも LIGGGHTS でも実施する。LAMMPS は `lmp -h` の Installed packages に GRANULAR があること（ビルド: `make yes-granular` / CMake `-D PKG_GRANULAR=yes`）。

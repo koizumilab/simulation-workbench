@@ -1,6 +1,6 @@
 # CA: check（P6）— 検証手法
 
-スクリプト（プラグインルート基準）: `scripts/ca_check.py`（V0/V1）, `scripts/ca_thermal.py`（温度データ・CFL・Hunt）, `scripts/ca_grains.py`（V2/V3/V4 の QoI、`--check` で閾値判定）, `scripts/ca_guard.py`（ガードレール）。V2–V4 の水準比較は `scripts/simwb.py conv|gci|blockavg`。閾値は `thresholds.json` のキー。ガードレールは `guardrails.json`（`ca.thermal.*`）、熱履歴の注意事項は `thermal-coupling.md`。
+スクリプト（プラグインルート基準）: `scripts/ca_check.py`（V0/V1）, `scripts/ca_thermal.py`（温度データ・CFL・Hunt）, `scripts/ca_grains.py`（V2/V3/V4 の QoI、`--check` で閾値判定）, `scripts/ca_guard.py`（ガードレール）。V2–V4 の水準比較は `scripts/simwb.py conv|gci|blockavg`。閾値は `thresholds.json` のキー。ガードレールは `guardrails.json`（`ca.thermal.*`）、熱履歴の注意事項は `references/lib/thermal-coupling.md`。
 
 ## 自動判定の入口
 ```bash
@@ -23,13 +23,13 @@ CA は反復ソルバを持たない。V1 は次で定義する。
 - **温度データ**: 有限・`tm < tl`・`cr > 0`、領域を覆う、出力間隔×冷却速度/凝固温度範囲 ≤ `V1.sampling_ratio_max`、液相線を上回ったまま終わる点 ≤ `V1.unfinished_fraction_max`、無効点 ≤ `V1.temp_invalid_fraction_max`（`ca_thermal.py check|convert`、`ca_check.py --temperature`）。
 - **時間刻み**: V·dt/Δx ≤ `V1.cfl_max`（`ca_thermal.py cfl`）。
 - **全セル凝固**: 終了時に未凝固セルが残らない（`V1.unsolidified_fraction_max`。未凝固 ID の値は要確認、`--unsolidified-id`）。
-- 補間・出力間隔・再溶融の扱いは `thermal-coupling.md` §1, §3（ガード `ca.thermal.output_interval`, `liquidus_crossing`, `remelt_policy`）。
+- 補間・出力間隔・再溶融の扱いは `references/lib/thermal-coupling.md` §1, §3（ガード `ca.thermal.output_interval`, `liquidus_crossing`, `remelt_policy`）。
 
 ## V2 セルサイズ・時間刻み収束
 - セルサイズ水準（Δx_1 > Δx_2 > …、比 ≥ 1.3）で QoI（平均粒径[`mean_grain_diameter`]・アスペクト比・集合組織指標）を `ca_grains.py` で計算し `simwb.py conv`、3 水準で `simwb.py gci`（h = Δx。粒の離散化が支配的で次数は不規則になり得る → 漸近域の仮定を確認）。
 - セルあたりの粒径（`V2.min_cells_per_diameter`、`ca_grains.py --check`）。
 - 時間刻み: dt を半減して QoI 差 < tolerance。Δx と dt は同時に動かさない（別系列）。
-- external の場合: 熱解析の格子・出力間隔の変更に対する CET 位置・粒径の変化（`thermal-coupling.md` §7）。
+- external の場合: 熱解析の格子・出力間隔の変更に対する CET 位置・粒径の変化（`references/lib/thermal-coupling.md` §7）。
 - 核生成密度を「セルあたり確率」で渡す実装では Δx で実効核数が変わる。体積密度で一定になっているか確認。
 
 ## V3 統計収束（seed）
@@ -39,13 +39,13 @@ CA は反復ソルバを持たない。V1 は次で定義する。
 ## V4 領域・粒数
 - 領域サイズを変えて QoI が変わらない。粒数 ≥ `V4.grains_min`（`ca_grains.py --check`）。境界に接する粒を除いた統計（`--drop-border`）と含めた統計の差。
 - 周期/自由境界の影響、基板の厚み、柱状晶の高さ方向の成長余裕（CET の位置が領域端にない）。
-- 熱履歴の切り出し範囲・境界近傍（`thermal-coupling.md` §6）。
+- 熱履歴の切り出し範囲・境界近傍（`references/lib/thermal-coupling.md` §6）。
 
 ## V5 物理整合
 | 項目 | 手法 |
 |---|---|
 | 凝固率 | 温度データで溶融するセル数（tm/tl のある点）と、粒 ID が書き換わったセルの数が一致（`V5.solidified_fraction_mismatch_max`。判定は手動/補助スクリプト） |
-| 温度場との整合 | 溶融域寸法・ピーク温度分布が熱解析と一致（`ca.thermal.melt_pool_match`）、凝固の向き（柱状晶が熱流方向に沿う）、G・R の算出位置（`thermal-coupling.md` §4） |
+| 温度場との整合 | 溶融域寸法・ピーク温度分布が熱解析と一致（`ca.thermal.melt_pool_match`）、凝固の向き（柱状晶が熱流方向に沿う）、G・R の算出位置（`references/lib/thermal-coupling.md` §4） |
 | 凝固完了 | V1 の全セル凝固（終了時刻・未凝固の残り） |
 | 熱の整合 | 液相線・固相線・潜熱が熱解析と同一データ（`ca.thermal.same_material_data`）、過冷の二重計上なし（`undercooling_not_doubled`） |
 | 再溶融 | 再溶融域で前の粒が消え、基板方位を引き継ぐ（エピタキシー）こと（方針は `ca.thermal.remelt_policy`） |
@@ -75,7 +75,7 @@ CA は反復ソルバを持たない。V1 は次で定義する。
 | 未凝固セルが残る | 温度データが領域を覆わない・終了時刻不足 | input / parameter | fix-input |
 | 温度データに tm>=tl・cr<=0 | 変換ミス・サイクル選択・出力間隔 | input / parameter | fix-input |
 | 粒が全て巨大/微小 | 核生成密度の単位誤り（桁） | input / parameter | fix-input |
-| 柱状晶が溶融池に沿わない | 座標の向き・時間原点の取り違え | input / parameter | fix-input（`thermal-coupling.md` §6） |
+| 柱状晶が溶融池に沿わない | 座標の向き・時間原点の取り違え | input / parameter | fix-input（`references/lib/thermal-coupling.md` §6） |
 | QoI が seed で大きく変わる | 粒数不足・領域が小さい | physical / nonphysical（V3/V4 fail） | redesign（領域↑・seed↑） |
 | セルを半分にすると粒径が大きく変わる | セル解像度不足・核生成の離散化 | physical / nonphysical（V2 fail） | redesign（セル↓） |
 | 結果が CPU/GPU で系統的に違う | バグ・乱数以外の差 | physical / nonphysical（V7） | report |

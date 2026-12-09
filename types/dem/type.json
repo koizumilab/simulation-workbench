@@ -3,5 +3,17 @@
   "title": "DEM（離散要素法）",
   "codes": "LAMMPS (GRANULAR), LIGGGHTS, YADE, EDEM, MercuryDPM, その他",
   "description": "DEM（離散要素法）の exp 計画・input 作成・OpenPBS 実行・準静的/統計収束検証・解析",
-  "keywords": ["simulation", "dem", "discrete-element", "granular", "lammps", "liggghts", "yade", "openpbs"]
+  "keywords": [
+    "simulation",
+    "dem",
+    "discrete-element",
+    "granular",
+    "lammps",
+    "liggghts",
+    "yade",
+    "openpbs"
+  ],
+  "libs": [
+    "lammps"
+  ]
 }

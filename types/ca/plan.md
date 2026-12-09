@@ -59,4 +59,4 @@ system:
 - 時間刻みは最大界面速度×dt/Δx（`V1.cfl_max`、`ca_thermal.py cfl`）で決める。セルを半分にしたら dt も合わせて小さく（軸を混ぜるなら別系列に分ける）。
 - セル寸法を変えると核生成の位置分解能・粒の離散化が変わる。核生成密度は「体積密度」で入力し、セルあたりの確率が 1 を超えないか確認。
 - 乱数 seed の本数・領域（粒数）・熱履歴の出力間隔を P3 で決める。計算量はセル数（領域/Δx³）に比例し、Δx を半分にすると 8 倍（3D）＋ステップ数 2 倍。
-- 外部熱解析を使うときは `thermal-coupling.md` の §1–§8 を P3 で確認（ガード `ca.thermal.depends_on`, `same_material_data`, `undercooling_not_doubled`, `resolution_ratio`）。
+- 外部熱解析を使うときは `references/lib/thermal-coupling.md` の §1–§8 を P3 で確認（ガード `ca.thermal.depends_on`, `same_material_data`, `undercooling_not_doubled`, `resolution_ratio`）。

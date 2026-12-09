@@ -1,59 +1,9 @@
 """CA 種別スクリプトの共有ヘルパー（標準ライブラリのみ・simcheck/simwb と重複しない部分だけ）。
 
-下の純粋関数群は CFD の cfd_thermal.py・Phase Field の粒径統計と共通化できる（外部依存なし、単位は呼び出し側で統一）:
-  [温度] gradient_rate(G, R) / crossings(t, T, level) / cooling_rate_at(t, T, i) /
-         hunt_g_crit(n0, dtn, dtc, phi) / tip_undercooling(V, a, n)
-  [粒]   read_grid(path, layout, shape, cell) / grain_moments(dims, data, exclude) /
-         eig_sym(m) / equiv_diameter(count, ndim) / summarize(values)
+温度履歴の純粋計算は lib/thermal の simthermal.py。ここは粒の統計: read_grid / grain_moments / eig_sym / equiv_diameter。
 """
 import math
 import re
-import statistics
-
-# ---------- 温度（純粋関数） ----------
-def gradient_rate(G, R):
-    """G [K/m], R [m/s] → (G*R [K/s] 冷却速度, G/R [K s/m^2])。R=0 のとき G/R は inf。"""
-    return G * R, (G / R if R else math.inf)
-
-
-def crossings(t, T, level):
-    """T(t) が level を横切る点。[(t_cross, 'up'|'down', i)]（i は区間 [i-1,i]）。線形補間。t は昇順。"""
-    out = []
-    for i in range(1, len(t)):
-        a, b = T[i - 1], T[i]
-        if a < level <= b:
-            kind = "up"
-        elif a >= level > b:
-            kind = "down"
-        else:
-            continue
-        f = (level - a) / (b - a)
-        out.append((t[i - 1] + f * (t[i] - t[i - 1]), kind, i))
-    return out
-
-
-def cooling_rate_at(t, T, i):
-    """区間 [i-1,i] の冷却速度 -dT/dt [T単位/t単位]（正 = 冷却）。"""
-    return -(T[i] - T[i - 1]) / (t[i] - t[i - 1])
-
-
-def tip_undercooling(V, a, n):
-    """先端過冷度 ΔTc = (a V)^(1/n)（べき乗近似。a, n は KGT 等へのフィットで合金ごと。要確認）。"""
-    return (a * V) ** (1.0 / n)
-
-
-_LN_051 = -math.log(1 - 0.49)
-
-
-def hunt_g_crit(n0, dtn, dtc, phi=0.49):
-    """Hunt の CET 臨界温度勾配 G_c = c(φ) N0^(1/3) [1-(ΔTn/ΔTc)^3] ΔTc  [K/m]（n0 [m^-3], 過冷度 [K]）。
-    c(0.49)=0.617（完全等軸 G<G_c）。φ 依存は (-ln(1-φ))^(-1/3) で補外（φ=0.0066 で 2.9 前後＝完全柱状 G>G_c）。
-    文献（Hunt 1984, Gäumann 2001）で要確認。ΔTc<=ΔTn は核生成が起きず G_c=0。"""
-    if dtc <= dtn:
-        return 0.0
-    c = 0.617 * (_LN_051 / -math.log(1 - phi)) ** (1.0 / 3.0)
-    return c * n0 ** (1.0 / 3.0) * (1 - (dtn / dtc) ** 3) * dtc
-
 
 # ---------- 粒（純粋関数） ----------
 def _nums(line):
@@ -159,17 +109,3 @@ def grain_moments(dims, data, exclude=(0,)):
 def equiv_diameter(count, ndim):
     """セル数 → 等価円/球直径（セル単位）。2D: 2√(A/π)、3D: (6V/π)^(1/3)。"""
     return 2 * math.sqrt(count / math.pi) if ndim == 2 else (6 * count / math.pi) ** (1 / 3)
-
-
-_T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262}
-
-
-def summarize(x):
-    """平均・標準偏差・SE・95% 区間半幅（n>=2、t は df<=9 の表、以降 2.0）。"""
-    n = len(x)
-    m = statistics.fmean(x)
-    if n < 2:
-        return {"n": n, "mean": m, "sd": None, "se": None, "ci95": None}
-    sd = statistics.stdev(x)
-    se = sd / math.sqrt(n)
-    return {"n": n, "mean": m, "sd": sd, "se": se, "ci95": _T975.get(n - 1, 2.0) * se}

@@ -21,7 +21,7 @@
 - **G**: 液相線通過時（または液相線等温面上）の温度勾配の大きさ [K/m]。**R**: 凝固前面速度 [m/s] = 冷却速度 / G（冷却速度 = −dT/dt の液相線通過時の値 [K/s]）。**G·R** = 冷却速度、**G/R** と **G·R** が組織マップ（CET、セル/デンドライト間隔）の入力。
 - 算出位置を揃える（液相線等温面上。固相線や温度ピーク位置と混ぜない）。数値微分の誤差: 熱メッシュ・Δt_out に依存。G は空間差分（メッシュ幅 ≳ 複数点）、cr は時間差分（Δt_out）。複数点の中央差分と片側差分の差を見て不確かさとする。
 - 単位: ExaCA 入力の R が「速度」か「冷却速度」か版で確認（要確認）。取り違えると G·R が桁でずれる。`ca_thermal.py rates` で G, R, G·R, G/R, Hunt CET 判定。
-- 純粋計算関数は `ca_common.py`（`gradient_rate`, `crossings`, `cooling_rate_at`, `hunt_g_crit`）。
+- 純粋計算関数は `simthermal.py`（lib/thermal。`gradient_rate`, `crossings`, `cooling_rate_at`, `hunt_g_crit`）。
 
 ## 5. 流れの影響
 - 熱解析（FLOW-3D 等）は対流（Marangoni・反跳圧）を含み、溶融池形状・冷却速度に反映されている。CA/PF は通常液相流動を含まず、**溶質輸送・デンドライト破片輸送・流れによる核生成源**を欠く。CET や等軸晶の核生成を CA の核生成パラメータ（密度・過冷度）で代替するときは、その値が流れの効果を含む実効値であることを明記（`ca.thermal.flow_effect`、manual）。

@@ -70,7 +70,7 @@ def main(argv=None):
         res = [stats(f, a) for f in a.files]
     except ValueError as e:
         sc.bad_input(str(e))
-    summ = cc.summarize([r["mean_diameter_cells"] for r in res]) if len(res) > 1 else None
+    summ = sc.summarize([r["mean_diameter_cells"] for r in res]) if len(res) > 1 else None
     checks = []
     nmin = min(r["n_grains"] for r in res)
     checks.append(("V4.grains_min", nmin >= th.get("V4.grains_min", 0), f"最小粒数 {nmin}"))

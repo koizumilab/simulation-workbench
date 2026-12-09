@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
 import simguard  # noqa: E402  ガードレールの lint
 CORE = os.path.join(ROOT, "core")
 TYPES = os.path.join(ROOT, "types")
+LIB = os.path.join(ROOT, "lib")
 REPO_URL = "https://github.com/koizumilab/simulation-workbench"
 AUTHOR = {"name": "koizumilab", "url": "https://github.com/koizumilab"}
 MARKETPLACE = "simulation-workbench"
@@ -141,6 +142,20 @@ def build_plugin(t, out_root, platform, manifest):
                     sys.exit(f"{label}/{f} がスクリプト名で衝突")
                 write(dst, read(os.path.join(sdir, f)))
                 os.chmod(dst, 0o755)
+    for lib in t.get("libs", []):  # lib/<name>/: *.py → scripts/、*.md・*.json → references/lib/
+        ldir = os.path.join(LIB, lib)
+        if not os.path.isdir(ldir):
+            sys.exit(f"types/{t['type']}/type.json: libs の {lib} が lib/ にない")
+        for f in sorted(os.listdir(ldir)):
+            src = os.path.join(ldir, f)
+            if f.endswith(".py"):
+                dst = os.path.join(pdir, "scripts", f)
+                if os.path.exists(dst):
+                    sys.exit(f"lib/{lib}/{f} がスクリプト名で衝突")
+                write(dst, read(src))
+                os.chmod(dst, 0o755)
+            elif f.endswith((".md", ".json")):
+                write(os.path.join(pdir, "references", "lib", f), read(src))
     tt = os.path.join(tdir, "templates")
     if os.path.isdir(tt):
         for dp, _, fs in os.walk(tt):
@@ -280,8 +295,21 @@ def lint_guardrails(pdir, n):
             if isinstance(c, dict) and "script" in c and not os.path.isfile(os.path.join(pdir, "scripts", str(c["script"]))):
                 errs.append(f"{n}: {r.get('id')}: script {c['script']} が scripts/ にない")
             rf = str(r.get("ref") or "").split("#")[0]
-            if rf and not any(os.path.isfile(os.path.join(ref, d, rf)) for d in ("type", "core")):
-                errs.append(f"{n}: {r.get('id')}: ref {rf} が references/type, references/core にない")
+            if rf and not any(os.path.isfile(os.path.join(ref, d, rf)) for d in ("type", "core", "lib")):
+                errs.append(f"{n}: {r.get('id')}: ref {rf} が references/type, core, lib にない")
+    return errs
+
+
+def lint_md_refs(pdir, n):
+    """md 内の `references/(core|type|lib)/<file>` と `../../references/...` 参照先の実在。"""
+    errs = []
+    for dp, _, fs in os.walk(pdir):
+        for f in fs:
+            if not f.endswith(".md"):
+                continue
+            for m in re.finditer(r"references/(core|type|lib)/([\w.\-]+\.(?:md|json))", read(os.path.join(dp, f))):
+                if not os.path.isfile(os.path.join(pdir, "references", m.group(1), m.group(2))):
+                    errs.append(f"{n}: {os.path.relpath(os.path.join(dp, f), pdir)}: 参照先がない references/{m.group(1)}/{m.group(2)}")
     return errs
 
 
@@ -306,6 +334,7 @@ def lint(root, names):
         if sorted(os.listdir(os.path.join(pdir, "skills"))) != sorted(x for x, _ in SKILLS):
             errs.append(f"{n}: skills が SKILLS 一覧と不一致")
         errs += lint_guardrails(pdir, n)
+        errs += lint_md_refs(pdir, n)
         other = "codex" if platform == "claude" else "claude"
         if os.path.exists(os.path.join(pdir, f".{other}-plugin")):
             errs.append(f"{n}: .{other}-plugin が混入")

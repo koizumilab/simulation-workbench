@@ -11,6 +11,7 @@
 | `core/templates/` | metadata.yaml / README.md（exp 記録）/ job.yaml / submit.sh / ワークスペース用 AGENTS.md | ✓ |
 | `core/scripts/` | `simwb.py`（記録: new-exp/new-job/status/validate/index/guard/render、検証: conv/gci/blockavg/concat）, `simguard.py`（ガードレール実行器）, `pbs_guard.py`（hook）, `simcheck.py`（種別 `*_check.py` と simwb の共通判定モジュール。YAML 読み込み `load_yaml`・表読み込み `read_table`・物理的妥当性 `phys_*`） | ✓ |
 | `core/agents/`, `core/hooks/` | サブエージェント、hook（Claude 用 / Codex 用） | ✓ |
+| `lib/<name>/` | 複数種別で共有するライブラリ（`*.py` → プラグインの `scripts/`、`*.md`・`*.json` → `references/lib/`）。`types/<type>/type.json` の `"libs": ["<name>"]` を書いた種別にだけ同梱（現在: `lammps` = md・dem、`thermal` = cfd・ca・phasefield） | ✓ |
 | `types/<type>/` | `type.json` と種別固有の `overview/plan/input/run/check/analyze.md` | ✓ |
 | `types/<type>/guardrails.json` | 種別のガードレール（id は種別 prefix）→ プラグインの `references/type/guardrails.json` | ✓ |
 | `types/<type>/thresholds.json` | 判定の閾値の既定 → プラグインの `references/type/thresholds.json` | ✓ |
@@ -21,7 +22,8 @@
 | `plugins/codex/sim-<type>/.codex-plugin/plugin.json` | Codex 版の version・description・interface（リリースの起点） | ✓ |
 | `plugins/{claude,codex}/sim-<type>/` のその他 | 生成物 | ✗ |
 | `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` | 生成物 | ✗ |
-| `docs/phase-transitions.md` | 種別間の phase 遷移の比較 | ✓ |
+| `docs/phase-transitions.md` | 種別間の phase 遷移の比較（自動化スクリプト・ガードレール件数を含む） | ✓ |
+| `docs/open-questions.md` | 「要確認」を集めた、実ファイルで確認する項目の一覧（コード別） | ✓ |
 
 exp / job / run の分け方の規約は `core/references/units.md`。
 
@@ -40,20 +42,27 @@ exp / job / run の分け方の規約は `core/references/units.md`。
 - version は semver。破壊的変更（metadata.yaml / job.yaml のスキーマ・ディレクトリ規約の変更）は minor 以上（0.x の間は minor）。
 - スキル本文は手順とゲートに絞り、知識は `references/` に置く。SKILL.md からの参照は `../../references/...` の相対パス。
 - 設計方針: ユーザーの操作は最低限（求めるのは判断と承認だけ）、agent は適したツールを使い分ける。スクリプトの実行は `uv run python`、負値の引数は `--opt=-1` 形式で書く（usage・md とも）。
-- スクリプトは Python 標準ライブラリのみ（クラスタ環境で追加インストール不要にするため）。
+- スクリプトは Python 標準ライブラリのみ（クラスタ環境で追加インストール不要にするため）。例外は任意の外部依存（例: DFT の spglib による対称性判定）: import に失敗したら `unknown` を返し、ゲートで人の確認に回す（失敗扱い・必須化しない）。
+- 複数種別で同じ処理を持たない。種別間で共有するコードは `lib/<name>/`（`type.json` の `libs` で選択同梱）、全種別共通のものは `core/scripts/simcheck.py`（統計の `summarize`・`t975`、`load_yaml`、`read_table` など）に置く。lib のスクリプト名は種別スクリプト・core と衝突させない（build が検査）。md も同様: 全種別共通の概念は `core/references/`、一部の種別で共通のものは `lib/<name>/*.md`（`references/lib/`）に 1 か所だけ置き、種別の md から参照する。
 - 種別スクリプトは `types/<type>/scripts/<prefix>_*.py`（prefix: `dft` `md` `dem` `fem` `cfd` `pf`）。共有ヘルパー（`dft_common.py`, `md_common.py` など）を置いてよい。同ディレクトリの import は `sys.path.insert(0, <このファイルのディレクトリ>)` で行う。
 - `<prefix>_check.py` は共通呼び出し規約に従う: `python3 scripts/<prefix>_check.py <run_dir> [options]` → stdout に job.yaml の `verification:` に貼れる YAML、fail があれば exit 1、入力不正は exit 2。verdict は `pass | fail | n/a | unknown` のみ（`core/references/verification.md`）。fail 時は `failure:` ブロック（`core/references/failures.md`）も出す。
 - 種別スクリプトは `simcheck`（`core/scripts/simcheck.py`）を使う: `sys.path.insert(0, <このファイルのディレクトリ>)` の後 `import simcheck`。出力（`Verdict`/`Failure`/`emit`）・exit code・PBS 層の分類（`classify_pbs`）・閾値（`load_thresholds`）・schema 検証（`validate_schema`）を自前で実装しない。
 - 閾値は `types/<type>/thresholds.json`、schema は `types/<type>/schema.json`（形式は `core/references/verification.md`「閾値」、`conventions.md`「schema」）。コードに閾値を埋め込まない。
 - 判定はジョブ（`submit.sh`）に入れない。結果確認時（`verify-results`）に実行する。
 - ジョブスクリプト名は `submit.sh` 固定（`pbs_guard.py` の対象）。
-- テストは `tests/helpers.py` の `run_type_script(type, script, args)` で種別スクリプトを実行する（`core/scripts` を PYTHONPATH に追加）。
+- テストは `tests/helpers.py` の `run_type_script(type, script, args)` で種別スクリプトを実行する（`core/scripts` と `lib/*/` を PYTHONPATH に追加）。lib・core の共通関数のテストは `tests/test_lib.py`。
 - Claude/Codex の製品名をプラグイン名・スキル名に入れない。
 - **注意事項はガードレール化する**。「X に注意」と md に書くだけにしない。`types/<type>/guardrails.json`（共通は `core/guardrails.json`）に、ゲート（design/input/check/analyze）で実行されるルールとして書く。新しい注意事項を足すときは **md と guardrails.json の両方**（md = 理由と対処、json = 実行。相互に rule id / `ref` で指す）。自動化できるものは `script`（判定スクリプト）か `builtin`（`phys.*` など）、できないものだけ `manual`。
 - guardrails.json の形式: `{"rules": [{id, gate, severity: error|warn, summary, scope: exp|job|run, check: {script, args} | {manual} | {builtin, ...}, ref}]}`（`core/references/guardrails.md`）。判定スクリプトは **exit 0 = pass（n/a 含む）/ 1 = fail / 2 = unknown・入力不正**、stdout 1 行目 `PASS|FAIL|UNKNOWN: 要約`（`simcheck.guard_result`）。閾値は thresholds.json のキー（`tol` / `min_key` / `max_key`）、物理法則の定数（0, 1）だけリテラル可。placeholder `{exp_dir}` `{job_dir}` `{run_dir}` `{workspace}` `{params.<key>}` `{meta.<パス>}`。
 - 評価は `python3 scripts/simwb.py guard <exp_dir> --gate <gate>`。結果 `.guard/<gate>.json`、ack/waiver は metadata.yaml `guardrails`、hook が input ゲートを qsub の前提にする。build の lint が id・接頭辞・check 形式・script/ref/閾値キーの実在を検査する。
 - YAML は `simcheck.load_yaml` で読む（PyYAML 不要）。表（CSV/空白区切り）は `simcheck.read_table`。種別スクリプトで自前実装しない。基準 input への params 差し込みは `simwb.py render`（自前で実装しない）。
 - 検証手法を追加するときは `core/references/verification.md` の V0–V7 のどれに当たるかを決め、`types/<type>/check.md` の該当節に書く。
+
+## 今後の共通化候補
+- Phase Field・CA の粒径・アーム間隔の統計、Scheil/てこ曲線（`pf_scheil.py`）の CA 側での利用。
+- 各種別の簡易 YAML 読み込み（`dft_common.meta_*`、`cfd_common.flat_value`、`pf_guard.get` など）の `simcheck.load_yaml` への置換、表読み込みの `simcheck.read_table` への置換。
+- `cfd_balance.py`・`fem_balance.py`・`pf_guard energy|mass` と builtin `phys.balance` / `phys.monotone` の重複整理。
+- `simlammps.py` の `parse_log`（dem 系）と `lammps_scan`（md 系）の単一パーサ化。
 
 ## 新しい種別の追加
 `types/<new>/type.json` と 6 つの md、`thresholds.json`、`schema.json`、`guardrails.json` を作り build。`docs/phase-transitions.md` の比較表に列を追加。

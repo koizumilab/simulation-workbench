@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ExaCA 向け温度データの準備・範囲チェック（形式は要確認: 列名・単位・ファイル構成は引数で指定）。
-純粋計算（交差・冷却速度・Hunt CET）は ca_common.py（CFD の cfd_thermal.py と共通化候補）。ここは ExaCA 形式への変換と検査。
+純粋計算（交差・冷却速度・Hunt CET）は lib/thermal の simthermal.py。ここは ExaCA 形式への変換と検査。
 
   rates   --G 5e5 (--R 0.01 | --cr 5000) [--n0 N --dtn K (--dtc K | --a A --n N)]   G·R, G/R, Hunt CET
   convert --csv hist.csv --tliq K [--tsol K] [--cols x y z t T] [--cycle first|last] [--out f.csv]
@@ -23,7 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import simcheck as sc  # noqa: E402
-import ca_common as cc  # noqa: E402
+import simthermal as st  # noqa: E402
 
 CELL = ("x", "y", "z")
 
@@ -80,7 +80,7 @@ def cmd_rates(a):
     R = a.R if a.R is not None else (a.cr / a.G if a.cr is not None else None)
     if R is None:
         sc.bad_input("--R か --cr のどちらかが必要")
-    gr, g_over_r = cc.gradient_rate(a.G, R)
+    gr, g_over_r = st.gradient_rate(a.G, R)
     print(f"G = {a.G:g} K/m, R = {R:g} m/s")
     print(f"G*R (冷却速度) = {gr:g} K/s")
     print(f"G/R = {g_over_r:g} K s/m^2")
@@ -88,11 +88,11 @@ def cmd_rates(a):
         if a.dtc is None:
             if a.a is None or a.n is None:
                 sc.bad_input("CET には --dtc か (--a と --n) が必要")
-            dtc = cc.tip_undercooling(R, a.a, a.n)
+            dtc = st.tip_undercooling(R, a.a, a.n)
         else:
             dtc = a.dtc
-        gcol = cc.hunt_g_crit(a.n0, a.dtn, dtc, 0.0066)
-        geq = cc.hunt_g_crit(a.n0, a.dtn, dtc, 0.49)
+        gcol = st.hunt_g_crit(a.n0, a.dtn, dtc, 0.0066)
+        geq = st.hunt_g_crit(a.n0, a.dtn, dtc, 0.49)
         cls = "columnar" if a.G > gcol else ("equiaxed" if a.G < geq else "mixed")
         print(f"ΔTc = {dtc:g} K; Hunt G_c: 完全柱状 (φ=0.0066) > {gcol:g}, 完全等軸 (φ=0.49) < {geq:g} K/m → {cls}")
         print("# 係数・φ 依存・ΔTc の式は文献で要確認（check.md V6）")
@@ -110,10 +110,10 @@ def cmd_convert(a, th):
     for key, s in pts.items():
         s.sort()
         t, T = [p[0] for p in s], [p[1] for p in s]
-        cr_ = cc.crossings(t, T, a.tliq)
+        cr_ = st.crossings(t, T, a.tliq)
         cycles, up = [], None
-        for tc, kind, i in cr_:
-            if kind == "up":
+        for tc, kind, _s, i in cr_:
+            if kind > 0:
                 up = tc
             elif up is not None:
                 cycles.append((up, tc, i))
@@ -125,10 +125,10 @@ def cmd_convert(a, th):
         multi += len(cycles) > 1
         ncyc[len(cycles)] = ncyc.get(len(cycles), 0) + 1
         tm, tl, i = cycles[0] if a.cycle == "first" else cycles[-1]
-        cr = cc.cooling_rate_at(t, T, i)
+        cr = st.cooling_rate_at(t, T, i)
         dts = t[i] - t[i - 1]
         if a.tsol is not None:
-            sol = [c for c in cc.crossings(t, T, a.tsol) if c[1] == "down" and c[0] > tl]
+            sol = [c for c in st.crossings(t, T, a.tsol) if c[1] < 0 and c[0] > tl]
             if sol:
                 cr = (a.tliq - a.tsol) / (sol[0][0] - tl)
         dts_all.append(dts)

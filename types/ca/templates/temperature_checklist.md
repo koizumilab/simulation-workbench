@@ -1,6 +1,6 @@
 # 温度データ準備チェックリスト（外部熱解析 → ExaCA。形式は要確認）
 
-詳細は `thermal-coupling.md`。記録は `thermal_transfer.json`（`ca_thermal.py convert --record` が measured を書く）。
+詳細は `references/lib/thermal-coupling.md`。記録は `thermal_transfer.json`（`ca_thermal.py convert --record` が measured を書く）。
 
 - [ ] 上流 exp/job を `design.depends_on` と `source.depends_on_exp` に、成果物の path・sha256（`ca_thermal.py sha256 FILE`）を `source` に記録（コピーしない）
 - [ ] 液相線・固相線・潜熱・凝固温度範囲が上流熱解析と同じデータ（出典・値）。`system.material` に
@@ -11,5 +11,5 @@
 - [ ] 空間・時間の補間法、熱メッシュ/CA セル比を `interpolation` と design.notes に記入
 - [ ] 領域の切り出し範囲（`crop`）と、CA 領域が温度データの座標範囲に含まれる（`ca_thermal.py check --bbox`）
 - [ ] tm<tl、cr>0、有限（`ca_thermal.py check`）。層ごとのファイル分割・列順・ヘッダ有無を実版で確認
-- [ ] G・R・冷却速度の算出位置が液相線等温面（`thermal-coupling.md` §4）
+- [ ] G・R・冷却速度の算出位置が液相線等温面（`references/lib/thermal-coupling.md` §4）
 - [ ] 熱入力（吸収率等）・熱格子の感度を P3/P7 で扱う計画がある

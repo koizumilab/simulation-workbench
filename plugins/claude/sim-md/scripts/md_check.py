@@ -18,19 +18,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import simcheck as sc  # noqa: E402
 import md_common as c  # noqa: E402
+from simlammps import ERR_RULES  # noqa: E402
 
 NAN = c.NAN
 GMX_FATAL = re.compile(r"Fatal error|particles moved more than|Segmentation fault|can not be settled|Software inconsistency")
 GOOD_MIN_STOP = ("energy tolerance", "force tolerance")
 
-# (regex, category, subcategory, 説明)。上から最初に一致したものを採る。層の上流を先に。
-LMP_RULES = [
-    (r"Segmentation fault", "software", "crash", "セグメンテーション違反"),
-    (r"Cannot open|No such file", "input", "missing_file", "入力・ポテンシャル・restart ファイルが開けない"),
-    (r"Unknown command|Unrecognized|Illegal .* command", "input", "syntax", "入力スクリプトの構文エラー"),
-    (r"Neighbor list overflow", "input", "parameter", "近接リストあふれ（neigh_modify one の不足。要確認）"),
-    (r"Lost atoms|Out of range atoms|Bond atoms .* missing", "numerical", "instability", "原子消失（爆発・重なり・Δt 過大の疑い）"),
-]
+# (regex, category, subcategory, 説明)。上から最初に一致したものを採る。LAMMPS は lib/lammps の ERR_RULES。
+LMP_RULES = ERR_RULES
 GMX_RULES = [
     (r"Segmentation fault", "software", "crash", "セグメンテーション違反"),
     (r"Software inconsistency", "software", "other", "GROMACS 内部の整合性エラー"),

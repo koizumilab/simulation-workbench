@@ -11,11 +11,7 @@
 
 単位は呼び出し側で揃える（SI 推奨: s, K, m）。温度は降温で液相線→固相線の順に通過する前提。
 
-【共通化候補（CA 種別と重複）】次の純粋関数は入出力が数値列のみで、他モジュールに依存しない:
-  crossings(t, T, level) -> list[(time, +1|-1)]
-  thermal_history(t, T, t_liq_level, t_sol_level) -> dict
-  gradient_and_speed(t, T1, T2, dist, liquidus) -> (G, R)
-  g_r_from_rate(rate, R=None, G=None) -> (G, R)
+純粋計算（crossings / thermal_history / gradient_and_speed / g_r_from_rate）は lib/thermal の simthermal.py。
 """
 import argparse
 import math
@@ -25,60 +21,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import simcheck as sc  # noqa: E402
 from cfd_common import series  # noqa: E402
-
-
-# ---------- 純粋関数（共通化候補） ----------
-def crossings(t, T, level):
-    """T が level を横切る時刻（線形補間）と向き（+1: 昇温, -1: 降温）。(time, direction, segment_slope) のリスト。"""
-    out = []
-    for i in range(len(t) - 1):
-        a, b = T[i] - level, T[i + 1] - level
-        if a == b:
-            continue
-        if (a < 0 <= b) or (a > 0 >= b):
-            s = (T[i + 1] - T[i]) / (t[i + 1] - t[i])
-            out.append((t[i] + (level - T[i]) / s, 1 if b > a else -1, s))
-    return out
-
-
-def thermal_history(t, T, liquidus, solidus):
-    """融解時刻 t_melt（最初の昇温での液相線通過）、ピーク後の最初の降温での液相線通過 t_liq と固相線通過 t_sol、
-    冷却速度（t_liq 位置の区間勾配 cr_liq と、液相線→固相線の平均 cr_mean。いずれも K/s の正値）。無ければ None。"""
-    ip = max(range(len(T)), key=lambda i: T[i])
-    up = [c for c in crossings(t, T, liquidus) if c[1] > 0]
-    dn_l = [c for c in crossings(t, T, liquidus) if c[1] < 0 and c[0] >= t[ip]]
-    dn_s = [c for c in crossings(t, T, solidus) if c[1] < 0 and c[0] >= t[ip]]
-    r = {"T_peak": T[ip], "t_peak": t[ip], "t_melt": up[0][0] if up else None,
-         "t_liq": dn_l[0][0] if dn_l else None, "t_sol": dn_s[0][0] if dn_s else None,
-         "cr_liq": -dn_l[0][2] if dn_l else None, "cr_mean": None, "t_solidification": None}
-    if r["t_liq"] is not None and r["t_sol"] is not None and r["t_sol"] > r["t_liq"]:
-        r["t_solidification"] = r["t_sol"] - r["t_liq"]
-        r["cr_mean"] = (liquidus - solidus) / r["t_solidification"]
-    return r
-
-
-def gradient_and_speed(t, T1, T2, dist, liquidus):
-    """凝固方向に dist 離れた 2 点（点 2 が後から凝固）から R=dist/(t_liq2-t_liq1)、G=(T2(t_liq1)-liquidus)/dist。"""
-    c1 = [c for c in crossings(t, T1, liquidus) if c[1] < 0]
-    c2 = [c for c in crossings(t, T2, liquidus) if c[1] < 0]
-    if not c1 or not c2 or c2[0][0] <= c1[0][0]:
-        return None, None
-    t1 = c1[0][0]
-    for i in range(len(t) - 1):               # T2(t1) を線形補間
-        if t[i] <= t1 <= t[i + 1]:
-            w = (t1 - t[i]) / (t[i + 1] - t[i])
-            T2_at = T2[i] + w * (T2[i + 1] - T2[i])
-            return (T2_at - liquidus) / dist, dist / (c2[0][0] - t1)
-    return None, None
-
-
-def g_r_from_rate(rate, R=None, G=None):
-    """冷却速度 = G·R（局所で成り立つ関係）。R か G の片方から他方を返す。"""
-    if R:
-        return rate / R, R
-    if G:
-        return G, rate / G
-    return None, None
+from simthermal import crossings, thermal_history, gradient_and_speed, g_r_from_rate  # noqa: E402
 
 
 # ---------- CLI ----------

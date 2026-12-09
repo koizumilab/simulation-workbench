@@ -22,6 +22,7 @@ import json
 import math
 import os
 import re
+import statistics
 import signal
 import sys
 from dataclasses import dataclass
@@ -938,6 +939,31 @@ def _phys_cli(a):
     except ValueError as e:
         sys.exit(guard_result(None, f"入力不正: {e}"))
     sys.exit(guard_result(ok, ev))
+
+
+# ---------- 統計の要約 ----------
+_T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262,
+         10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 16: 2.120, 17: 2.110,
+         18: 2.101, 19: 2.093, 20: 2.086, 21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060,
+         26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042}
+
+
+def t975(df):
+    """t 分布の両側 95% 点（df<=30 は表、以降は区間で近似）。"""
+    if df in _T975:
+        return _T975[df]
+    return 2.021 if df <= 40 else 2.000 if df <= 60 else 1.980 if df <= 120 else 1.960
+
+
+def summarize(x):
+    """平均・標準偏差・SE・95% 区間半幅・相対 SE。n<2 は sd/se/ci95/rel_se が None。"""
+    n = len(x)
+    m = statistics.fmean(x)
+    if n < 2:
+        return {"n": n, "mean": m, "sd": None, "se": None, "ci95": None, "rel_se": None}
+    sd = statistics.stdev(x)
+    se = sd / math.sqrt(n)
+    return {"n": n, "mean": m, "sd": sd, "se": se, "ci95": t975(n - 1) * se, "rel_se": se / abs(m) if m else float("inf")}
 
 
 # ---------- CLI（動作確認・エージェント用） ----------

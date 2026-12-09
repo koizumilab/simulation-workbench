@@ -45,7 +45,7 @@ def file_rule(a, th):
         return out(0 if uf <= lim else 1, f"{a.dir}: 未凝固セル(ID={a.unsolidified_id}) {uf:.3g}（{th.fmt('V1.unsolidified_fraction_max')}）")
     if a.rule == "cet":
         # 入力 JSON: {"params": {"n0": m^-3, "dtn": K, "dtc": K | "a","n"}, "points": [{"G": K/m, "R": m/s, "observed": "columnar|mixed|equiaxed"}]}
-        import ca_common as cc
+        import simthermal as st
         with open(a.dir) as f:
             d = json.load(f)
         prm, pts = d.get("params", {}), d.get("points", [])
@@ -53,8 +53,8 @@ def file_rule(a, th):
             return out(2, f"{a.dir}: params.n0 と points が必要")
         bad = 0
         for pt in pts:
-            dtc = prm["dtc"] if "dtc" in prm else cc.tip_undercooling(pt["R"], prm["a"], prm["n"])
-            gcol, geq = (cc.hunt_g_crit(prm["n0"], prm.get("dtn", 0.0), dtc, f) for f in (0.0066, 0.49))
+            dtc = prm["dtc"] if "dtc" in prm else st.tip_undercooling(pt["R"], prm["a"], prm["n"])
+            gcol, geq = (st.hunt_g_crit(prm["n0"], prm.get("dtn", 0.0), dtc, f) for f in (0.0066, 0.49))
             pred = "columnar" if pt["G"] > gcol else ("equiaxed" if pt["G"] < geq else "mixed")
             if {pred, pt["observed"]} == {"columnar", "equiaxed"}:  # 柱状 vs 等軸の正反対だけを不一致とする
                 bad += 1
