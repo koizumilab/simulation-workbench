@@ -3,7 +3,7 @@
 
 対応: Abaqus (.sta/.msg/.dat), MOOSE/PETSc (stdout ログ), CalculiX (stdout ログ, V1 は要目視),
       その他は --marker で終了マーカーを指定（V0 のみ）。
-使い方: python3 scripts/fem_check.py jobs/<job>/runs/<n> [--code auto|abaqus|moose|calculix] [--exit-status N]
+使い方: uv run python scripts/fem_check.py jobs/<job>/runs/<n> [--code auto|abaqus|moose|calculix] [--exit-status N]
                                    [--threshold V1.cutback_ratio_warn=0.2]
 V1 を自動判定できないとき verdict: unknown（人が確認）。fail 時は failure: ブロック（scheduler/resource →
 software/input/numerical の順。分類は references/core/failures.md）も出す。

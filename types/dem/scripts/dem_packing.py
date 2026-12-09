@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """粒子ダンプ（LIGGGHTS `dump custom` テキスト）から充填の指標を計算する。
 
-  python3 scripts/dem_packing.py dump.packing [--frame -1] [--rattler-min 2] [--zmax Z]
+  uv run python scripts/dem_packing.py dump.packing [--frame=-1] [--rattler-min 2] [--zmax Z]
 
 dump に必要な列: x y z radius（`dump ... custom N file id type x y z radius`）。
 出力: 粒子数、充填率 φ（球体積/領域体積）、粒径 D10/D50/D90（個数基準）、

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """QoI 抽出（P7）: CSV（MOOSE Postprocessor, Abaqus 履歴の CSV 化等）から統計・初期剛性・ピークを取り出す。
 
-  python3 scripts/fem_extract.py out.csv --col max_vm reaction --stat last max
-  python3 scripts/fem_extract.py lc.csv --x disp --y force --stiffness 0.1 --peak
+  uv run python scripts/fem_extract.py out.csv --col max_vm reaction --stat last max
+  uv run python scripts/fem_extract.py lc.csv --x disp --y force --stiffness 0.1 --peak
   ... --append-csv analysis/verification/mesh_conv.csv --label-col h --label 0.5   # simwb.py conv 用の表に 1 行追記
 --stiffness F: x が先頭 F 割（x 範囲比）の点で y=a*x+b を最小二乗し傾き a を初期剛性とする。
 """

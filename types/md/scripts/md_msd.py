@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MSD(t) の線形域フィットから拡散係数 D = slope/(2d) を求める（V3/P7）。Yeh–Hummer 補正も出せる。
 
-  python3 scripts/md_msd.py msd.xvg --tunit ps --lunit nm [--fit-range 10 100] [--dim 3] \\
+  uv run python scripts/md_msd.py msd.xvg --tunit ps --lunit nm [--fit-range 10 100] [--dim 3] \\
       [--temp 300 --eta 0.85 --box 3.1]
 
 - 入力: 時間列と MSD 列（既定 0, 1）。gmx msd の `-o msd.xvg`（ps, nm^2）や LAMMPS の fix ave/time 出力の CSV。

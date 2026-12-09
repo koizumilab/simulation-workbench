@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """粒 ID 配列から粒数・平均粒径（等価円/球径）・平均アスペクト比・等軸晶率を計算（V2/V3/V4 の QoI）。
 
-  python3 scripts/ca_grains.py FILE [FILE ...] --layout grid2d|flat|points [--shape nx ny nz] [--cell-size um]
+  uv run python scripts/ca_grains.py FILE [FILE ...] --layout grid2d|flat|points [--shape nx ny nz] [--cell-size um]
       [--exclude 0] [--min-cells 1] [--drop-border [xyz]] [--equiaxed-ar 2.0] [--check] [--json]
 複数 FILE（seed 違い・水準違い）は各ファイルの値に加え、平均径の平均 ± 95% 区間を出す（V3）。
 --check: 閾値 V2.min_cells_per_diameter / V3.rel_se_max / V4.grains_min を判定し、満たさなければ exit 1。

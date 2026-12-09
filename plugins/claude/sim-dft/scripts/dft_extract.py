@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """VASP / QE の run ディレクトリから QoI（最終エネルギー・力・応力・磁気モーメント等）を JSON で出力する。
 
-使い方: python3 scripts/dft_extract.py jobs/<job>/runs/<n> [--energy sigma0|free]
+使い方: uv run python scripts/dft_extract.py jobs/<job>/runs/<n> [--energy sigma0|free]
 エネルギーは eV。力 eV/A。応力 kbar（VASP: XX YY ZZ XY YZ ZX の順 / QE: 同順に並べ替え）。
 """
 import argparse

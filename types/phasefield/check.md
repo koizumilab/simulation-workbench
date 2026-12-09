@@ -43,7 +43,7 @@
 ```bash
 # job ディレクトリで。出力 YAML を job.yaml の verification に貼る（終了後に実行。fail 時は failure: ブロックも出る → runs[-1].failure）
 uv run python scripts/pf_check.py runs/1 --t-end <end_time> [--code micress] [--patterns pf_patterns_micress.json] [--energy-col total_F --mass-col total_c]
-uv run python scripts/pf_scheil.py runs/1 --csv runs/1/table.csv --T-col T --fs-col fs --tm <Tm> --k <k> --ml <ml> --c0 <c0> [--te <Te>]
+uv run python scripts/pf_scheil.py runs/1 --csv runs/1/table.csv --T-col T --fs-col fs --tm <Tm> --k <k> --ml=<ml> --c0 <c0> [--te <Te>]
 ```
 - 判定できないレベルは verdict `unknown`（evidence に不足を書く）。`--no-energy`: ノイズ・外力・非等温で F 単調性が成り立たない場合。
 - 既定列名は `templates/type/moose_*.i` の Postprocessor 名（`time,total_F,total_c`）。MICRESS は表形式出力の列名を `--energy-col/--mass-col/--time-col` で指定。

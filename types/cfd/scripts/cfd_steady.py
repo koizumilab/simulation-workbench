@@ -2,7 +2,7 @@
 """モニタ量（Cd, Δp, 流量, 最高温度 等）の定常判定（V1）。末尾 V1.monitor_window_frac の窓で
 peak-to-peak と線形ドリフト（傾き×窓幅）が tol × V1.monitor_steady_factor 以下なら pass。
 
-  python3 scripts/cfd_steady.py <file> --col Cd --tol 0.002 [--rel] [--tmin T] [--threshold KEY=VALUE]
+  uv run python scripts/cfd_steady.py <file> --col Cd --tol 0.002 [--rel] [--tmin T] [--threshold KEY=VALUE]
 tol は QoI の許容差（aim.qoi[].tolerance）。--rel なら tol を |mean| に対する相対値として扱う。
 出力: verification の V1（fail 時は failure）。終了コード: fail=1, 入力不正=2。
 """

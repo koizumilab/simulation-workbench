@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """seed（独立充填）間の集計。平均 ± t_{n-1} s/√n、相対 SE、tolerance 判定、2 群比較。
 
-  python3 scripts/dem_seeds.py --values 30.1 29.8 30.5 --tol 0.5
-  python3 scripts/dem_seeds.py --csv seeds.csv --col angle           # ヘッダ付き CSV（seed,angle,...）
-  python3 scripts/dem_seeds.py --values 30 31 29 --compare 33 34 32  # 差 > 2·sqrt(uA²+uB²) か
+  uv run python scripts/dem_seeds.py --values 30.1 29.8 30.5 --tol 0.5
+  uv run python scripts/dem_seeds.py --csv seeds.csv --col angle           # ヘッダ付き CSV（seed,angle,...）
+  uv run python scripts/dem_seeds.py --values 30 31 29 --compare 33 34 32  # 差 > 2·sqrt(uA²+uB²) か
 u = SE（標準誤差）。比較は simwb の規約（差 > 2 u_comb）に従う。
 """
 import argparse

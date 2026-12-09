@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """材料定数と最小粒径から Rayleigh 臨界時間・Hertz 衝突時間・推奨 Δt を計算する。
 
-  python3 scripts/dem_timestep.py --E 1e8 --nu 0.25 --rho 2500 --rmin 1e-3 --v 1.0
+  uv run python scripts/dem_timestep.py --E 1e8 --nu 0.25 --rho 2500 --rmin 1e-3 --v 1.0
 
 式（SI）:
   G = E / (2(1+nu))

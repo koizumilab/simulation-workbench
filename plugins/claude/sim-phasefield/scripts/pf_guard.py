@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ガードレール（guardrails.json）の判定スクリプト。標準ライブラリのみ。
 
-  python3 scripts/pf_guard.py <subcmd> <dir> [options]
+  uv run python scripts/pf_guard.py <subcmd> <dir> [options]
   exp スコープ（<dir>=exp_dir）: thermo-recorded | tdb-coverage | interaction-coverage | tdb-range | linearization | elements | thermal-record | thermal-upstream | frozen
   job スコープ（<dir>=job_dir）: solidus | cells | dt-margin | dt-diffusion | anisotropy | nucleus-radius | domain | domain-diffusion | thermal-ratio
   run スコープ（<dir>=run_dir）: energy | mass | scheil   （表形式出力 CSV を読む。--csv/--energy-col/--mass-col/--T-col/--fs-col）

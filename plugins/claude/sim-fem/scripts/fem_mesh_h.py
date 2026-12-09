@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """メッシュ水準の代表格子幅 h=(V/N)^(1/d) を計算し、simwb.py gci のコマンドを出力する（V2）。
 
-  python3 scripts/fem_mesh_h.py --vol 100 --dim 2 --n 400 1600 6400 --phi 3.21 3.12 3.09 --order 2 --qoi stress
-  python3 scripts/fem_mesh_h.py --vol 100 --dim 3 --inp m1.inp m2.inp m3.inp --phi ...   # Abaqus/CalculiX .inp の *ELEMENT 数を数える
+  uv run python scripts/fem_mesh_h.py --vol 100 --dim 2 --n 400 1600 6400 --phi 3.21 3.12 3.09 --order 2 --qoi stress
+  uv run python scripts/fem_mesh_h.py --vol 100 --dim 3 --inp m1.inp m2.inp m3.inp --phi ...   # Abaqus/CalculiX .inp の *ELEMENT 数を数える
 N は要素数（高次要素は節点数/自由度で定義する流儀もある。使った定義を README に記録）。
 --phi と --n（--inp）は同じ順序で渡す。内部で細→粗に並べ替える。
 """
@@ -61,7 +61,7 @@ def main():
         print("# simwb.py gci（連続 3 水準ごと。細→粗）")
         for k in range(len(idx) - 2):
             t = idx[k:k + 3]
-            cmd = (f"python3 scripts/simwb.py gci --phi {' '.join(f'{a.phi[i]:.10g}' for i in t)}"
+            cmd = (f"uv run python scripts/simwb.py gci --phi {' '.join(f'{a.phi[i]:.10g}' for i in t)}"
                    f" --h {' '.join(f'{hs[i]:.6g}' for i in t)}")
             if a.p_theory:
                 cmd += f" --p-theory {a.p_theory:g}"

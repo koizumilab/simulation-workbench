@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ガードレール判定（guardrails.json の check.script）。
 
-  python3 scripts/dem_guard.py <rule> <job_dir|run_dir|exp_dir> [--input FILE] [--threshold KEY=VALUE]
+  uv run python scripts/dem_guard.py <rule> <job_dir|run_dir|exp_dir> [--input FILE] [--threshold KEY=VALUE]
 
 rule: dt_ratio | contact_pairs | box_ratio | seed_count | inertial | dangerous_builds
       | stress_match | energy_balance | unbalanced_force（job_dir/analysis/*.csv を読む。--csv で上書き）

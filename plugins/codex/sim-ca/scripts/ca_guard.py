@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """guardrails.json の script ルール用判定。熱履歴 → 組織予測の受け渡し記録（thermal_transfer.json）を検査する。
 
-  python3 scripts/ca_guard.py <rule> <dir> [--record FILE] [--workspace DIR] [--threshold K=V]
+  uv run python scripts/ca_guard.py <rule> <dir> [--record FILE] [--workspace DIR] [--threshold K=V]
 rule: interval | crossing | remelt | provenance | frame | interpolation | depends
   dir: job_dir（depends は exp_dir）。記録は <job_dir>/thermal_transfer.json。
   （exp_dir = job_dir/../..）。ca_thermal.py convert --record が measured を書き、source/frame/interpolation/remelt は人が記入。

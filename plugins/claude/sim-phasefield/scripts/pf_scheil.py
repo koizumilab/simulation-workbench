@@ -8,7 +8,7 @@
   --te: 共晶温度。T<Te では一次相の fs を Te での値で打切る（残液は共晶）。
 温度・Tm・TL の単位は揃える（K か ℃。差のみ使う）。c0 と ml は同じ組成単位（wt% か at% か mol 分率）。
 
-  python3 scripts/pf_scheil.py runs/1 --csv tab.csv --T-col T --fs-col fs --tm 933.47 --k 0.17 --ml -3.4 --c0 4.5 [--te 821]
+  uv run python scripts/pf_scheil.py runs/1 --csv tab.csv --T-col T --fs-col fs --tm 933.47 --k 0.17 --ml=-3.4 --c0 4.5 [--te 821]
       --ref band|scheil|lever   band: fs_sim が [Scheil, てこ] の帯に入る（V5.scheil_band_tol）。scheil|lever: RMS 差（V5.scheil_rmse_max）
       --fl-col で液相率列を指定（fs=1-fl）。--export-csv で T,fs を CSV に書き出す（MICRESS の表を CSV 化）。
       --curve N: 参照曲線を N 点で標準出力のコメントに出す（--csv なしなら曲線のみで exit 0）

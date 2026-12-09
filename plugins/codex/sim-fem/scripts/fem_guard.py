@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """ガードレール用の判定（guardrails.json の check.script から呼ぶ）。入力は job_dir（jobs/<job>）または exp_dir。
 
-  python3 scripts/fem_guard.py depends-h <job_dir>   収束試験 exp への depends_on があり、h が収束済み h 以下（metadata design.fixed.h_converged）
-  python3 scripts/fem_guard.py units <exp_dir>       単位系宣言と材料密度の桁の整合（V0.density_* 閾値）
-  python3 scripts/fem_guard.py locking <job_dir>     1 次完全積分・定ひずみ要素（ロッキング）の検出（job.yaml params）
-  python3 scripts/fem_guard.py sources <exp_dir>     全材料に source が記録されている
+  uv run python scripts/fem_guard.py depends-h <job_dir>   収束試験 exp への depends_on があり、h が収束済み h 以下（metadata design.fixed.h_converged）
+  uv run python scripts/fem_guard.py units <exp_dir>       単位系宣言と材料密度の桁の整合（V0.density_* 閾値）
+  uv run python scripts/fem_guard.py locking <job_dir>     1 次完全積分・定ひずみ要素（ロッキング）の検出（job.yaml params）
+  uv run python scripts/fem_guard.py sources <exp_dir>     全材料に source が記録されている
 終了コード: 0 = pass（または n/a）, 1 = fail, 2 = 入力不正（unknown: 必要な記録がない・PyYAML なし）。
 """
 import argparse

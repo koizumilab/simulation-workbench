@@ -2,7 +2,7 @@
 """run ディレクトリの LAMMPS / GROMACS ログから V0（正常終了）・V1（反復収束）を判定し、
 job.yaml の `verification:` に貼れる YAML（fail 時は `failure:` ブロックも）を stdout に出す。
 
-  python3 scripts/md_check.py jobs/<job>/runs/<n> [--expect-step N] [--exit-status N] [--threshold KEY=VALUE]
+  uv run python scripts/md_check.py jobs/<job>/runs/<n> [--expect-step N] [--exit-status N] [--threshold KEY=VALUE]
 
 - ログは run_dir 直下の `log*` / `*.log`（pbs.log 除く）を全て検査（多段 em/nvt/npt/md に対応）。
 - scheduler/resource 層は simcheck.classify_pbs（Exit_status と pbs.log）。software 以降はアプリのログ文字列で分類。

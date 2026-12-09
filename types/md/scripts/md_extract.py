@@ -2,10 +2,10 @@
 """LAMMPS log の thermo ブロック / GROMACS .xvg を列 CSV に変換する（simwb.py blockavg 等に渡す用）。
 
 例:
-  python3 scripts/md_extract.py runs/1/log.prod.lammps --list
-  python3 scripts/md_extract.py runs/1/log.prod.lammps --section last -o analysis/thermo_r1.csv
-  python3 scripts/md_extract.py runs/1/energy.xvg -o analysis/energy_r1.csv
-  python3 scripts/simwb.py blockavg analysis/thermo_r1.csv --col 2     # 列番号は 0 始まり
+  uv run python scripts/md_extract.py runs/1/log.prod.lammps --list
+  uv run python scripts/md_extract.py runs/1/log.prod.lammps --section last -o analysis/thermo_r1.csv
+  uv run python scripts/md_extract.py runs/1/energy.xvg -o analysis/energy_r1.csv
+  uv run python scripts/simwb.py blockavg analysis/thermo_r1.csv --col 2     # 列番号は 0 始まり
 
 GROMACS の .edr は先に xvg に落とす:
   echo "Potential Kinetic-En. Total-Energy Conserved-En. Temperature Pressure Density Volume" \\

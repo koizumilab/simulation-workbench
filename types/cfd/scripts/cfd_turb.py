@@ -4,7 +4,7 @@
   l: --l で直接指定、または --Dh から l = 0.07 Dh（管・ダクトの慣用）。
   --nut-ratio を与えると l の代わりに ν_t/ν から ε = Cμ k²/(ν_t) を使う。
 
-  python3 scripts/cfd_turb.py --U 10 --I 0.05 --l 0.01 [--nu 1.5e-5 --L 1]
+  uv run python scripts/cfd_turb.py --U 10 --I 0.05 --l 0.01 [--nu 1.5e-5 --L 1]
 """
 import argparse
 import math

@@ -196,7 +196,7 @@ def gate_state(exp_dir, gate):
 
 
 def guard_cmd(exp_dir, gate):
-    return f"python3 {os.path.join(HERE, 'simwb.py')} guard {exp_dir} --gate {gate}"
+    return f"uv run python {os.path.join(HERE, 'simwb.py')} guard {exp_dir} --gate {gate}"
 
 
 def qsub_gate_problem(exp_dir, job_dir):

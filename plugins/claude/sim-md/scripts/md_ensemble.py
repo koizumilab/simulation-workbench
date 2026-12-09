@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NVT/NPT のアンサンブル整合を簡易検査する（V5）: 温度の平均・揺らぎ、圧力の平均。
 
-  python3 scripts/md_ensemble.py thermo.csv --temp-col Temp --target-T 300 --natoms 4000 \\
+  uv run python scripts/md_ensemble.py thermo.csv --temp-col Temp --target-T 300 --natoms 4000 \\
       [--press-col Press --target-P 1.0] [--skip 0.2] [--threshold KEY=VALUE]
 
 - 正準分布: σ_T/<T> = sqrt(2/Ndof)。比 sd/期待値 が 1 から外れる（Berendsen 熱浴は小さくなる）なら熱浴を疑う。

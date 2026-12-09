@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """VASP / QE の run ディレクトリから V0/V1 を判定し、job.yaml の verification にそのまま貼れる YAML を出力する。
 
-使い方: python3 scripts/dft_check.py jobs/<job>/runs/<n> [--threshold V1.fmax=0.02] [--fmax 0.02] [--pmax 1.0] [--qe-out pw.out]
+使い方: uv run python scripts/dft_check.py jobs/<job>/runs/<n> [--threshold V1.fmax=0.02] [--fmax 0.02] [--pmax 1.0] [--qe-out pw.out]
 終了コード: 0=fail なし（unknown を含む）, 1=fail あり, 2=入力不正
 fail 時は末尾に failure ブロック（job.yaml の runs[-1].failure に貼る）。層の順: scheduler/resource(pbs.log) → software → input → numerical。
 """

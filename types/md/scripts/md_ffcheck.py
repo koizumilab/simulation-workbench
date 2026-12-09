@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LAMMPS の入力（in.lmp と data）が力場の定義を過不足なく覆っているかを静的に点検する（実行前・P4 dry-check）。
 
-  python3 scripts/md_ffcheck.py in.lmp [--data data.lmp] [--threshold KEY=VALUE]
+  uv run python scripts/md_ffcheck.py in.lmp [--data data.lmp] [--threshold KEY=VALUE]
 
 点検項目（`include` は再帰、`read_data` は in から取得。パスは in.lmp のあるディレクトリ基準）:
 - pair_coeff が全原子タイプ対を覆うか（lj/* 等は混合則で補えるので対角のみ必須、hybrid は判定しない = unknown）

@@ -2,12 +2,12 @@
 """熱流体の QoI 抽出（history）と無次元数・刻みの見積もり（numbers）。標準ライブラリのみ。
 
   history: 温度時系列（時刻, 温度）から融解時刻・液相線/固相線通過時刻・冷却速度・G・R を出す（CA 法 ExaCA の入力にもなる）
-    python3 scripts/cfd_thermal.py history T.csv --col T --liquidus 1700 --solidus 1600 [--tmin t]
+    uv run python scripts/cfd_thermal.py history T.csv --col T --liquidus 1700 --solidus 1600 [--tmin t]
         [--col2 T2 --dist d]            # 凝固方向に d だけ離れた 2 点目: R=d/Δt_liq, G=(T2(t_liq1)-T_liq)/d
         [--R 0.01 | --G 1e6]            # 片方が既知なら G·R = 冷却速度から他方を出す
         [--xyz X Y Z --exaca-out f.csv] # ExaCA 入力形式の 1 行を追記（列・単位は要確認: x,y,z,tm,tl,cr）
   numbers: 物性から Pr, Pe, Ra, Ste, Ma, Fo, Co, 熱境界層厚の目安。--dt --dx があれば Fo を V1.diffusion_number_max（/dim）で判定
-    python3 scripts/cfd_thermal.py numbers --rho --cp --k [--mu --U --L --beta --dT --g --Lf --dsigma_dT --dx --dt --dim]
+    uv run python scripts/cfd_thermal.py numbers --rho --cp --k [--mu --U --L --beta --dT --g --Lf --dsigma_dT --dx --dt --dim]
 
 単位は呼び出し側で揃える（SI 推奨: s, K, m）。温度は降温で液相線→固相線の順に通過する前提。
 

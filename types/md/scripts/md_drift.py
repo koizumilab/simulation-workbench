@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """NVE（または保存量 Conserved-En./econserve）のエネルギードリフトを線形フィットで評価する（V2/V5）。
 
-  python3 scripts/md_drift.py nve.csv --t-col Time --e-col TotEng --tunit ps \\
+  uv run python scripts/md_drift.py nve.csv --t-col Time --e-col TotEng --tunit ps \\
       --eunit kcal/mol --natoms 4000 --temp 300 [--ke-col KinEng] [--threshold V2.energy_drift_kt_per_ns_dof=0.01]
 
 --tunit step の場合は --dt-fs（1 step の fs）が必要。残差の自己相関で SE を補正（g）。

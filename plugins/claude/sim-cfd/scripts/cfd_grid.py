@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """格子水準の代表格子幅 h=(V/N)^(1/d) と細分化比 r を出し、simwb.py gci のコマンドを生成する（V2）。
 
-  python3 scripts/cfd_grid.py --cells 125000 1000000 8000000 --dim 3 [--volume V] [--phi f_coarse f_med f_fine]
+  uv run python scripts/cfd_grid.py --cells 125000 1000000 8000000 --dim 3 [--volume V] [--phi f_coarse f_med f_fine]
 --cells は粗→細でも細→粗でもよい（出力は細→粗に並べ替える）。
 """
 import argparse
@@ -33,7 +33,7 @@ def main():
         print("注意: r が一定でない（simwb.py gci は一般の r を扱う。一様細分化が望ましい）")
     if a.phi and len(cells) >= 3:
         phi = [a.phi[i] for i in order]
-        print("python3 scripts/simwb.py gci --phi " + " ".join(f"{v:g}" for v in phi[:3])
+        print("uv run python scripts/simwb.py gci --phi " + " ".join(f"{v:g}" for v in phi[:3])
               + " --h " + " ".join(f"{v:.6g}" for v in h[:3]) + f" --p-theory {a.p_theory:g}")
 
 

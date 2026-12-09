@@ -3,7 +3,7 @@
 imbalance = |Σq| / (0.5 Σ|q|) を閾値と比べる。OpenFOAM の phi/流量は流入が負・流出が正なので全境界の和が 0 になるはず。
 (surfaceFieldValue の sum(phi), patchFlowRate, 熱流束の面積分 等)。蓄積（非定常）・発熱・潜熱は呼び出し側で項に加える。
 
-  python3 scripts/cfd_balance.py [--kind mass|energy] [--frac 0.1] inlet.dat[:col] outlet.dat[:col] ... [--threshold V5.mass_balance_rel=0.01]
+  uv run python scripts/cfd_balance.py [--kind mass|energy] [--frac 0.1] inlet.dat[:col] outlet.dat[:col] ... [--threshold V5.mass_balance_rel=0.01]
 col は列名または番号（省略は 1）。`ファイル:列` で指定。閾値キー: mass→V5.mass_balance_rel, energy→V5.energy_balance_rel。
 """
 import argparse

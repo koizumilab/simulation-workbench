@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """コード検証（V6）: MMS の収束次数判定とパッチテスト判定。
 
-  python3 scripts/fem_order.py order --h 0.4 0.2 0.1 0.05 --err 1e-2 2.6e-3 6.4e-4 1.6e-4 --expect 2 [--run-dir RUN]
-  python3 scripts/fem_order.py patch --err 3e-13 8e-14 | --csv patch.csv(列 ERR) [--run-dir RUN] [--threshold V6.patch_test_tol=1e-6]
+  uv run python scripts/fem_order.py order --h 0.4 0.2 0.1 0.05 --err 1e-2 2.6e-3 6.4e-4 1.6e-4 --expect 2 [--run-dir RUN]
+  uv run python scripts/fem_order.py patch --err 3e-13 8e-14 | --csv patch.csv(列 ERR) [--run-dir RUN] [--threshold V6.patch_test_tol=1e-6]
 order: 連続水準間の観測次数 ln(e_i/e_{i+1})/ln(h_i/h_{i+1}) と対数回帰の傾きを出し、
        最細 2 水準の次数と回帰傾きが expect±V6.mms_order_tol なら pass。err は L2/H1 等の誤差ノルム（理論次数: L2 = p+1, H1 = p）。
 patch: 一定応力場の再現誤差（相対）が V6.patch_test_tol 以下なら pass。反復法では閾値を緩める。

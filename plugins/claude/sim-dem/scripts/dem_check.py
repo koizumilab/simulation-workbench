@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """LAMMPS（GRANULAR）/ LIGGGHTS のログから V0/V1（任意で V5）を判定し、job.yaml の verification に貼れる YAML を出す。
 
-  python3 scripts/dem_check.py runs/1 [--code auto|lammps|liggghts] [--log FILE] [--exit-status N]
+  uv run python scripts/dem_check.py runs/1 [--code auto|lammps|liggghts] [--log FILE] [--exit-status N]
          [--dt-rayleigh S | --E Pa --nu v --rho kg/m3 --rmin m] [--dt S] [--threshold KEY=VALUE]
 
 V0: PBS 層（classify_pbs）→ アプリ層（ERROR / Lost atoms / nan / MPI_ABORT）→ 終了マーカー `Total wall time`、thermo 行、粒子数の減少

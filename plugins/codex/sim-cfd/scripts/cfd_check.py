@@ -2,7 +2,7 @@
 """ソルバログから V0（正常終了）/ V1（反復収束・時間刻み）を判定し、job.yaml の verification に貼れる YAML を出す。
 対応: OpenFOAM（log.*）, ANSYS Fluent（transcript の residual 表）, FLOW-3D（パターンは cfd_patterns.py。全て要確認）。
 
-  python3 scripts/cfd_check.py jobs/<job>/runs/<n> [--log FILE ...] [--code auto|openfoam|fluent|flow3d]
+  uv run python scripts/cfd_check.py jobs/<job>/runs/<n> [--log FILE ...] [--code auto|openfoam|fluent|flow3d]
       [--mode auto|steady|transient] [--maxiter 1000] [--exit-status N]
       [--pattern KEY=REGEX ...] [--patterns-file F.json]      # FLOW-3D のログパターン（cfd_patterns.py）
       [--threshold KEY=VALUE ...]                             # 閾値（references/type/thresholds.json のキー）

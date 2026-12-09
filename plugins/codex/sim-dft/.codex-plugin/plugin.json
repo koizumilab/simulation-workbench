@@ -1,6 +1,6 @@
 {
   "name": "sim-dft",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DFT（第一原理計算）の exp 計画・input 作成・OpenPBS 実行・収束検証・解析",
   "author": {
     "name": "koizumilab",

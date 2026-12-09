@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """guardrails.json の script ルールの判定器（1 サブコマンド = 1 ルール）。
 
-使い方: python3 scripts/dft_guard.py <subcmd> <job_dir|exp_dir|run_dir> [--threshold KEY=VALUE]
+使い方: uv run python scripts/dft_guard.py <subcmd> <job_dir|exp_dir|run_dir> [--threshold KEY=VALUE]
 終了コード: 0=pass, 1=fail, 2=入力不正/判定不能（unknown）。stdout に根拠（1 行以上）。
 job_dir/run_dir は入力ファイルのあるディレクトリ、または runs/<最大番号> を自動探索。
 サブコマンド:

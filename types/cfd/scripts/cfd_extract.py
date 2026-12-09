@@ -2,8 +2,8 @@
 """OpenFOAM postProcessing の .dat / Fluent report-file(.out) の時系列を CSV 化する。
 CSV は `simwb.py blockavg <csv> --col 1` にそのまま渡せる（ヘッダ行は blockavg が読み飛ばす）。
 
-  python3 scripts/cfd_extract.py <file> --list
-  python3 scripts/cfd_extract.py <file> --col Cd [--col Cl] [--tmin 50] [--tmax 200] [-o out.csv]
+  uv run python scripts/cfd_extract.py <file> --list
+  uv run python scripts/cfd_extract.py <file> --col Cd [--col Cl] [--tmin 50] [--tmax 200] [-o out.csv]
 """
 import argparse
 import os

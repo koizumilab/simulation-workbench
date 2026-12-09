@@ -2,8 +2,8 @@
 """複数 run から収束試験の CSV を作る（simwb.py conv に渡せる形）。
 
 使い方:
-  python3 scripts/dft_conv.py --x ENCUT jobs/*/runs/1 > analysis/verification/encut.csv
-  python3 ../scripts/simwb.py conv analysis/verification/encut.csv --x x --y energy_per_atom_eV --tol 0.001
+  uv run python scripts/dft_conv.py --x ENCUT jobs/*/runs/1 > analysis/verification/encut.csv
+  uv run python ../scripts/simwb.py conv analysis/verification/encut.csv --x x --y energy_per_atom_eV --tol 0.001
 --x: VASP は INCAR のキー（ENCUT, KSPACING, SIGMA ...）、QE は namelist のキー（ecutwfc, ecutrho, degauss ...）。
      'kmesh'（k 点数の積）/ 'kppa'（k 点数×原子数）も可。入力に無ければ job.yaml の params から探す。
 列: label,x,energy_eV,energy_per_atom_eV,dE_vs_finest_meV_per_atom,max_force_eV_A,pressure_kbar,natoms,V0,V1

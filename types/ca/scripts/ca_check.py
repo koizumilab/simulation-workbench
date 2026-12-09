@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ExaCA の run から V0（正常終了・出力完全性）/ V1（温度データ範囲・全セル凝固）を判定し verification YAML を出す。
 
-  python3 scripts/ca_check.py jobs/<job>/runs/<n> [--log FILE] [--patterns FILE.json] [--restartable]
+  uv run python scripts/ca_check.py jobs/<job>/runs/<n> [--log FILE] [--patterns FILE.json] [--restartable]
       [--temperature FILE [--temp-cols x y z tm tl cr] [--dt-out S --freezing-range K]]
       [--grains FILE --layout grid2d|flat|points [--shape nx ny nz] [--unsolidified-id 0]] [--threshold KEY=VAL]
 V0: PBS 層（classify_pbs）→ ログのルール（ca_patterns.py。ExaCA の文言は要確認）→ 終了マーカー（設定時）→ 出力ファイル

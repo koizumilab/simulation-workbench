@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """OpenFOAM の checkMesh / yPlus ログを閾値と照合する（P4 dry-check: V2 格子品質、事後の y+: V5）。
 
-  python3 scripts/cfd_mesh.py log.checkMesh [--threshold V2.mesh_nonorth_max=65]
-  python3 scripts/cfd_mesh.py log.yPlus --wall wallfn         # V5.yplus_wallfn_min/max（壁関数）
-  python3 scripts/cfd_mesh.py log.yPlus --wall lowre          # V5.yplus_lowre_max（低 Re 型）
+  uv run python scripts/cfd_mesh.py log.checkMesh [--threshold V2.mesh_nonorth_max=65]
+  uv run python scripts/cfd_mesh.py log.yPlus --wall wallfn         # V5.yplus_wallfn_min/max（壁関数）
+  uv run python scripts/cfd_mesh.py log.yPlus --wall lowre          # V5.yplus_lowre_max（低 Re 型）
 出力は verification（V2: checkMesh, V5: y+）。時間ごとに複数ブロックがある yPlus ログは最後のブロックを使う。
 """
 import argparse

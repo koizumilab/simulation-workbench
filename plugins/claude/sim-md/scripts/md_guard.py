@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ガードレール用の判定（guardrails.json の check.script）。LAMMPS 入力の静的点検と metadata.yaml の記録点検。
 
-  python3 scripts/md_guard.py <subcmd> <dir> [--threshold KEY=VALUE]
+  uv run python scripts/md_guard.py <subcmd> <dir> [--threshold KEY=VALUE]
 
   exp スコープ（dir = {exp_dir}）: ff-provenance（力場の出典・版が system に記録されているか。要 PyYAML）
                                     ff-range（design の T/P が system.forcefield.valid_range 内か。要 PyYAML）

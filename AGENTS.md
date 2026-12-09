@@ -39,6 +39,7 @@ exp / job / run の分け方の規約は `core/references/units.md`。
 - 全プラグインで同じスキル一式を持つ（種別差は references/type/ と scripts/・templates/type/ に置く）。
 - version は semver。破壊的変更（metadata.yaml / job.yaml のスキーマ・ディレクトリ規約の変更）は minor 以上（0.x の間は minor）。
 - スキル本文は手順とゲートに絞り、知識は `references/` に置く。SKILL.md からの参照は `../../references/...` の相対パス。
+- 設計方針: ユーザーの操作は最低限（求めるのは判断と承認だけ）、agent は適したツールを使い分ける。スクリプトの実行は `uv run python`、負値の引数は `--opt=-1` 形式で書く（usage・md とも）。
 - スクリプトは Python 標準ライブラリのみ（クラスタ環境で追加インストール不要にするため）。
 - 種別スクリプトは `types/<type>/scripts/<prefix>_*.py`（prefix: `dft` `md` `dem` `fem` `cfd` `pf`）。共有ヘルパー（`dft_common.py`, `md_common.py` など）を置いてよい。同ディレクトリの import は `sys.path.insert(0, <このファイルのディレクトリ>)` で行う。
 - `<prefix>_check.py` は共通呼び出し規約に従う: `python3 scripts/<prefix>_check.py <run_dir> [options]` → stdout に job.yaml の `verification:` に貼れる YAML、fail があれば exit 1、入力不正は exit 2。verdict は `pass | fail | n/a | unknown` のみ（`core/references/verification.md`）。fail 時は `failure:` ブロック（`core/references/failures.md`）も出す。

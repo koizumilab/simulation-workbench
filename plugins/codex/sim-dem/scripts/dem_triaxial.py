@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """三軸/一軸圧縮の応力–ひずみ時系列（CSV）から強度 QoI を抽出する。
 
-  python3 scripts/dem_triaxial.py ss.csv --eps eps_a --s1 sigma_1 --s3 sigma_3 [--epsv eps_v]
+  uv run python scripts/dem_triaxial.py ss.csv --eps eps_a --s1 sigma_1 --s3 sigma_3 [--epsv eps_v]
 
 符号は圧縮正（応力・ひずみとも）。出力:
   q = σ1−σ3、p = (σ1+2σ3)/3（軸対称）、sinφ = (σ1−σ3)/(σ1+σ3)

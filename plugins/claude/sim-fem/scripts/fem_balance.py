@@ -2,10 +2,10 @@
 """V5 物理整合: エネルギー収支（陽解法・動的）と反力釣合い。job.yaml 用 YAML を出力。
 
 energy: CSV（列見出しに ALLIE, ALLKE, ALLWK 必須。ALLAE, ALLVD, ALLFD, ETOTAL 任意。Abaqus 履歴出力を CSV 化したもの）
-  python3 scripts/fem_balance.py energy energy.csv [--quasi-static] [--run-dir RUN] [--threshold V5.allae_allie_max=0.1]
+  uv run python scripts/fem_balance.py energy energy.csv [--quasi-static] [--run-dir RUN] [--threshold V5.allae_allie_max=0.1]
 reaction: 反力総和と外力（数値直接 or CSV の最終行）
-  python3 scripts/fem_balance.py reaction --reactions R1 R2 ... --applied F [--run-dir RUN]
-  python3 scripts/fem_balance.py reaction --csv reaction.csv [--reaction-cols RF ...] [--applied-col APPLIED]
+  uv run python scripts/fem_balance.py reaction --reactions R1 R2 ... --applied F [--run-dir RUN]
+  uv run python scripts/fem_balance.py reaction --csv reaction.csv [--reaction-cols RF ...] [--applied-col APPLIED]
     （列名は大文字化して照合。既定: 反力列 RF、外力列 APPLIED。最終行の値を使う）
 閾値（thresholds.json）: V5.etotal_drift_rel, V5.allae_allie_max, V5.allke_allie_max, V5.allie_min_frac, V5.reaction_balance_rel
 --run-dir: metadata.yaml の verification.thresholds を読むための run ディレクトリ（省略可）。

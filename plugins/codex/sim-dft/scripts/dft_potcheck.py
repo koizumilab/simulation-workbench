@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """擬ポテンシャル（PP）と入力の整合を判定し、job.yaml の verification（V5）に貼れる YAML を出力する。
 
-使い方: python3 scripts/dft_potcheck.py <入力ディレクトリ（runs/<n>）> [--threshold V5.encut_enmax_factor=1.3] [--pseudo-dir DIR]
+使い方: uv run python scripts/dft_potcheck.py <入力ディレクトリ（runs/<n>）> [--threshold V5.encut_enmax_factor=1.3] [--pseudo-dir DIR]
 VASP: POTCAR の TITEL/ENMAX/ZVAL と POSCAR の元素順の一致、ENCUT >= 係数 x max(ENMAX)、PP 生成汎関数（TITEL 先頭語）の混在。
 QE:   ATOMIC_SPECIES の UPF（v2 ヘッダ）の element/functional/pseudo_type と推奨カットオフ、ecutwfc/ecutrho、汎関数の混在。
 転移性（単体の格子定数・体積弾性率・Δ-gauge）と半内殻の選択は自動判定しない（check.md V6、人が確認）。

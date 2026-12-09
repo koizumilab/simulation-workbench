@@ -9,6 +9,8 @@ simulation-workbench（sim-* プラグイン）の規約で運用する。詳細
 - 実行は OpenPBS。一括 qdel 禁止。`pbs.md`
 - ゲートは `simwb.py guard <exp_dir> --gate <gate>` に合格してから越える。input ゲート未合格だと hook が qsub を拒否する。`guardrails.md`
 - `verification.required` を全 job で満たしてから解析する。差が数値不確かさを超えて有意。`verification.md`
+- ユーザーの操作は最低限にする。ユーザーに求めるのは判断（waiver・manual の ack・資源投入の承認）だけで、作成・集計・判定・記録は agent が実行する。
+- agent は作業ごとに適したツール（種別スクリプト・`simwb.py`・解析ライブラリ・サブエージェント）を使い分け、既存スクリプトで足りる処理を自前実装しない。実行は `uv run`。
 - 判断は README の判断ログに残す。
 
 `route-experiment` がルーター、記録は `record-experiment`。

@@ -4,8 +4,8 @@
   管(pipe):   Cf = 0.079 Re_D^(-1/4)（Fanning, Re は水力直径 D）, δ = D/2
   u_tau = U sqrt(Cf/2), y = y+ ν/u_tau（壁からセル中心までの距離）, 第 1 セル高さ Δy = 2y
 
-  python3 scripts/cfd_yplus.py --U 10 --L 1 --nu 1.5e-5 --yplus 1 [--growth 1.2] [--kind flat|pipe]
-  python3 scripts/cfd_yplus.py --U 10 --L 1 --nu 1.5e-5 --dy 7e-5     # 逆算: 第 1 セル高さ -> y+
+  uv run python scripts/cfd_yplus.py --U 10 --L 1 --nu 1.5e-5 --yplus 1 [--growth 1.2] [--kind flat|pipe]
+  uv run python scripts/cfd_yplus.py --U 10 --L 1 --nu 1.5e-5 --dy 7e-5     # 逆算: 第 1 セル高さ -> y+
 nu の代わりに --rho と --mu も可。
 """
 import argparse

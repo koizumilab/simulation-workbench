@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Phase Field のログ + 表形式出力 CSV から V0/V1/V5（一部）を判定し、job.yaml の verification に貼れる YAML を出す。標準ライブラリのみ。
 
-  python3 scripts/pf_check.py runs/1 [--code auto|moose|micress] [--patterns FILE.json] [--log FILE] [--csv FILE]
+  uv run python scripts/pf_check.py runs/1 [--code auto|moose|micress] [--patterns FILE.json] [--log FILE] [--csv FILE]
       [--t-end T] [--energy-col total_F] [--mass-col total_c] [--no-energy] [--threshold KEY=VALUE ...]
 
 - V0: PBS 層（classify_pbs）→ ログのエラー規則 → nan/inf・発散・打切り → 終了マーカー・到達時刻
