@@ -14,12 +14,12 @@ description: DEM（離散要素法）シミュレーションの実行結果を�
 
 ## 手順
 1. 対象は全 job の最新 run。job ごとに順に V0/V1 を判定する。
-2. 種別の `*_check.py` を全 job の最新 run に実行し（規約は `verification.md`）、出力を出発点に V0 → V1 を確定。`unknown` は人が確認。閾値は `verification.md`「閾値」。
+2. 種別の `*_check.py` を全 job の最新 run に実行し（規約は `verification.md`）、出力を出発点に V0 → V1 を確定。`unknown` はまず agent がログ・出力で確認し、確定できないものだけユーザーに聞く。閾値は `verification.md`「閾値」。
 3. **fail の分類**: `failures.md` の層を上流から切り分け、`runs[-1].failure` に記録（V0 fail は必ず category を持つ）。
 4. `verification.required` の残りを判定（`simwb.py conv|gci|blockavg|concat`、成果は `analysis/verification/`）。
 5. 記録: job 単位は `job.yaml: verification` と `runs[-1].verdict`、job をまたぐ判定は `verification.exp_level`。`status` を passed / failed / excluded に。README の検証表を更新。
 6. **物理的妥当性**（`physical-validity.md`）を確認し V5/V6 の evidence に残す。違反は `failure` に分類。
-7. **check ゲート**: 先に種別の抽出スクリプトでガードレールが読む CSV を作り（`type/check.md`）、`uv run python ../../scripts/simwb.py guard <exp_dir> --gate check`。manual はユーザーに確認して ack、waiver は理由と判断ログ。
+7. **check ゲート**: 先に種別の抽出スクリプトでガードレールが読む CSV を作り（`type/check.md`）、`uv run python ../../scripts/simwb.py guard <exp_dir> --gate check`。manual は根拠を整理して該当項目をまとめて 1 回確認し ack、waiver は理由と判断ログ。
 8. 遷移は `failure.action` に従い判断ログに理由を追記（`phases.md`, `failures.md`）。全 job が pass/n/a なら `phase: analyze` → `discuss-results`。
 
 ## 診断（`runs[-1].diagnosis`）

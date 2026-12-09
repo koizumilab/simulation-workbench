@@ -14,7 +14,7 @@ description: CA（セルオートマトン凝固組織）シミュレーショ�
 ## 手順
 1. 投入前: `runs/<n>/` を作り `submit.sh` の run 番号を合わせる。ジョブに判定を入れない（`verification.md`）。
 2. **input ゲート**: hook は `.guard/input.json` が合格・非 stale でないと qsub を拒否する。拒否されたら `verify-inputs` に戻る。
-3. job ディレクトリで `qsub submit.sh`（多段・配列・run の扱いは `units.md`）。hook が規約違反を止めたら理由に従い修正。
+3. 投入する job・資源見積もり・input ゲート結果を 1 回にまとめて提示し、承認を得てから job ディレクトリで `qsub submit.sh`（多段・配列・run の扱いは `units.md`）。hook が規約違反を止めたら理由に従い修正。
 4. 直後に `runs[]` へ追記し `status: submitted`（`conventions.md`）。
 5. 監視: `simwb.py status <exp_dir>`。観点は `type/run.md`。異常は個別 `qdel` → check。
 6. 終了後: `Exit_status` と `resources_used` を記入し `status: finished`。全 job 終了で `phase: check`、判断ログを追記し `verify-results` へ。

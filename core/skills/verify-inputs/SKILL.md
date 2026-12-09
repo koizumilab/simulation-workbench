@@ -16,7 +16,7 @@ description: {{title}}シミュレーションの input と submit.sh を投入�
 4. **点検表**: `type/input.md` を全項目確認。種別の自動チェックがあれば実行。
 5. **submit.sh**: `pbs.md` の項目。`{{` の置換漏れなし。ジョブに判定が入っていない。
 6. **小規模試験**: 小規模で起動して確認（不要なら理由を判断ログに）。出力は `runs/` に置かない。
-7. **input ゲート**: `uv run python ../../scripts/simwb.py guard <exp_dir> --gate input`。manual はユーザーに確認して ack、許容する error は waiver。合格するまで ready にしない（hook が qsub の前提にする）。
+7. **input ゲート**: `uv run python ../../scripts/simwb.py guard <exp_dir> --gate input`。manual は根拠を整理して該当項目をまとめて 1 回確認し ack、許容する error は waiver。合格するまで ready にしない（hook が qsub の前提にする）。
 8. **記録**: 合格 job を `status: ready`、不合格は `prepared` のまま問題点を判断ログへ（→ `prepare-inputs`）。全 job が ready なら `phase: run` で `run-jobs` へ。
 
 ## ゲート（P4 → P5）

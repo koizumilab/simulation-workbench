@@ -1,6 +1,6 @@
 {
   "name": "sim-dem",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "DEM（離散要素法）の exp 計画・input 作成・OpenPBS 実行・準静的/統計収束検証・解析",
   "author": {
     "name": "koizumilab",
