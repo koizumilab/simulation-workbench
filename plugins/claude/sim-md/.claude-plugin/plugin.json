@@ -1,6 +1,6 @@
 {
   "name": "sim-md",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "MD（分子動力学）の exp 計画・input 作成・OpenPBS 実行・平衡化/統計収束検証・解析",
   "author": {
     "name": "koizumilab",

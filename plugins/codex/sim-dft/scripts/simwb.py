@@ -360,6 +360,8 @@ def validate_exp(d, schema_path=None, guard=True):
         for q in aim.get("qoi") or []:
             if not q.get("name") or q.get("tolerance") in (None, ""):
                 errs.append(f"aim.qoi に name/tolerance が空のものがある: {q}")
+        if not aim.get("hypothesis"):
+            errs.append("aim.hypothesis が空（期待する結果と根拠）")
         if not aim.get("decision"):
             errs.append("aim.decision が空")
         for q in aim.get("qoi") or []:

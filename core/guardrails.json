@@ -49,5 +49,17 @@
    "check": {"builtin": "qoi_plausible"}, "ref": "physical-validity.md"},
   {"id": "core.analyze.uncertainty", "gate": "analyze", "severity": "error", "scope": "exp",
    "summary": "各 QoI に数値不確かさを付け、差 > 不確かさで判定した",
-   "check": {"manual": "各 QoI に数値不確かさ u を付与し、基準との差 Δ と U で有意性を判定した"}, "ref": "comparison.md"}
+   "check": {"manual": "各 QoI に数値不確かさ u を付与し、基準との差 Δ と U で有意性を判定した"}, "ref": "comparison.md"},
+  {"id": "core.design.figures", "gate": "design", "severity": "warn", "scope": "exp",
+   "summary": "対象系の模式図と条件空間図を作った（作れなければ代替と理由を記録）",
+   "check": {"manual": "analysis/ の模式図・条件空間図を報告に埋め込んだ"}, "ref": "reporting.md"},
+  {"id": "core.input.figure", "gate": "input", "severity": "warn", "scope": "exp",
+   "summary": "input の初期状態の図を作り設計どおりか確認した",
+   "check": {"manual": "analysis/ の初期状態の図を報告に埋め込んだ"}, "ref": "reporting.md"},
+  {"id": "core.check.figure", "gate": "check", "severity": "warn", "scope": "exp",
+   "summary": "判定の根拠の図（時系列＋閾値）を作った",
+   "check": {"manual": "analysis/ の判定根拠の図を報告に埋め込んだ"}, "ref": "reporting.md"},
+  {"id": "core.analyze.report_triplet", "gate": "analyze", "severity": "warn", "scope": "exp",
+   "summary": "所見が結果・原因・考察のセットで、aim.hypothesis との一致/不一致と図を伴う",
+   "check": {"manual": "README の所見が結果・原因・考察のセットで、hypothesis に対する判定と png 図がある"}, "ref": "reporting.md"}
 ]}

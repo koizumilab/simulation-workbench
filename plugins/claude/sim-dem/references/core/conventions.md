@@ -83,7 +83,7 @@ README の表は正本から作る。記録の作成・更新は `record-experim
 
 ## ユーザーへの確認
 ユーザーの操作は最低限にする。作成・集計・判定・記録・既定値の選択は agent が実行し、判断ログに残す。確認してよいのは次だけ。
-- **aim**: question・QoI・tolerance・decision（ユーザーしか決められない）。
+- **aim**: question・hypothesis・QoI・tolerance・decision（ユーザーしか決められない）。報告の書き方は `reporting.md`。
 - **manual ルールの ack と waiver**（`guardrails.md`）。agent が代わりに ack しない。
 - **資源投入と不可逆操作**: qsub・再投入・qdel。1 回の投入単位でまとめて承認を得る。
 - **結論を左右する変更**: `fixed` の変更（新 exp）、tolerance・閾値の変更、job の excluded、物理的妥当性の違反を許容する判断、phase を飛ばす依頼。理由を添えて承認を得、判断ログに残す。

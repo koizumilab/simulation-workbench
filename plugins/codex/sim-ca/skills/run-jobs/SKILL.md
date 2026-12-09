@@ -8,7 +8,7 @@ description: CA（セルオートマトン凝固組織）シミュレーショ�
 > 相対パスはこの SKILL.md のあるディレクトリ基準。コマンド実行時は絶対パスに直す。
 
 ## 読むもの
-- `../../references/core/pbs.md`, `../../references/core/conventions.md`, `../../references/core/units.md`
+- `../../references/core/reporting.md`, `../../references/core/pbs.md`, `../../references/core/conventions.md`, `../../references/core/units.md`
 - `../../references/type/run.md`
 
 ## 手順
@@ -18,6 +18,9 @@ description: CA（セルオートマトン凝固組織）シミュレーショ�
 4. 直後に `runs[]` へ追記し `status: submitted`（`conventions.md`）。
 5. 監視: `simwb.py status <exp_dir>`。観点は `type/run.md`。異常は個別 `qdel` → check。
 6. 終了後: `Exit_status` と `resources_used` を記入し `status: finished`。全 job 終了で `phase: check`、判断ログを追記し `verify-results` へ。
+
+## 報告
+投入・監視の報告には進行状況の図（時系列、資源使用、job 状態）を添える（`reporting.md`）。
 
 ## 再投入
 reason は `failure.action`（`failures.md`）に従う: `fix`（input・資源の誤り。前 run の `failure` と `diagnosis` を記入済みであること）、`rerun`（一過性障害）、`extend`（`type/run.md` の restart で継続、`restart_from` を記入）。いずれも新 run で、物理条件は変えない。

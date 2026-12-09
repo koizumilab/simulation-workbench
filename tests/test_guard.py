@@ -38,6 +38,7 @@ phase: {phase}
 aim:
   question: q
   qoi: [{{name: E, unit: eV, tolerance: 0.001, plausible_range: [-10, 0], plausible_source: lit}}]
+  hypothesis: h
   decision: d
 system: {{code: vasp}}
 design:
