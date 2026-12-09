@@ -12,7 +12,7 @@ yade -j $OMP_NUM_THREADS -n -x script.py
 
 ## 監視
 - 粒子数（流出・消失）、運動エネルギー、最大重なり、壁力、`Lost atoms`、ステップ速度、LIGGGHTS は `f_ts[1]`/`f_ts[2]`（Δt 余裕度）、LAMMPS はログの `Dangerous builds`。
-- 途中経過の確認: `python3 scripts/dem_check.py runs/<n>`（結果確認時に実行する。ジョブには入れない。実行中は終了マーカー無しで V0 fail 表示になるので thermo の推移を見る）。
+- 途中経過の確認: `uv run python scripts/dem_check.py runs/<n>`（結果確認時に実行する。ジョブには入れない。実行中は終了マーカー無しで V0 fail 表示になるので thermo の推移を見る）。
 
 ## 資源見積り
 - 計算量 ∝ 粒子数 × ステップ数。ステップ数 = 物理時間 / Δt。載荷時間 = ひずみ / ひずみ速度（準静的ほど長い）→ walltime 切れ前に restart を定期保存（`restart N file`）。

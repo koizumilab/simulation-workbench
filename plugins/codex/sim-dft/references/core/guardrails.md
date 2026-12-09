@@ -11,7 +11,7 @@
 | `check` | P6 の終わり | P6 → P7 | verify-results |
 | `analyze` | P7 の終わり | P7 → done | discuss-results |
 
-`python3 scripts/simwb.py guard <exp_dir> --gate <gate> [--job J] [--json]`。exit 0 = 合格、1 = 不合格、2 = ルール定義・入力の不正。`--job` は部分評価（`.guard/<gate>.partial.json`、ゲート判定には使わない）。
+`uv run python scripts/simwb.py guard <exp_dir> --gate <gate> [--job J] [--json]`。exit 0 = 合格、1 = 不合格、2 = ルール定義・入力の不正。`--job` は部分評価（`.guard/<gate>.partial.json`、ゲート判定には使わない）。
 
 ## ルール形式
 

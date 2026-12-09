@@ -17,7 +17,7 @@ mpirun -np <N> pw.x -nk <npool> -in pw.in > pw.out 2>&1
 
 ## 推奨セットアップ
 - 雛形: `templates/type/submit.sh.run-example`（core の submit.sh の実行コマンド部分）。job ごとの差は params（資源・ENCUT 等）だけ。1 job = 1 計算ディレクトリ。
-- 実行後に `python3 scripts/dft_check.py jobs/<job>/runs/<n>`（verify-results で判定する前の一次確認。run-jobs の完了確認でも使える）。
+- 実行後に `uv run python scripts/dft_check.py jobs/<job>/runs/<n>`（verify-results で判定する前の一次確認。run-jobs の完了確認でも使える）。
 - 資源の目安: VASP は NCORE=ノード内コア数の約数（例 4–8）、KPAR は k 点数の約数（メモリ増）。QE は `-nk` を k 点数の約数に、`-nd` は大きな系のみ。ハイブリッド（OMP）は QE/VASP のビルド依存（要確認）。
 - 試験実行で 1 SCF 反復の時間とメモリ（`grep -i 'maximum memory' OUTCAR` は機種・版依存、QE は `Estimated max dynamical RAM per process`）を測る。
 

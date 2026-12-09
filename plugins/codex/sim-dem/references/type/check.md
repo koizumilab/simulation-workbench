@@ -1,6 +1,6 @@
 # DEM: check（P6）— 検証手法
 
-自動化: `python3 scripts/dem_check.py runs/<n>`（V0/V1 を判定し job.yaml `verification` 用 YAML を出力、fail で終了コード 1）。他は各節のスクリプトを参照。`dem_*.py` は LIGGGHTS ログ形式（LAMMPS 系 thermo）前提。YADE は自作 recorder の CSV を `dem_seeds.py`/`dem_triaxial.py` で処理し、V0/V1 は手動判定。
+自動化: `uv run python scripts/dem_check.py runs/<n>`（V0/V1 を判定し job.yaml `verification` 用 YAML を出力、fail で終了コード 1）。他は各節のスクリプトを参照。`dem_*.py` は LIGGGHTS ログ形式（LAMMPS 系 thermo）前提。YADE は自作 recorder の CSV を `dem_seeds.py`/`dem_triaxial.py` で処理し、V0/V1 は手動判定。
 
 ## V0 正常終了
 | 確認 | LIGGGHTS | YADE |
@@ -13,10 +13,10 @@
 - 注意: `thermo_modify lost ignore` は粒子流出で止まらず、`dem_check.py` は `atoms` 列の減少を note に出す。意図した削除（シンク等）か判断。
 
 ## V1 時間積分・接触の解像度
-- **Δt / Δt_R ≤ 0.2–0.3**（Rayleigh）かつ衝突時間を 20 ステップ以上で解像。事前計算: `python3 scripts/dem_timestep.py --E .. --nu .. --rho .. --rmin .. --v <最大衝突速度> --dt <Δt>`。
+- **Δt / Δt_R ≤ 0.2–0.3**（Rayleigh）かつ衝突時間を 20 ステップ以上で解像。事前計算: `uv run python scripts/dem_timestep.py --E .. --nu .. --rho .. --rmin .. --v <最大衝突速度> --dt <Δt>`。
 - 実行中の比: `fix check/timestep/gran` を thermo に出す（`templates/type/in.packing.liggghts`）。`dem_check.py` が最大値を閾値（既定 0.3、`--max-rayleigh/--max-hertz`）と比較。列の並びと Hertz 比の定義は使用バージョンの manual で確認（要確認）。
 - Δt_R は**最小粒子半径**で評価（多分散は粒径分布の下端）。剛性スケーリング後の E で評価。
-- **最大/平均重なり**: 平均 < 0.5%・最大 < 1–2%（接触する小さい方の粒径比）。`python3 scripts/dem_packing.py <dump>` で集計。Hertz の予測 δmax は `dem_timestep.py` の `δmax/d_min` と比較し、実測がこれを大きく超える場合は Δt 不足か準静的でない。
+- **最大/平均重なり**: 平均 < 0.5%・最大 < 1–2%（接触する小さい方の粒径比）。`uv run python scripts/dem_packing.py <dump>` で集計。Hertz の予測 δmax は `dem_timestep.py` の `δmax/d_min` と比較し、実測がこれを大きく超える場合は Δt 不足か準静的でない。
 - **サーボ・制御の収束**: 目標応力（拘束圧）に対し誤差 < `V1.servo_error_rel`、サーボゲインで振動していない。
 - **エネルギー収支**: 弾性・運動・摩擦散逸・減衰散逸・外部仕事（YADE `energy` tracker）。LIGGGHTS/LAMMPS は標準では散逸を出さないので運動エネルギーと壁力の推移で代替。不明な増加 = 数値不安定。
 
@@ -27,9 +27,9 @@
 - 接触モデル実装差（Hertz–Mindlin の履歴・tangential 実装オプション）は結果に影響 → モデル名・オプションを job.yaml に記録。
 
 ## V3 統計収束
-- **独立充填 n 本**（n ≥ `V3.n_seeds_min`、推奨 5）: seed を変えた充填で QoI の平均 ± t·s/√n。`python3 scripts/dem_seeds.py --values ... --tol <aim 許容差>` または `--csv`。充填率・配位数の初期ばらつきも記録（`dem_packing.py`）。
+- **独立充填 n 本**（n ≥ `V3.n_seeds_min`、推奨 5）: seed を変えた充填で QoI の平均 ± t·s/√n。`uv run python scripts/dem_seeds.py --values ... --tol <aim 許容差>` または `--csv`。充填率・配位数の初期ばらつきも記録（`dem_packing.py`）。
 - **比較時**: 2 条件の差が `2·sqrt(SE_a²+SE_b²)` を超えるか（`dem_seeds.py --compare`）。**同一 seed 群を条件間で共有**するとペア比較で分散が下がる（seed を揃えた場合のみ）。
-- **定常流（シュート・ミキサー・ホッパー流量）**: 初期過渡の除去と時間平均のブロック平均 SE（`python3 scripts/simwb.py blockavg`）。
+- **定常流（シュート・ミキサー・ホッパー流量）**: 初期過渡の除去と時間平均のブロック平均 SE（`uv run python scripts/simwb.py blockavg`）。
 - **粒子レベル統計**: 粒子数が少ない領域（壁近傍・せん断帯）の局所平均は bin 内粒子数で SE を評価。
 - 局所化（せん断帯）が出る系は seed 間ばらつきが大きく、後半（残留）挙動は n を増やす。
 
@@ -43,7 +43,7 @@
 ## V5 物理整合（準静的・平衡）
 - **運動エネルギー比** 最終 KE/E_ref ≤ `V5.ke_ratio_max` で静的平衡。`dem_check.py --ke-col <列> --epot-col <基準エネルギー列>` または `--e-ref <J>`（総質量×g×高さなど）で V5 を判定（弾性エネルギーは自作 compute/変数が必要。LIGGGHTS/LAMMPS 標準 thermo には無い・要確認）。LAMMPS 雛形の KE 列は `c_kt`（`compute ke`）。
 - **不釣合力比**（平均不釣合力 / 平均接触力）< `V5.unbalanced_force_ratio_max`（YADE `unbalancedForce()`）。
-- **慣性数** `I = γ̇ d √(ρ/p) < V5.inertial_number_max`（準静的、`python3 scripts/dem_numbers.py inertial`）。`V5.inertial_number_max`〜`V5.inertial_dense_max` は密な流れ域、それ以上は衝突流。ρ は粒子材料密度、p は拘束圧、γ̇ は載荷速度/試料高さ等から。
+- **慣性数** `I = γ̇ d √(ρ/p) < V5.inertial_number_max`（準静的、`uv run python scripts/dem_numbers.py inertial`）。`V5.inertial_number_max`〜`V5.inertial_dense_max` は密な流れ域、それ以上は衝突流。ρ は粒子材料密度、p は拘束圧、γ̇ は載荷速度/試料高さ等から。
 - **載荷速度感度**: 載荷速度を 1/2 にして QoI 不変（I 数掃引 exp と対応）。
 - 応力テンソル: 粒子–接触からの応力（Love–Weber）と壁力からの応力の一致、平衡時の対称性。
 - 質量保存（粒子数・総質量）、重力下の底面反力 = 総重量（定常時）。

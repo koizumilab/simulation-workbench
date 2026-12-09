@@ -14,7 +14,7 @@
 | `moose_static.i` | MOOSE 線形弾性（反力・最大 von Mises を CSV 出力）。ブロック名は版依存（要確認） |
 
 - メッシュ生成例: `gmsh templates/type/mesh_conv.geo -2 -setnumber h 1.0 -order 2 -format msh2 -o mesh_h1.0.msh`（`msh2` 形式は MOOSE の FileMeshGenerator・meshio 等で広く読める。使用ソフトの対応形式を確認）。Abaqus/CalculiX へは Gmsh の `-format inp` 出力または変換器を使うが、セット名の引き継ぎは要確認。
-- メッシュ収束の job 群: メッシュファイル名と `h`/要素数を job.yaml `params` に記録し、`python3 scripts/fem_mesh_h.py` で h を算出。
+- メッシュ収束の job 群: メッシュファイル名と `h`/要素数を job.yaml `params` に記録し、`uv run python scripts/fem_mesh_h.py` で h を算出。
 
 ## job の差分
 - **job には `params` の差分（h・要素次数・時間増分・質量スケーリング・荷重など）だけを持たせ**、input は生成する（job ごとに input 全体をコピー・手編集しない）。

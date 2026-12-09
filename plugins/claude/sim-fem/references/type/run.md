@@ -18,7 +18,7 @@ mpirun -np <N> python3 solve.py      # FEniCS
 - カットバックの頻発・増分が最小値に張り付く → 早期に止めて check。
 
 ## 終了直後の check
-- `python3 scripts/fem_check.py jobs/<job>/runs/<n> --exit-status <qstat の Exit_status>` で V0/V1 を一次判定。`--inc-csv` でΔt 履歴を残す。
+- `uv run python scripts/fem_check.py jobs/<job>/runs/<n> --exit-status <qstat の Exit_status>` で V0/V1 を一次判定。`--inc-csv` でΔt 履歴を残す。
 - 失敗の典型: walltime 超過（restart で extend）/ ライセンス取得待ち・不足（`.log` に出る。再投入）/ 直接法のメモリ不足（`mem` 増）/ 収束失敗（fix: input 修正）。
 
 ## extend / restart

@@ -4,7 +4,7 @@
 
 ## 自動判定の入口
 ```bash
-python3 scripts/ca_check.py runs/1 [--log log.exaca] [--patterns ca_patterns.json] \
+uv run python scripts/ca_check.py runs/1 [--log log.exaca] [--patterns ca_patterns.json] \
   [--temperature tmtlcr.csv --dt-out S --freezing-range K] [--grains grains.csv --layout grid2d]
 ```
 - 判定できないレベルは `unknown`。ExaCA の終了マーカー・出力ファイル名は未設定が既定（要確認）→ `ca_patterns.py` / `--patterns` で埋めると V0 が厳密になる。

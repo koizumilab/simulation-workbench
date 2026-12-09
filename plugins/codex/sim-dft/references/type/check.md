@@ -2,11 +2,11 @@
 
 ## 自動判定（V0/V1）
 ```bash
-python3 scripts/dft_check.py jobs/<job>/runs/<n> [--threshold V1.fmax=0.02] [--threshold V1.pmax=1.0]   # verification YAML（fail 時は failure ブロックも。exit 0/1/2）
-python3 scripts/dft_potcheck.py jobs/<job>/runs/<n>                             # PP と入力の整合（V5。POTCAR/UPF ヘッダ、元素順、ENCUT/ecut、汎関数混在）
-python3 scripts/dft_extract.py jobs/<job>/runs/<n>                             # QoI を JSON（エネルギー・力・応力・磁気モーメント・体積）
-python3 scripts/dft_conv.py --x ENCUT jobs/*/runs/1 > analysis/verification/encut.csv   # 収束試験の集計 CSV
-python3 scripts/simwb.py conv analysis/verification/encut.csv --x x --y energy_per_atom_eV --tol 0.001
+uv run python scripts/dft_check.py jobs/<job>/runs/<n> [--threshold V1.fmax=0.02] [--threshold V1.pmax=1.0]   # verification YAML（fail 時は failure ブロックも。exit 0/1/2）
+uv run python scripts/dft_potcheck.py jobs/<job>/runs/<n>                             # PP と入力の整合（V5。POTCAR/UPF ヘッダ、元素順、ENCUT/ecut、汎関数混在）
+uv run python scripts/dft_extract.py jobs/<job>/runs/<n>                             # QoI を JSON（エネルギー・力・応力・磁気モーメント・体積）
+uv run python scripts/dft_conv.py --x ENCUT jobs/*/runs/1 > analysis/verification/encut.csv   # 収束試験の集計 CSV
+uv run python scripts/simwb.py conv analysis/verification/encut.csv --x x --y energy_per_atom_eV --tol 0.001
 ```
 - 対応: VASP（`OUTCAR`/`OSZICAR`/`vasprun.xml`/`vasp.out`/`pbs.log`）、QE（`pw.out` または `Program PWSCF` を含む `*.out|*.log`、`--qe-out` で指定）。
 - 閾値は `thresholds.json`（`V1.fmax` eV/Å, `V1.pmax` kbar=全応力成分の最大絶対値, `V1.scf_max_iter_ratio`, `V1.mag_lost_initial_abs`/`V1.mag_lost_final_abs`）。上書きは `--threshold KEY=VALUE` > metadata.yaml `verification.thresholds` > 既定。`--fmax`/`--pmax` は `V1.fmax`/`V1.pmax` の別名。aim の許容差に合わせて上書きする。

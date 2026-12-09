@@ -16,11 +16,11 @@ job は params の差分だけ（`plan.md`「DRY」）。
 | FLOW-3D の prepin 記録（主要パラメータ索引。基準 1 つ + `[vary]` 列） | `templates/type/flow3d/prepin_record.md` |
 | 熱流体の設定チェックリスト | `templates/type/flow3d/thermal_checklist.md` |
 | 熱履歴の受け渡しメタ | `templates/type/thermal/meta.yaml` |
-| 第 1 セル高さ・境界層層数 | `python3 scripts/cfd_yplus.py --U <U> --L <L> --nu <nu> --yplus 1` |
-| 入口 k, ε, ω と Re | `python3 scripts/cfd_turb.py --U <U> --I 0.05 --l <l> --nu <nu> --L <L>` |
-| 無次元数・δ_T 目安・拡散数 | `python3 scripts/cfd_thermal.py numbers --rho --cp --k --mu --U --L --beta --dT --dsigma_dT --Lf --dx --dt` |
-| 格子水準の h と r | `python3 scripts/cfd_grid.py --cells N1 N2 N3 --dim 3` |
-| checkMesh の判定 | `checkMesh > log.checkMesh; python3 scripts/cfd_mesh.py log.checkMesh` |
+| 第 1 セル高さ・境界層層数 | `uv run python scripts/cfd_yplus.py --U <U> --L <L> --nu <nu> --yplus 1` |
+| 入口 k, ε, ω と Re | `uv run python scripts/cfd_turb.py --U <U> --I 0.05 --l <l> --nu <nu> --L <L>` |
+| 無次元数・δ_T 目安・拡散数 | `uv run python scripts/cfd_thermal.py numbers --rho --cp --k --mu --U --L --beta --dT --dsigma_dT --Lf --dx --dt` |
+| 格子水準の h と r | `uv run python scripts/cfd_grid.py --cells N1 N2 N3 --dim 3` |
+| checkMesh の判定 | `checkMesh > log.checkMesh; uv run python scripts/cfd_mesh.py log.checkMesh` |
 - 雛形の `<...>` を埋める。OpenFOAM の functionObject 構文は版（ESI/Foundation）で異なる（要確認）。
 
 ## FLOW-3D の input（**全項目で実ファイル・版のマニュアルと照合する。以下は構成の整理であり、キー名・構文は書かない**）

@@ -25,4 +25,4 @@
 ## ルールの書き方
 - 物理法則で決まる値（0, 1）だけリテラル。許容差・経験的範囲は thresholds.json のキー。適用条件は `when`。引数は `guardrails.md`。
 - 表の読み込みは `simcheck.read_table`。種別固有書式は種別側で表にしてから渡す。
-- CLI: `python3 scripts/simcheck.py phys <kind> <file> --columns ...`（exit 0/1/2）。
+- CLI: `uv run python scripts/simcheck.py phys <kind> <file> --columns ...`（exit 0/1/2）。

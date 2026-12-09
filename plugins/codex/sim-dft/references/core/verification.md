@@ -42,7 +42,7 @@
 
 ## 種別チェックスクリプトの呼び出し規約
 
-`python3 scripts/<prefix>_check.py jobs/<job>/runs/<n> [options]`（prefix は `type.json`）。
+`uv run python scripts/<prefix>_check.py jobs/<job>/runs/<n> [options]`（prefix は `type.json`）。
 
 - stdout: `verification:` で始まる YAML（job.yaml に貼れる）。補足は `#` コメント。自動判定できないレベルは `unknown`。fail があれば末尾に `failure:` ブロック（`failures.md`、`runs[-1].failure` に貼る）。
 - exit code: `0` = fail なし（unknown 含む）、`1` = fail あり、`2` = 入力不正。

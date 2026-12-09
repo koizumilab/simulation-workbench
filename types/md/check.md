@@ -3,14 +3,14 @@
 ## 自動化（V0/V1 と V3/V5 の補助）
 判定は結果確認時に実行する（`submit.sh` には入れない）。閾値の既定は `references/type/thresholds.json`、上書きは `--threshold KEY=VALUE` > metadata.yaml `verification.thresholds`。
 ```bash
-python3 scripts/md_check.py jobs/<job>/runs/<n> [--expect-step N] [--exit-status N] [--threshold KEY=VALUE]   # V0/V1 + failure ブロック
-python3 scripts/md_extract.py runs/<n>/log.prod.lammps -o analysis/verification/thermo_r<n>.csv        # thermo → CSV（.xvg も可）
-python3 scripts/simwb.py concat analysis/verification/thermo_all.csv r1.csv r2.csv                      # extend run の連結（後の run 優先）
-python3 scripts/simwb.py blockavg analysis/verification/thermo_all.csv --col <列番号>                    # V3: t0・SE・g
-python3 scripts/md_ffcheck.py in.min.lmp [--data data.lmp]                                         # 力場の網羅・元素/質量対応（実行前の input ゲートのガード。V レベルの判定ではない。exit 0/1/2）
-python3 scripts/md_guard.py <subcmd> <dir>                                                             # ガードレール個別判定（guardrails.json）
-python3 scripts/md_drift.py nve.csv --t-col Time --e-col TotEng --tunit ps --eunit kcal/mol --natoms N --temp T   # V2: ドリフト
-python3 scripts/md_ensemble.py thermo.csv --temp-col Temp --target-T T --natoms N [--press-col Press --target-P P] # V5: T 揺らぎ
+uv run python scripts/md_check.py jobs/<job>/runs/<n> [--expect-step N] [--exit-status N] [--threshold KEY=VALUE]   # V0/V1 + failure ブロック
+uv run python scripts/md_extract.py runs/<n>/log.prod.lammps -o analysis/verification/thermo_r<n>.csv        # thermo → CSV（.xvg も可）
+uv run python scripts/simwb.py concat analysis/verification/thermo_all.csv r1.csv r2.csv                      # extend run の連結（後の run 優先）
+uv run python scripts/simwb.py blockavg analysis/verification/thermo_all.csv --col <列番号>                    # V3: t0・SE・g
+uv run python scripts/md_ffcheck.py in.min.lmp [--data data.lmp]                                         # 力場の網羅・元素/質量対応（実行前の input ゲートのガード。V レベルの判定ではない。exit 0/1/2）
+uv run python scripts/md_guard.py <subcmd> <dir>                                                             # ガードレール個別判定（guardrails.json）
+uv run python scripts/md_drift.py nve.csv --t-col Time --e-col TotEng --tunit ps --eunit kcal/mol --natoms N --temp T   # V2: ドリフト
+uv run python scripts/md_ensemble.py thermo.csv --temp-col Temp --target-T T --natoms N [--press-col Press --target-P P] # V5: T 揺らぎ
 ```
 - `md_check.py` の出力 `verification:` を job.yaml の `verification: {}` と置換、`failure:` を `runs[-1].failure` に貼る。fail の evidence は `runs[-1].diagnosis` の起点にする。
 - 判定対象の記録がない項目は `unknown`（fail にしない）。pass を手で上書きする場合は理由を判断ログに残す。

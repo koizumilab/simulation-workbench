@@ -27,7 +27,7 @@
 
 ## セルサイズ・時間刻み
 - セルサイズ: 溶融池寸法・勾配長と粒径の両方を解像（`V2.min_cells_per_diameter`）。熱メッシュとの比を記録（`thermal-coupling.md` §1）。
-- 時間刻み: `V1.cfl_max` 以下（最大 V(ΔT) × dt / Δx）。ExaCA が dt を自動設定するか入力するかは要確認。`python3 scripts/ca_thermal.py cfl --coef A B C D --dT <最大過冷度> --cell-size .. --dt ..`。
+- 時間刻み: `V1.cfl_max` 以下（最大 V(ΔT) × dt / Δx）。ExaCA が dt を自動設定するか入力するかは要確認。`uv run python scripts/ca_thermal.py cfl --coef A B C D --dT <最大過冷度> --cell-size .. --dt ..`。
 
 ## 核生成
 - 核生成密度・平均過冷度・標準偏差は有効パラメータ（出典: 文献/EBSD でキャリブレーション）。領域あたりの総核数 = 密度 × 凝固体積（セルあたり確率が 1 以下か確認）。calibration と検証のデータを分ける。
@@ -38,7 +38,7 @@
 
 ## 温度データ形式（要確認）
 - 想定: 点ごとに (x, y, z, tm=融解時刻, tl=液相線通過時刻, cr=冷却速度)。単位（座標・時間）・ヘッダ有無・層ごとのファイル分割・座標の向きは実版で確認。
-- 温度履歴 CSV（x,y,z,t,T）からの変換: `python3 scripts/ca_thermal.py convert --csv hist.csv --tliq K --tsol K --cols x y z t T --cycle last --record thermal_transfer.json --out tmtlcr.csv`。範囲チェックのみ: `ca_thermal.py check --file ... --cols ...`。純粋計算は `ca_common.py`。
+- 温度履歴 CSV（x,y,z,t,T）からの変換: `uv run python scripts/ca_thermal.py convert --csv hist.csv --tliq K --tsol K --cols x y z t T --cycle last --record thermal_transfer.json --out tmtlcr.csv`。範囲チェックのみ: `ca_thermal.py check --file ... --cols ...`。純粋計算は `ca_common.py`。
 
 ## 点検表（dry-check）
 | 項目 | 確認 |

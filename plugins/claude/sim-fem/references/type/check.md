@@ -3,13 +3,13 @@
 ## 自動化スクリプト（プラグインルート基準）
 | 目的 | コマンド | レベル |
 |---|---|---|
-| V0/V1 判定 → job.yaml 用 YAML（fail 時は `failure:` 付き） | `python3 scripts/fem_check.py jobs/<job>/runs/<n> [--exit-status N] [--inc-csv inc.csv]` | V0, V1 |
-| エネルギー収支（CSV） | `python3 scripts/fem_balance.py energy energy.csv [--quasi-static] [--run-dir <run>]` | V5 |
-| 反力釣合い | `python3 scripts/fem_balance.py reaction --reactions R1 R2 --applied F [--run-dir <run>]` | V5 |
-| h=(V/N)^(1/d) と gci コマンド生成 | `python3 scripts/fem_mesh_h.py --vol V --dim d --n N1 N2 N3 --phi f1 f2 f3 --order p --qoi disp\|stress` | V2 |
-| QoI 抽出・収束表への追記 | `python3 scripts/fem_extract.py out.csv --col <列> --stat last --append-csv analysis/verification/mesh_conv.csv --label-col h --label <h>` | V2, P7 |
-| 収束表 | `python3 scripts/simwb.py conv ...` / `gci ...` | V2 |
-| MMS 次数・パッチテスト判定 | `python3 scripts/fem_order.py order --h ... --err ... --expect p` / `patch --err ...` | V6 |
+| V0/V1 判定 → job.yaml 用 YAML（fail 時は `failure:` 付き） | `uv run python scripts/fem_check.py jobs/<job>/runs/<n> [--exit-status N] [--inc-csv inc.csv]` | V0, V1 |
+| エネルギー収支（CSV） | `uv run python scripts/fem_balance.py energy energy.csv [--quasi-static] [--run-dir <run>]` | V5 |
+| 反力釣合い | `uv run python scripts/fem_balance.py reaction --reactions R1 R2 --applied F [--run-dir <run>]` | V5 |
+| h=(V/N)^(1/d) と gci コマンド生成 | `uv run python scripts/fem_mesh_h.py --vol V --dim d --n N1 N2 N3 --phi f1 f2 f3 --order p --qoi disp\|stress` | V2 |
+| QoI 抽出・収束表への追記 | `uv run python scripts/fem_extract.py out.csv --col <列> --stat last --append-csv analysis/verification/mesh_conv.csv --label-col h --label <h>` | V2, P7 |
+| 収束表 | `uv run python scripts/simwb.py conv ...` / `gci ...` | V2 |
+| MMS 次数・パッチテスト判定 | `uv run python scripts/fem_order.py order --h ... --err ... --expect p` / `patch --err ...` | V6 |
 
 - 終了コード（全スクリプト共通）: 0 fail なし（`unknown` を含む。CalculiX の V1 など）/ 1 fail あり / 2 入力不正（run_dir・対応ログ・必須列なし）。出力は job.yaml `verification` に貼り、`failure:` ブロックは `runs[-1].failure` に貼る。`diagnosis` は人が書く。
 - 閾値は `thresholds.json`（キー `<level>.<metric>`）。上書きは `--threshold KEY=VALUE`（繰り返し可）または metadata.yaml `verification.thresholds`。`--run-dir` は metadata.yaml を探すためだけに使う（`fem_check.py` は run_dir から自動）。evidence に `キー=値[default|metadata|cli]` が入る。

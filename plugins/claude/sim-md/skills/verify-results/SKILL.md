@@ -19,7 +19,7 @@ description: MD（分子動力学）シミュレーションの実行結果を�
 4. `verification.required` の残りを判定（`simwb.py conv|gci|blockavg|concat`、成果は `analysis/verification/`）。
 5. 記録: job 単位は `job.yaml: verification` と `runs[-1].verdict`、job をまたぐ判定は `verification.exp_level`。`status` を passed / failed / excluded に。README の検証表を更新。
 6. **物理的妥当性**（`physical-validity.md`）を確認し V5/V6 の evidence に残す。違反は `failure` に分類。
-7. **check ゲート**: 先に種別の抽出スクリプトでガードレールが読む CSV を作り（`type/check.md`）、`python3 ../../scripts/simwb.py guard <exp_dir> --gate check`。manual はユーザーに確認して ack、waiver は理由と判断ログ。
+7. **check ゲート**: 先に種別の抽出スクリプトでガードレールが読む CSV を作り（`type/check.md`）、`uv run python ../../scripts/simwb.py guard <exp_dir> --gate check`。manual はユーザーに確認して ack、waiver は理由と判断ログ。
 8. 遷移は `failure.action` に従い判断ログに理由を追記（`phases.md`, `failures.md`）。全 job が pass/n/a なら `phase: analyze` → `discuss-results`。
 
 ## 診断（`runs[-1].diagnosis`）

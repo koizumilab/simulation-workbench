@@ -26,7 +26,7 @@ description: Phase Field（フェーズフィールド法）シミュレーシ�
 | ゲート評価 | `simwb.py guard <exp_dir> --gate <gate>` |
 | 検査・一覧 | `simwb.py validate [exp_dir]`（ERROR を解消）、`simwb.py index` |
 
-パスは `python3 ../../scripts/` 配下。
+パスは `uv run python ../../scripts/` 配下。
 
 ## 原則
 - 正本は metadata.yaml / job.yaml。README だけを直さない。

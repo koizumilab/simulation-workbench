@@ -23,4 +23,4 @@ OMP_NUM_THREADS=<T> OMP_PROC_BIND=spread ExaCA input.json   # OpenMP の場合
 
 ## 監視
 - ログ末尾の進行表示（層・時刻・凝固率のような行があるか、要確認）、`qstat` の `resources_used`。
-- 完走後に `python3 scripts/ca_check.py runs/<n> [--temperature ... --grains ...]`（P6）。
+- 完走後に `uv run python scripts/ca_check.py runs/<n> [--temperature ... --grains ...]`（P6）。

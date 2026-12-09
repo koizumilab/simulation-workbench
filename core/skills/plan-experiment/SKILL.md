@@ -20,7 +20,7 @@ description: {{title}}シミュレーションの exp を計画する（P1 目�
    - 単位の判断（`units.md`）を判断ログに記録し、`new-job` で job を登録して `design.jobs` に列挙。
    - `verification.required` を `type/plan.md` から選ぶ。閾値を変えるなら `verification.thresholds` と理由。
    - `design.pbs` の見積もり。
-5. **design ゲート**: `python3 ../../scripts/simwb.py guard <exp_dir> --gate design`。fail/unknown は `summary`・`ref` に従い修正。manual はユーザーに確認して ack、error を許容する場合のみ waiver（`guardrails.md`）。
+5. **design ゲート**: `uv run python ../../scripts/simwb.py guard <exp_dir> --gate design`。fail/unknown は `summary`・`ref` に従い修正。manual はユーザーに確認して ack、error を許容する場合のみ waiver（`guardrails.md`）。
 6. 設計確定で `phase: input`、`validate` を通して `prepare-inputs` へ。
 
 ## ゲート（P3 → P4）

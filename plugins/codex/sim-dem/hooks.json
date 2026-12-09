@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ./scripts/pbs_guard.py",
+            "command": "uv run --no-project python ./scripts/pbs_guard.py",
             "timeout": 10
           }
         ]

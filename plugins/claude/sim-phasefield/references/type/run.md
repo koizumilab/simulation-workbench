@@ -22,7 +22,7 @@ mpirun -np <N> ./main -i parameters.prm > log.out 2>&1   # PRISMS-PF
 ## 監視
 - 全自由エネルギーの推移（増加は異常）、総組成、相分率、界面位置・速度、Δt の推移（適応時間刻みが極小に張り付く = 硬い挙動・不安定）、NaN。
 - 実行中の確認: `tail -n 30 log.out`、`tail runs/<n>/*_out.csv`（`time,total_F,total_c`）。F の増加・組成のドリフトは早期に止めて fix へ（walltime の浪費を避ける）。
-- 完走後に `python3 scripts/pf_check.py runs/<n> --t-end <end_time>`（P6）。
+- 完走後に `uv run python scripts/pf_check.py runs/<n> --t-end <end_time>`（P6）。
 
 ## extend / restart
 - MOOSE: `[Outputs] checkpoint = true`（間隔は `time_step_interval` など。wall-time 基準の間隔指定は版による → 要確認）→ `--recover`。別の run ディレクトリで再開する場合は前 run の `*_cp` を新 run へコピー（引数の仕様は版による → 要確認）。job.yaml の `runs[].restart_from` に元 run を記録。

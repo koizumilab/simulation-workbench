@@ -28,7 +28,7 @@
 | 接触力・配位 | `compute pair/local dist force ...` と `compute property/local patom1 patom2`（granular での対応可否と出力列は要確認）。LIGGGHTS の `compute pair/gran/local` の代替。配位数は `compute contact/atom`（granular 対応は要確認） |
 | エネルギー | `compute kt all ke`（並進）/ `compute rke all erotate/sphere`（回転）。thermo の `ke` は温度の自由度に依存するため `compute ke` を推奨。粒子数が変わる系は `compute_modify thermo_temp dynamic/dof yes`（旧 `dynamic yes`。要確認）。granular は弾性エネルギーを標準で出さない（要確認）→ KE 比の基準は `params.e_ref` |
 | thermo | `thermo_modify lost ignore norm no`（流出を黙殺するので粒子数の推移を監視） |
-| 時間刻み | LAMMPS には `fix check/timestep/gran` 相当が無い。`python3 scripts/dem_timestep.py` で Δt を事前に決める（推奨 = min(frac·Δt_R, t_c/N)。frac, N は thresholds.json `V1.dt_rayleigh_frac`, `V1.hertz_steps_min`）。実行後はログの `Dangerous builds`、`dem_check.py --dt-rayleigh` で確認 |
+| 時間刻み | LAMMPS には `fix check/timestep/gran` 相当が無い。`uv run python scripts/dem_timestep.py` で Δt を事前に決める（推奨 = min(frac·Δt_R, t_c/N)。frac, N は thresholds.json `V1.dt_rayleigh_frac`, `V1.hertz_steps_min`）。実行後はログの `Dangerous builds`、`dem_check.py --dt-rayleigh` で確認 |
 | 出力 | `dump d all custom N post/dump.x id type x y z radius`（`dem_packing.py` 用）。`restart N file` / `write_restart` |
 
 ### LIGGGHTS との構文差
@@ -55,8 +55,8 @@
 ## 必要な値の決め方
 | 量 | 手順 |
 |---|---|
-| Δt | `python3 scripts/dem_timestep.py --E --nu --rho --rmin [--rmax] --v <最大衝突速度> [--kn]`。推奨 Δt = min(0.2Δt_R, t_c/20)。最大衝突速度は落下 √(2gH)・壁速度・せん断速度の最大 |
-| 載荷速度 | `python3 scripts/dem_numbers.py inertial --velocity v --height h --d --rho --p` で I < 1e-3 |
+| Δt | `uv run python scripts/dem_timestep.py --E --nu --rho --rmin [--rmax] --v <最大衝突速度> [--kn]`。推奨 Δt = min(0.2Δt_R, t_c/20)。最大衝突速度は落下 √(2gH)・壁速度・せん断速度の最大 |
+| 載荷速度 | `uv run python scripts/dem_numbers.py inertial --velocity v --height h --d --rho --p` で I < 1e-3 |
 | 剛性（E）スケーリング | 実材料の E（ガラス ~ 数十 GPa）は Δt が極小になるため下げる（~1e6–1e8 Pa）。κ=(E*/p)^(2/3) を記録し、V2 で E 感度を確認 |
 | 粒子数 | RVE 目安（V4）。容器/粒径比 ≥ 10–20 |
 | 初期充填の seed | job ごとに別（`${SEED}`）。同一 seed の再利用は意図的な場合のみ |

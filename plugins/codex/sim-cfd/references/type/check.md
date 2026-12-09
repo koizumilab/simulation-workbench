@@ -7,7 +7,7 @@
 
 ## V0 正常終了
 ```bash
-python3 scripts/cfd_check.py jobs/<job>/runs/<n>     # log.* / *.log を走査（pbs.log 除く）。Exit_status と pbs.log を先に分類（scheduler/resource）
+uv run python scripts/cfd_check.py jobs/<job>/runs/<n>     # log.* / *.log を走査（pbs.log 除く）。Exit_status と pbs.log を先に分類（scheduler/resource）
 ```
 - OpenFOAM: log 末尾 `End`（その後に `Finalising parallel run` が続くことがある）、`--> FOAM FATAL ERROR` / `--> FOAM FATAL IO ERROR`、`Floating point exception`（sigFpe 有効時の FPE。`sigFpe : Enabling floating point exception trapping` は起動時の通知で**エラーではない**）、`Segmentation fault`、Open MPI の `MPI_ABORT was invoked` / `mpirun detected that one or more processes exited with non-zero status`。
 - FLOW-3D: **要確認**。V0 は (1) 正常終了マーカー（`complete` パターン）、(2) 致命エラー（`fatal`）、(3) NaN/Inf（`nan`）。`complete` が未設定なら V0 は `unknown`（pass にしない）。TODO: 実ログで正常終了時に出る行・異常終了時の行・ライセンス失敗の文面を確認し、`cfd_patterns.py` か `--patterns-file` に登録。
@@ -17,7 +17,7 @@ python3 scripts/cfd_check.py jobs/<job>/runs/<n>     # log.* / *.log を走査�
 
 ## V1 反復収束
 - **定常**: 全方程式の初期残差が 3–4 桁以上低下（`cfd_check.py` は初期 5 ステップの最大値→最終値が `V1.residual_decline_min`（3 桁）以上、または最終値 ≤ `V1.residual_final_max`（1e-5。温度/エネルギーは `V1.energy_residual_final_max`）。いずれも目安）**かつ** QoI モニタが定常。残差だけで判定しない。
-  - モニタ: `python3 scripts/cfd_steady.py jobs/<job>/runs/<n>/postProcessing/forceCoeffs1/0/coefficient.dat --col Cd --tol <QoI の tolerance>`（末尾 20% の peak-to-peak とドリフトが tol の 1/10 以下）。
+  - モニタ: `uv run python scripts/cfd_steady.py jobs/<job>/runs/<n>/postProcessing/forceCoeffs1/0/coefficient.dat --col Cd --tol <QoI の tolerance>`（末尾 20% の peak-to-peak とドリフトが tol の 1/10 以下）。
   - OpenFOAM の `residualControl` 到達で出る `SIMPLE solution converged in N iterations` は残差基準のみ。到達しても QoI は別途確認。Fluent の既定収束判定（`solution is converged`、既定の残差基準は緩い）も同様。
   - 正規化の定義はコード依存: OpenFOAM は初期残差（正規化済み、反復前の値）、Fluent は scaled residual（初期反復で正規化）。値の絶対比較をコード間でしない。
 - **非定常**: 各時間ステップ内の外部反復（PIMPLE の nOuterCorrectors/residualControl、Fluent の iterations/time step）で残差が 2–3 桁低下。`cfd_check.py` は線形ソルバの反復上限到達（`No Iterations` ≥ `--maxiter`）・`V1.cfl_max` 超過（既定は判定しない）・bounding 多発（`V1.bounding_late_frac`）を fail にする（初期残差は参考表示のみ）。
@@ -30,8 +30,8 @@ python3 scripts/cfd_check.py jobs/<job>/runs/<n>     # log.* / *.log を走査�
 ## V2 離散化収束（格子・時間刻み）
 - **格子 3 水準 GCI（Celik et al. 2008）**:
   ```bash
-  python3 scripts/cfd_grid.py --cells N_coarse N_med N_fine --dim 3 --phi φc φm φf   # h=(V/N)^{1/d}, r, gci コマンドを出力
-  python3 scripts/simwb.py gci --phi f1 f2 f3 --h h1 h2 h3 --p-theory 2
+  uv run python scripts/cfd_grid.py --cells N_coarse N_med N_fine --dim 3 --phi φc φm φf   # h=(V/N)^{1/d}, r, gci コマンドを出力
+  uv run python scripts/simwb.py gci --phi f1 f2 f3 --h h1 h2 h3 --p-theory 2
   ```
   - r ≥ 1.3。観測次数 p が理論（2）付近、漸近域指標 ≈ 1、収束比 R が 0<R<1（単調）。振動収束時は外挿せず振れ幅を不確かさに。
   - 局所量（壁面せん断・再付着点）は積分量（Cd）より収束が遅い。QoI ごとに GCI。
@@ -44,9 +44,9 @@ python3 scripts/cfd_check.py jobs/<job>/runs/<n>     # log.* / *.log を走査�
 
 ## V3 統計収束（非定常の平均量）
 ```bash
-python3 scripts/cfd_extract.py jobs/<job>/runs/<n>/postProcessing/forceCoeffs1/0/coefficient.dat --col Cd -o analysis/verification/cd.csv
-python3 scripts/simwb.py blockavg analysis/verification/cd.csv --col 1 --tol <tol>
-python3 scripts/cfd_strouhal.py <coefficient.dat> --col Cl --L <L> --U <U> --tmin <t0>   # St と窓内の周期数
+uv run python scripts/cfd_extract.py jobs/<job>/runs/<n>/postProcessing/forceCoeffs1/0/coefficient.dat --col Cd -o analysis/verification/cd.csv
+uv run python scripts/simwb.py blockavg analysis/verification/cd.csv --col 1 --tol <tol>
+uv run python scripts/cfd_strouhal.py <coefficient.dat> --col Cl --L <L> --U <U> --tmin <t0>   # St と窓内の周期数
 ```
 - 過渡の除去: QoI 時系列の平衡化検出（`simwb.py blockavg`）。少なくとも数 FTT（流通時間 L/U）を捨てる。fieldAverage の開始時刻 `timeStart` と一致させる。
 - 平均化時間: ブロック平均 SE < tolerance、平均の時間履歴（running average）がプラトー。周期流は整数周期で平均（窓内の周期数 ≥ 10 を目安）。
@@ -64,12 +64,12 @@ python3 scripts/cfd_strouhal.py <coefficient.dat> --col Cl --L <L> --U <U> --tmi
 ## V5 物理整合
 - **質量収支**: 入口流量 − 出口流量 ≈ 0（`V5.mass_balance_rel`）。
   ```bash
-  python3 scripts/cfd_balance.py --kind mass postProcessing/inletFlow/0/surfaceFieldValue.dat:1 postProcessing/outletFlow/0/surfaceFieldValue.dat:1
+  uv run python scripts/cfd_balance.py --kind mass postProcessing/inletFlow/0/surfaceFieldValue.dat:1 postProcessing/outletFlow/0/surfaceFieldValue.dat:1
   ```
   OpenFOAM の phi は流入が負・流出が正（全境界の和が 0）。`controlDict` 雛形に `inletFlow`/`outletFlow` を用意。
 - **運動量・力**: 圧力積分 + 摩擦 = 制御体積の運動量収支（手計算または `patchIntegrate`/`surfaceFieldValue` で）。
-- **エネルギー収支**: 定常熱伝達は熱流入 = 熱流出。`python3 scripts/cfd_balance.py --kind energy <流入.dat:col> <流出.dat:col> ...`（閾値 `V5.energy_balance_rel`）。非定常・相変化は下の「熱流体の検証」。
-- **y+ 事後確認**: `yPlus` 出力（`#includeFunc yPlus` または `postProcess -func yPlus`）を `python3 scripts/cfd_mesh.py log.yPlus --wall lowre|wallfn|auto`（`V5.yplus_*`）。予測と実測が 2 倍以上ずれたら境界層格子を再生成。
+- **エネルギー収支**: 定常熱伝達は熱流入 = 熱流出。`uv run python scripts/cfd_balance.py --kind energy <流入.dat:col> <流出.dat:col> ...`（閾値 `V5.energy_balance_rel`）。非定常・相変化は下の「熱流体の検証」。
+- **y+ 事後確認**: `yPlus` 出力（`#includeFunc yPlus` または `postProcess -func yPlus`）を `uv run python scripts/cfd_mesh.py log.yPlus --wall lowre|wallfn|auto`（`V5.yplus_*`）。予測と実測が 2 倍以上ずれたら境界層格子を再生成。
 - 物理的範囲: 負の k・温度・密度なし、マッハ数が非圧縮仮定の範囲（Ma < 0.3）。
 - 対称形状・条件で解が対称（対称性の破れが物理的か数値的か）。
 - 壁面の力の分解（圧力 + 粘性）の符号と大きさが物理的（例: 鈍頭物体で圧力抗力が支配）。

@@ -29,7 +29,7 @@ fluent 3ddp -g -t<N> -mpi=intel -cnf=$PBS_NODEFILE -i run.jou > fluent.log 2>&1
 - 平均開始時刻を job.yaml の run 要素（`notes`）と判断ログに記録。
 
 ## 監視
-- `python3 scripts/cfd_check.py jobs/<job>/runs/<n>`（残差・Co・bounding・FLOW-3D は dt と圧力反復。実行中は V0 が「終了マーカーなし」になるので途中経過として読む）。
+- `uv run python scripts/cfd_check.py jobs/<job>/runs/<n>`（残差・Co・bounding・FLOW-3D は dt と圧力反復。実行中は V0 が「終了マーカーなし」になるので途中経過として読む）。
 - OpenFOAM: 連続誤差、Courant、bounding、FPE、モニタ QoI（`cfd_steady.py`）。FLOW-3D: dt の推移・圧力反復の非収束・最高温度。異常なら `qdel` して check へ。
 
 ## extend / restart

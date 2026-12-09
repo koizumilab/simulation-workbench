@@ -6,8 +6,8 @@
 
 ## 抽出スクリプト
 ```bash
-python3 scripts/dft_extract.py jobs/<job>/runs/<n>        # JSON: energy_eV, energy_per_atom_eV, max_force_eV_A, net_force_eV_A, stress_kbar, pressure_kbar, volume_A3, magmom_total
-python3 scripts/dft_extract.py jobs/<job>/runs/<n> --energy free   # VASP の TOTEN（自由エネルギー）
+uv run python scripts/dft_extract.py jobs/<job>/runs/<n>        # JSON: energy_eV, energy_per_atom_eV, max_force_eV_A, net_force_eV_A, stress_kbar, pressure_kbar, volume_A3, magmom_total
+uv run python scripts/dft_extract.py jobs/<job>/runs/<n> --energy free   # VASP の TOTEN（自由エネルギー）
 ```
 - 単位は eV, Å, kbar。QE は Ry・Ry/bohr を eV・eV/Å に換算（1 Ry = 13.605693 eV、1 Ry/bohr = 25.711 eV/Å）。QE の `!    total energy` はスメアリング寄与（-TS）を含む自由エネルギー（要確認）。
 - 差を取る job 間でエネルギー定義（sigma→0 / free）を必ず揃える。

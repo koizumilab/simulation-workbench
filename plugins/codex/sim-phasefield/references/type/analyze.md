@@ -3,7 +3,7 @@
 ## QoI 抽出
 - Exodus/VTK → meshio, ParaView(pvpython), yt。界面は φ = 0.5 等値線/面で抽出。
 - 時系列は Postprocessor/自作出力の CSV（`time,total_F,total_c,...`）。再開した run は連結し、時刻の重複を除く。
-- 1D 界面プロファイル: MOOSE の `LineValueSampler`（VectorPostprocessor）で CSV 出力 → `python3 scripts/pf_fit.py profile <csv> --x-col x --phi-col <var>`（列名は出力に合わせる）。
+- 1D 界面プロファイル: MOOSE の `LineValueSampler`（VectorPostprocessor）で CSV 出力 → `uv run python scripts/pf_fit.py profile <csv> --x-col x --phi-col <var>`（列名は出力に合わせる）。
 - 等価半径: 2D `R = √(A/π)`、3D `R = (3V/4π)^{1/3}`（A, V は φ の積分から。拡散界面の曲率補正は O(W²/R)）→ `pf_fit.py coarsen --area-col <col> --dim 2|3`。
 - 構造因子・特徴波長: S(k) = |FFT(c − c̄)|² を球面/円環平均 → ⟨k⟩ = ΣkS/ΣS、L(t) = 2π/⟨k⟩。
 - 粒子ラベリング: 閾値 φ > 0.5 の連結成分（周期境界をまたぐ連結に注意）→ 個数・面積分布。

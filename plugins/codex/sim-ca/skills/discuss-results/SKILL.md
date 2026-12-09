@@ -18,5 +18,5 @@ description: CA（セルオートマトン凝固組織）シミュレーショ�
 3. 各 QoI に数値不確かさ u を付与（V2–V4 は依存 exp を引用）。
 4. 各 QoI が `aim.qoi[].plausible_range` 内か確認（範囲外は妥当性を再確認するまで結論にしない）。
 5. 差 Δ と U で有意性を判定し、表・図を `analysis/` に、README の結果・結論・次の exp・概要を書く。
-6. **analyze ゲート**: `python3 ../../scripts/simwb.py guard <exp_dir> --gate analyze` に合格してから `phase: done`。
+6. **analyze ゲート**: `uv run python ../../scripts/simwb.py guard <exp_dir> --gate analyze` に合格してから `phase: done`。
 7. record: `conclusion` と `phase: done`、判断ログ、`validate`、`index`。新しい問いは `plan-experiment` で新 exp。

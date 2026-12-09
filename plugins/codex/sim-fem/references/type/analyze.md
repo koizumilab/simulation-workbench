@@ -4,7 +4,7 @@
 - Abaqus: `abaqus python` + odbAccess で場・履歴出力をスクリプト抽出。MOOSE: Postprocessor/VectorPostprocessor の CSV、Exodus は meshio/ParaView(pvpython)。
 - 抽出位置（節点/積分点/要素平均/節点平均）を明記。節点平均は不連続部（材料境界）で不正確。
 
-- 抽出は QoI 定義書（何を・どこで・どの出力変数で）を README に残し、全 job で同一のスクリプトを使う。`python3 scripts/fem_extract.py <csv> --col ... --stat ... --x/--y ... --stiffness F --peak`（初期剛性・ピーク荷重）。
+- 抽出は QoI 定義書（何を・どこで・どの出力変数で）を README に残し、全 job で同一のスクリプトを使う。`uv run python scripts/fem_extract.py <csv> --col ... --stat ... --x/--y ... --stiffness F --peak`（初期剛性・ピーク荷重）。
 - 応力: 積分点値を基本とし、節点外挿・平均値は不連続部で使わない。パス/断面は線形化（膜+曲げ）や平均で評価。
 - 水準間比較の表は `--append-csv` で作り `simwb.py conv|gci` に渡す。
 

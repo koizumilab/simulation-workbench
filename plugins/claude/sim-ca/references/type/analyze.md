@@ -1,7 +1,7 @@
 # CA: analyze（P7）
 
 ## 抽出と統計
-- 粒統計: `python3 scripts/ca_grains.py grains.csv --layout grid2d|flat|points --cell-size <単位> --drop-border --check`。平均粒径（2D: 2√(A/π)、3D: (6V/π)^(1/3)）、`mean_grain_area`、粒数、平均アスペクト比（共分散の固有値比の平方根）、`equiaxed_fraction`（AR < `--equiaxed-ar`、セル数重み）。粒 ID 出力の形式変換は要確認（ExaCA の出力 → 単純配列）。
+- 粒統計: `uv run python scripts/ca_grains.py grains.csv --layout grid2d|flat|points --cell-size <単位> --drop-border --check`。平均粒径（2D: 2√(A/π)、3D: (6V/π)^(1/3)）、`mean_grain_area`、粒数、平均アスペクト比（共分散の固有値比の平方根）、`equiaxed_fraction`（AR < `--equiaxed-ar`、セル数重み）。粒 ID 出力の形式変換は要確認（ExaCA の出力 → 単純配列）。
 - **統計の定義を揃える**: 個数重み/面積重み、最小粒径（EBSD は最小ピクセル数で除外）、境界に接する粒の扱い、断面か体積か（3D の体積統計と 2D 断面統計は一致しない。EBSD と比べるときは同じ断面で）。
 - 2 つ以上の seed/水準は `ca_grains.py f1 f2 ...` で平均 ± 95% 区間。水準の収束表は `simwb.py conv`。
 

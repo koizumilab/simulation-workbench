@@ -6,7 +6,7 @@ description: {{title}}シミュレーションの入口。experiments/exp_<id>/�
 # route-experiment（{{title}}のルーター）
 
 ## 手順
-1. 対象 exp を特定する。指定が無ければ `python3 ../../scripts/simwb.py status --no-qstat` で `phase != done` を確認。無ければ `plan-experiment`。
+1. 対象 exp を特定する。指定が無ければ `uv run python ../../scripts/simwb.py status --no-qstat` で `phase != done` を確認。無ければ `plan-experiment`。
 2. `status` の `guard:` 表示で、phase が越えたゲートが ok でなければ先にそのゲートを通す（担当スキルの「ゲート」節）。
 3. `phase` と各 job の `status` から次のスキルを選ぶ。
 
