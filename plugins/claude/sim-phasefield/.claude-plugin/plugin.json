@@ -1,6 +1,6 @@
 {
   "name": "sim-phasefield",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Phase Field（フェーズフィールド法）の exp 計画・input 作成・OpenPBS 実行・界面解像度/エネルギー散逸検証・解析",
   "author": {
     "name": "koizumilab",
