@@ -1,0 +1,47 @@
+{
+  "name": "simulation-workbench",
+  "owner": {
+    "name": "koizumilab",
+    "url": "https://github.com/koizumilab"
+  },
+  "metadata": {
+    "description": "シミュレーション（DFT/MD/DEM/FEM/CFD/Phase Field/CA）の exp 計画・実行・検証・解析プラグイン集（Claude Code 用）"
+  },
+  "plugins": [
+    {
+      "name": "sim-ca",
+      "source": "./plugins/claude/sim-ca",
+      "description": "CA（セルオートマトン法による凝固組織）の exp 計画・input 作成（温度履歴の受け渡し含む）・OpenPBS 実行・セル/統計収束検証・粒組織解析"
+    },
+    {
+      "name": "sim-cfd",
+      "source": "./plugins/claude/sim-cfd",
+      "description": "CFD（数値流体力学・熱流体解析）の exp 計画・input 作成（FLOW-3D/OpenFOAM/Fluent）・OpenPBS 実行・残差/格子収束(GCI)/エネルギー収支/統計収束検証・溶融池の熱履歴抽出（組織計算への入力）・解析"
+    },
+    {
+      "name": "sim-dem",
+      "source": "./plugins/claude/sim-dem",
+      "description": "DEM（離散要素法）の exp 計画・input 作成・OpenPBS 実行・準静的/統計収束検証・解析"
+    },
+    {
+      "name": "sim-dft",
+      "source": "./plugins/claude/sim-dft",
+      "description": "DFT（第一原理計算）の exp 計画・input 作成・OpenPBS 実行・収束検証・解析"
+    },
+    {
+      "name": "sim-fem",
+      "source": "./plugins/claude/sim-fem",
+      "description": "FEM（有限要素法）の exp 計画・input 作成・OpenPBS 実行・メッシュ収束/V&V 検証・解析"
+    },
+    {
+      "name": "sim-md",
+      "source": "./plugins/claude/sim-md",
+      "description": "MD（分子動力学）の exp 計画・input 作成・OpenPBS 実行・平衡化/統計収束検証・解析"
+    },
+    {
+      "name": "sim-phasefield",
+      "source": "./plugins/claude/sim-phasefield",
+      "description": "Phase Field（フェーズフィールド法。MICRESS 対応）の exp 計画・input 作成・OpenPBS 実行・界面解像度/エネルギー散逸/Scheil 比較の検証・解析"
+    }
+  ]
+}

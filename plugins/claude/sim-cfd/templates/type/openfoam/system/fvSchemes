@@ -1,0 +1,40 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  fvSchemes 雛形（定常 RANS, 2 次精度）。非定常は ddtSchemes を下記に差し替え。
+  LES: div(phi,U) は linear / LUST など低散逸、div(phi,k) は limitedLinear。
+\*---------------------------------------------------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object fvSchemes; }
+
+ddtSchemes
+{
+    default         steady;          // 非定常: backward（2 次）または CrankNicolson 0.9
+}
+gradSchemes
+{
+    default         Gauss linear;
+    grad(U)         cellLimited Gauss linear 1;   // 品質の悪い格子で安定化。良い格子では Gauss linear
+}
+divSchemes
+{
+    default         none;
+    div(phi,U)      bounded Gauss linearUpwind grad(U);   // 2 次。初期化のみ bounded Gauss upwind
+    div(phi,k)      bounded Gauss limitedLinear 1;
+    div(phi,omega)  bounded Gauss limitedLinear 1;
+    div(phi,epsilon) bounded Gauss limitedLinear 1;
+    div((nuEff*dev2(T(grad(U))))) Gauss linear;
+}
+laplacianSchemes
+{
+    default         Gauss linear corrected;      // non-orthogonality > ~70 度級は limited 系を検討
+}
+interpolationSchemes
+{
+    default         linear;
+}
+snGradSchemes
+{
+    default         corrected;
+}
+wallDist
+{
+    method          meshWave;
+}

@@ -1,0 +1,50 @@
+# exp = 1 比較の機械用の正本。references/core/conventions.md 参照
+id: YYYYMMDD-slug
+type: "{{type}}"
+kind: comparison          # comparison | convergence | calibration
+phase: aim                # aim | system | design | input | run | check | analyze | done
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+owner: ""
+tags: []
+
+aim:
+  question: ""            # 何を検証するか（1文）
+  hypothesis: ""          # 期待する結果と根拠
+  qoi:                    # 目的量（複数可）
+    - name: ""
+      unit: ""
+      tolerance: null     # 数値収束の許容差（同じ単位）
+      plausible_range: null   # [lo, hi] 文献・経験・桁見積りで妥当な範囲（physical-validity.md ⑨）
+      plausible_source: ""    # plausible_range の出典
+  decision: ""            # 結論の判定基準（例: |Δ| > U かつ Δ > 0 なら仮説支持）
+
+system:                   # 種別ごとのキーは references/type/plan.md
+  description: ""
+  code: {name: "", version: ""}
+  sources: []             # 出典（外部ファイルはパス + sha256）
+
+design:
+  vary: {}                # {param: [v1, v2, ...]}
+  fixed: {}               # {param: value}
+  depends_on: []          # 前提 exp id（収束試験など）
+  inputs_from: []         # 任意: 上流成果物 [{exp, job, path, sha256}]（exp は depends_on に含める）
+  regime: {}              # 意図した無次元数の領域 {Ma: [0, 0.3], Re: [100, 2000]}（physical-validity.md ⑧）
+  jobs: []                # job id の一覧。詳細は jobs/<id>/job.yaml
+  pbs: {queue: "", select: "", walltime: ""}
+  notes: ""
+
+verification:
+  required: [V0, V1]      # V0..V7（references/core/verification.md）
+  exp_level: {}           # job をまたぐ判定 {V2: {verdict, evidence}, ...}
+  thresholds: {}          # 種別既定の閾値の上書き {V1.xxx: 値}。理由は README 判断ログ（verification.md「閾値」）
+
+conclusion:
+  summary: ""
+  verdict: ""             # supported | rejected | inconclusive
+  adopted: {}             # convergence/calibration exp: 採用した数値パラメータ {param: value}（下流 exp が depends_on で照合）
+  next: []                # 次の exp 案
+
+guardrails:               # references/core/guardrails.md
+  acks: []                # manual ルールの確認 [{id, target, by, date, note}]
+  waivers: []             # error ルールの免除 [{id, target, reason, by, date}]（理由を README 判断ログにも書く）

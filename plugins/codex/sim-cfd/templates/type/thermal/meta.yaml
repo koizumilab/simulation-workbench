@@ -1,0 +1,13 @@
+# 組織計算（ExaCA / MICRESS 等）へ渡す熱履歴 runs/<n>/thermal/ に置く。cfd_guard.py thermal-meta が必須キーを検査する。
+coordinate_system:        # 例: 原点=基板上面の走査開始点、x=走査方向、z=上向き（実ファイルの座標系と一致させる）
+time_origin:              # 例: 熱源の走査開始を t=0 / 前パス終了からの経過時間
+time_unit: s
+temperature_unit: K
+length_unit: m
+properties_ref:           # 物性ファイルのパス + sha256（下流と同一であること）
+liquidus: 
+solidus: 
+source_run:               # exp/job/run（出所）
+source_files_sha256:      # 元の結果ファイル（FLOW-3D の結果）と本 CSV のハッシュ
+probe_positions:          # プローブ名: x y z
+passes:                   # パス数・層数（再溶融を含む全履歴を出力したか）

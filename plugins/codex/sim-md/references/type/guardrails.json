@@ -1,0 +1,329 @@
+{
+ "rules": [
+  {
+   "id": "md.potential.provenance",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "力場・ポテンシャルの出典と版が system に記録されている（forcefield.name、version/source、sources のパス+sha256）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "ff-provenance",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "plan.md#ポテンシャルの選定",
+   "scope": "exp"
+  },
+  {
+   "id": "md.potential.valid_range",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "design の温度・圧力が system.forcefield.valid_range（適用範囲）内。範囲未記録なら判定不能",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "ff-range",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "plan.md#ポテンシャルの選定",
+   "scope": "exp"
+  },
+  {
+   "id": "md.potential.mixed_sources",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "異なる出典の力場を混ぜていない（混ぜる場合は相互作用の整合を確認して ack を記録）",
+   "check": {
+    "manual": "力場・水モデル・イオン・溶質のパラメータが同一の力場体系か確認した。混在する場合は理由と整合の根拠を判断ログに記録した"
+   },
+   "ref": "plan.md#元素・分子の組合せで変わる条件",
+   "scope": "exp"
+  },
+  {
+   "id": "md.potential.short_range",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "高エネルギー衝突（照射・高温高圧）を扱う場合、短距離反発（ZBL 等）が接続されている",
+   "check": {
+    "manual": "高エネルギー衝突の有無を確認した。ある場合は ZBL 等の接続の有無と接続範囲を記録した（なければ該当なし）"
+   },
+   "ref": "plan.md#ポテンシャルの選定",
+   "scope": "exp"
+  },
+  {
+   "id": "md.mlip.training_range",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "MLIP: 学習データの範囲（組成・構造・T/P）に対象条件が入っている",
+   "check": {
+    "manual": "MLIP の学習データの範囲と対象条件の対応、テスト誤差（エネルギー meV/atom・力 meV/Å）を記録した（MLIP でなければ該当なし）"
+   },
+   "ref": "plan.md#ポテンシャルの選定",
+   "scope": "exp"
+  },
+  {
+   "id": "md.potential.pair_coverage",
+   "gate": "input",
+   "severity": "error",
+   "summary": "pair_coeff が全原子タイプ対を覆う（混合則で補えない/補えない style では異種対も必須）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "pair-coverage",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表（dry-check）"
+  },
+  {
+   "id": "md.potential.element_map",
+   "gate": "input",
+   "severity": "error",
+   "summary": "ポテンシャルファイルの元素リスト・質量と data/pair_coeff の元素対応が一致（EAM setfl・Tersoff/SW の 3 体組・ReaxFF）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "element-map",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表（dry-check）"
+  },
+  {
+   "id": "md.topology.types",
+   "gate": "input",
+   "severity": "error",
+   "summary": "bond/angle/dihedral/improper の型が宣言数・style・coeff と整合（未定義型なし）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "topology",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表（dry-check）"
+  },
+  {
+   "id": "md.charge.neutral",
+   "gate": "input",
+   "severity": "error",
+   "summary": "系の総電荷が 0（|Σq| が閾値以下）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "net-charge",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表（dry-check）"
+  },
+  {
+   "id": "md.constraint.hydrogen_dt",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "H を含み拘束（SHAKE/RATTLE）なしで Δt が閾値超でない（LAMMPS real）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "h-timestep",
+     "{job_dir}"
+    ]
+   },
+   "ref": "plan.md#元素・分子の組合せで変わる条件"
+  },
+  {
+   "id": "md.thermostat.berendsen",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "Berendsen 熱浴/圧力浴を production に使っていない（平衡化のみなら可）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "berendsen",
+     "{job_dir}"
+    ]
+   },
+   "ref": "plan.md#設計上の注意"
+  },
+  {
+   "id": "md.mixing.rule",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "混合則（Lorentz–Berthelot / 幾何平均 / pair_modify mix）が力場の規定に合っている",
+   "check": {
+    "manual": "力場の規定する混合則と input の pair_modify mix / 明示 pair_coeff を照合した"
+   },
+   "ref": "plan.md#元素・分子の組合せで変わる条件"
+  },
+  {
+   "id": "md.electrostatics.ionic",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "イオン系: 長距離静電（PPPM/PME）と精度、非中性時の補正、電荷モデル（固定電荷/QEq）が妥当",
+   "check": {
+    "manual": "イオン・極性系の静電手法・精度・電荷モデルと、必要な長距離補正を確認した（該当しなければ該当なし）"
+   },
+   "ref": "input.md#点検表（dry-check）"
+  },
+  {
+   "id": "md.interface.heterogeneous",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "金属–有機・酸化物–水など異種結合の界面: 相互作用の出典と整合を確認",
+   "check": {
+    "manual": "異種界面のパラメータの出典と、界面エネルギー・吸着エネルギーなど参照値との照合方針を記録した（該当しなければ該当なし）"
+   },
+   "ref": "plan.md#元素・分子の組合せで変わる条件"
+  },
+  {
+   "id": "md.phys.finite",
+   "gate": "check",
+   "severity": "error",
+   "summary": "thermo の温度・圧力・エネルギー・体積に NaN/Inf がない（有限性）",
+   "check": {
+    "builtin": "phys.finite",
+    "file": "{run_dir}/thermo.csv",
+    "columns": [
+     "Temp",
+     "Press",
+     "PotEng",
+     "TotEng",
+     "Volume"
+    ]
+   },
+   "ref": "check.md#物理的妥当性（全 run 共通の観点）"
+  },
+  {
+   "id": "md.phys.positive",
+   "gate": "check",
+   "severity": "error",
+   "summary": "温度・体積・密度が正（定義域）",
+   "check": {
+    "builtin": "phys.nonneg",
+    "file": "{run_dir}/thermo.csv",
+    "columns": [
+     "Temp",
+     "Volume",
+     "Density"
+    ]
+   },
+   "ref": "check.md#物理的妥当性（全 run 共通の観点）"
+  },
+  {
+   "id": "md.phys.density_plausible",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "密度が桁として妥当（下限・上限は thresholds.json。力場の参照範囲に合わせて上書き）",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{run_dir}/thermo.csv",
+    "columns": [
+     "Density"
+    ],
+    "min_key": "V6.density_plausible_min",
+    "max_key": "V6.density_plausible_max"
+   },
+   "ref": "check.md#物理的妥当性（全 run 共通の観点）"
+  },
+  {
+   "id": "md.phys.momentum_zero",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "総運動量 ≈ 0（法則値 0 ± 許容。flying ice cube・熱浴/運動量除去の不備の検出）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/thermo.csv",
+    "columns": [
+     "c_mom[1]",
+     "c_mom[2]",
+     "c_mom[3]"
+    ],
+    "min": 0,
+    "max": 0,
+    "tol": "V5.total_momentum_abs_max"
+   },
+   "ref": "check.md#V5 物理整合"
+  },
+  {
+   "id": "md.phys.energy_drift",
+   "gate": "check",
+   "severity": "error",
+   "summary": "NVE の全エネルギー保存（ドリフトが閾値以下）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "energy-drift",
+     "{run_dir}"
+    ]
+   },
+   "ref": "check.md#V2 離散化（時間刻み）"
+  },
+  {
+   "id": "md.phys.ensemble_distribution",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "NVT/NPT の平均温度が目標と一致し、温度揺らぎが正準分布と整合（Berendsen 等の検出）",
+   "check": {
+    "script": "md_guard.py",
+    "args": [
+     "ensemble",
+     "{run_dir}"
+    ]
+   },
+   "ref": "check.md#V5 物理整合"
+  },
+  {
+   "id": "md.phys.equipartition",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "等分配: 溶質/溶媒・分子種ごとの温度が一致（分子種別の温度を thermo に出す必要がある）",
+   "check": {
+    "manual": "分子種・グループ別の温度が目標温度と一致することを確認した（単一成分で自明なら該当なし）"
+   },
+   "ref": "check.md#V5 物理整合"
+  },
+  {
+   "id": "md.phys.pressure_tensor",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "圧力テンソル: 等方系で対角成分が一致し、非対角の平均が 0（SE 内）",
+   "check": {
+    "manual": "Pxx/Pyy/Pzz の平均の一致と Pxy/Pxz/Pyz の平均が 0 と SE 内で整合することを確認した（異方系・非平衡は該当なし）"
+   },
+   "ref": "check.md#V5 物理整合"
+  },
+  {
+   "id": "md.potential.benchmark",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "転移性の最小ベンチマーク（格子定数・凝集エネルギー・弾性定数・空孔形成エネルギー・融点・密度・RDF のうち QoI に近いもの）を参照値と比較した",
+   "check": {
+    "manual": "最小ベンチマークの結果と参照値（出典付き）を analysis/verification/ に記録した（V6）"
+   },
+   "ref": "check.md#ポテンシャルの妥当性（V5/V6）",
+   "scope": "exp"
+  },
+  {
+   "id": "md.mlip.extrapolation",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "MLIP: 外挿指標（不確かさ・extrapolation grade）で予測不能な構造に入っていない",
+   "check": {
+    "manual": "外挿指標の最大値の時系列と閾値超過の有無を確認した（MLIP でなければ該当なし）"
+   },
+   "ref": "check.md#ポテンシャルの妥当性（V5/V6）"
+  },
+  {
+   "id": "md.msd.diffusive_window",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "拡散係数: MSD の log-log 傾きが拡散域の窓で D を求めている",
+   "check": {
+    "manual": "md_msd.py の log-log 傾きと前半/後半の D 差を確認した（拡散係数を報告しなければ該当なし）"
+   },
+   "ref": "check.md#V3 統計収束（中心）"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+  "source": {"depends_on_exp": "", "path": "", "sha256": "", "note": "上流 CFD exp/job の成果物を depends_on + パス + ハッシュで参照（コピーしない）。ハッシュは ca_thermal.py sha256 FILE"},
+  "frame": {"origin": "", "axes": "", "length_unit": "", "time_unit": "", "time_origin": ""},
+  "interpolation": {"space": "", "time": ""},
+  "remelt": {"policy": "", "note": ""},
+  "crop": {"bbox": null, "note": ""},
+  "measured": {}
+}

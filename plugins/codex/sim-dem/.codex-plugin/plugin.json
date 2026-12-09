@@ -1,0 +1,38 @@
+{
+  "name": "sim-dem",
+  "version": "0.1.0",
+  "description": "DEM（離散要素法）の exp 計画・input 作成・OpenPBS 実行・準静的/統計収束検証・解析",
+  "author": {
+    "name": "koizumilab",
+    "url": "https://github.com/koizumilab"
+  },
+  "homepage": "https://github.com/koizumilab/simulation-workbench",
+  "repository": "https://github.com/koizumilab/simulation-workbench",
+  "keywords": [
+    "simulation",
+    "dem",
+    "discrete-element",
+    "granular",
+    "liggghts",
+    "yade",
+    "openpbs"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "sim-dem",
+    "shortDescription": "DEM（離散要素法）",
+    "longDescription": "DEM（離散要素法）の exp 計画・input 作成・OpenPBS 実行・準静的/統計収束検証・解析",
+    "developerName": "koizumilab",
+    "category": "Research",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "DEM（離散要素法）の新しい比較 exp を計画したい",
+      "この exp の結果を検証して"
+    ],
+    "websiteURL": "https://github.com/koizumilab/simulation-workbench"
+  }
+}

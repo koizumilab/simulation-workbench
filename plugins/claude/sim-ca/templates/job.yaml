@@ -1,0 +1,10 @@
+id: JOB_ID
+params: {}                # vary の値（fixed は metadata.yaml）。input は params から作る
+seed: null
+status: planned           # planned | prepared | ready | submitted | running | finished | passed | failed | excluded
+# runs 要素: {run, reason, restart_from, stage, pbs_id, submitted, finished, exit_status, resources_used, verdict, failure, diagnosis, notes}
+#   reason: initial | fix | extend | rerun
+#   stage: 任意。多段を複数 run に分けたときの段名。配列ジョブの pbs_id は要素まで（例 12345[3].pbs-server）。units.md
+#   failure（verdict=fail の run のみ）: {category, subcategory, detail, evidence, action}  → references/core/failures.md
+runs: []
+verification: {}          # {V0: {verdict, evidence}, ...}（最新 run に対する判定）

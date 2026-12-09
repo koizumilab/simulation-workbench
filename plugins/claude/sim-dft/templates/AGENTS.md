@@ -1,0 +1,20 @@
+# Simulation workspace
+
+simulation-workbench（sim-* プラグイン）の規約で運用する。詳細は各プラグインの `references/core/`。
+
+## 規約
+- 1 exp = 1 比較（`experiments/exp_<YYYYMMDD>-<slug>/`）。正本は `metadata.yaml` と `jobs/<job>/job.yaml`、人間向けは `README.md`（判断ログ）。`conventions.md`
+- phase を飛ばさない。`phases.md`
+- job = vary の 1 水準、run = 1 回の投入（上書きしない）。`units.md`
+- 実行は OpenPBS。一括 qdel 禁止。`pbs.md`
+- ゲートは `simwb.py guard <exp_dir> --gate <gate>` に合格してから越える。input ゲート未合格だと hook が qsub を拒否する。`guardrails.md`
+- `verification.required` を全 job で満たしてから解析する。差が数値不確かさを超えて有意。`verification.md`
+- 判断は README の判断ログに残す。
+
+`route-experiment` がルーター、記録は `record-experiment`。
+
+## このワークスペース固有の設定
+- PBS キュー:
+- module:
+- 既定の資源:
+- 共有ポテンシャル/擬ポテンシャル/DB の場所:

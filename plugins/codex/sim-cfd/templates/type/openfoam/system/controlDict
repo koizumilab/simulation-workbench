@@ -1,0 +1,84 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  controlDict 雛形（外部流の力係数・残差・y+・時間平均）。<...> を埋める。
+  functionObject の構文は OpenFOAM のバージョン（ESI/Foundation）で差がある。使用版のチュートリアルと照合（要確認）。
+\*---------------------------------------------------------------------------*/
+FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
+
+application     simpleFoam;          // 非定常は pimpleFoam
+startFrom       latestTime;          // 継続(extend)時。新規は startTime
+startTime       0;
+stopAt          endTime;
+endTime         <END>;               // 定常: 最大反復数 / 非定常: 秒
+deltaT          1;                   // 非定常: 目標 CFL から決める（adjustTimeStep yes; maxCo <Co>; を使う場合は下記）
+writeControl    timeStep;            // 非定常は adjustableRunTime
+writeInterval   <WRITE_INTERVAL>;
+purgeWrite      2;                   // 最新 2 つだけ残す（容量対策）
+writeFormat     binary;
+writePrecision  8;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable false;             // 実行中の辞書変更を禁止（再現性）
+
+// 非定常のみ:
+// adjustTimeStep yes; maxCo 0.9; maxDeltaT <DTMAX>;
+
+functions
+{
+    forceCoeffs1
+    {
+        type            forceCoeffs;
+        libs            ("libforces.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        patches         (<WALL_PATCHES>);
+        rho             rhoInf;      // simpleFoam/pimpleFoam は運動学的圧力 p/ρ を解くため、力の次元化に参照密度が必要
+        rhoInf          <RHO>;       // [kg/m3]
+        liftDir         (0 1 0);
+        dragDir         (1 0 0);
+        CofR            (0 0 0);
+        pitchAxis       (0 0 1);
+        magUInf         <U_INF>;
+        lRef            <L_REF>;
+        Aref            <A_REF>;     // 参照面積（3D は投影面積、2D は L×スパン）
+    }
+
+    // 残差（バージョンにより #includeFunc residuals / residuals(U,p,k,omega) の書式が異なる）
+    #includeFunc residuals
+
+    // 壁 y+（実行後の事後確認。V5）
+    #includeFunc yPlus
+
+    // 質量収支（V5）: 境界ごとの流量
+    inletFlow  { type surfaceFieldValue; libs ("libfieldFunctionObjects.so");
+                 writeControl timeStep; writeInterval 1; writeFields false;
+                 regionType patch; name <INLET>; operation sum; fields (phi); }
+    outletFlow { type surfaceFieldValue; libs ("libfieldFunctionObjects.so");
+                 writeControl timeStep; writeInterval 1; writeFields false;
+                 regionType patch; name <OUTLET>; operation sum; fields (phi); }
+
+    // 時間平均（V3: 過渡を捨てた後に開始。timeStart は平均開始時刻 = 判断ログに記録）
+    fieldAverage1
+    {
+        type            fieldAverage;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    writeTime;
+        timeStart       <T_AVG_START>;   // ESI の指定。Foundation での指定方法は要確認
+        restartOnRestart false;          // 継続時に平均を初期化しない
+        fields
+        (
+            U { mean on; prime2Mean on; base time; }
+            p { mean on; prime2Mean on; base time; }
+        );
+    }
+
+    // 代表点（周期流の位相・St 用）
+    probes1
+    {
+        type            probes;
+        libs            ("libsampling.so");
+        writeControl    timeStep;
+        writeInterval   1;
+        fields          (U p);
+        probeLocations  ((<X> <Y> <Z>));
+    }
+}

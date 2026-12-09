@@ -1,0 +1,167 @@
+{
+  "_comment": "V1.* は dft_check.py、V5.encut_enmax_*/V5.qe_* は dft_potcheck.py、V5.adopted_match_rel_tol は dft_guard.py（guardrails.json）。元素集合は elements.json が使用。V5.net_force_max と V7.* は check.md の目安で現状スクリプト未使用（人が判定する際の参照値）。tolerance（QoI の許容差）は aim.qoi[].tolerance で閾値ではない。 V5.* のうち volume/formation/lattice/electron/symprec/magmom/phonon/born/eos は物理的妥当性ルール（guardrails.json の dft.phys.*）が使用。",
+  "V1.fmax": {
+    "value": 0.02,
+    "unit": "eV/Å",
+    "source": "経験則・要調整（input.md の EDIFFG 力基準 -0.01〜-0.02 eV/Å）。緩和 run にのみ適用",
+    "note": "aim の許容差に合わせる"
+  },
+  "V1.pmax": {
+    "value": 1.0,
+    "unit": "kbar",
+    "source": "経験則・要調整（check.md: 0.5–1 kbar）。セル緩和（VASP ISIF>=3 / QE vc-relax）にのみ適用",
+    "note": "全応力成分の最大絶対値"
+  },
+  "V1.scf_max_iter_ratio": {
+    "value": 0.9,
+    "unit": "",
+    "source": "経験則・要調整（毎ステップ NELM 近傍なら混合設定を見直す）",
+    "note": "最大 SCF 反復数/NELM がこれ以上なら evidence に要確認を付ける（verdict は変えない）。VASP のみ"
+  },
+  "V1.mag_lost_initial_abs": {
+    "value": 0.5,
+    "unit": "muB",
+    "source": "経験則・要調整",
+    "note": "VASP OSZICAR mag= の初期値の絶対値がこれ超で消失判定の対象"
+  },
+  "V1.mag_lost_final_abs": {
+    "value": 0.05,
+    "unit": "muB",
+    "source": "経験則・要調整",
+    "note": "最終値の絶対値がこれ未満なら磁気モーメント消失の疑い（evidence に要確認。verdict は変えない）"
+  },
+  "V5.net_force_max": {
+    "value": 0.005,
+    "unit": "eV/Å",
+    "source": "経験則・要調整（check.md: 数 meV/Å 以下を目安 — 要検証）",
+    "note": "固定原子・外場なしの合力。dft_extract.py の net_force_eV_A と比較（未実装）"
+  },
+  "V7.energy_rerun_diff": {
+    "value": 1e-05,
+    "unit": "eV",
+    "source": "経験則・要調整",
+    "note": "同 input 再実行のエネルギー差（未実装）"
+  },
+  "V7.energy_rerun_diff_parallel": {
+    "value": 1e-06,
+    "unit": "eV/atom",
+    "source": "経験則・要調整",
+    "note": "並列数変更時の許容差（未実装）"
+  },
+  "V5.encut_enmax_factor": {
+    "value": 1.0,
+    "unit": "",
+    "source": "VASP Wiki: ENCUT は POTCAR の最大 ENMAX 以上を最低条件（plan.md）",
+    "note": "dft_potcheck.py。固定セルの下限"
+  },
+  "V5.encut_enmax_factor_cellrelax": {
+    "value": 1.3,
+    "unit": "",
+    "source": "VASP Wiki 推奨: 体積が変わる緩和は最大 ENMAX x 1.3 以上（plan.md）",
+    "note": "dft_potcheck.py。ISIF>=3 かつ NSW>0 の入力に適用"
+  },
+  "V5.qe_cutoff_factor": {
+    "value": 1.0,
+    "unit": "",
+    "source": "経験則・要調整（UPF ヘッダの推奨カットオフ wfc_cutoff/rho_cutoff に対する比）",
+    "note": "dft_potcheck.py。ヘッダの推奨値が 0/未記載なら判定しない"
+  },
+  "V5.qe_ecutrho_ratio_nc": {
+    "value": 4,
+    "unit": "",
+    "source": "QE 既定（NC は ecutrho=4*ecutwfc。check.md）",
+    "note": "dft_potcheck.py。ecutrho/ecutwfc の下限（NC のみの系）"
+  },
+  "V5.qe_ecutrho_ratio_us": {
+    "value": 8,
+    "unit": "",
+    "source": "経験則・要調整（USPP/PAW は 8–12*ecutwfc。check.md）",
+    "note": "dft_potcheck.py。USPP/PAW を含む系の下限"
+  },
+  "V5.adopted_match_rel_tol": {
+    "value": 0.0,
+    "unit": "",
+    "source": "採用値は完全一致が原則",
+    "note": "dft_guard.py adopted-match: 収束 exp の採用値との相対差の許容"
+  },
+  "V5.volume_per_atom_min": {
+    "value": 4.0,
+    "unit": "A^3/atom",
+    "source": "経験則・要確認（桁の妥当性。高圧水素等は下回り得る）"
+  },
+  "V5.volume_per_atom_max": {
+    "value": 150.0,
+    "unit": "A^3/atom",
+    "source": "経験則・要確認（桁の妥当性。真空を含むスラブ・分子は対象外）"
+  },
+  "V5.formation_energy_min": {
+    "value": -5.0,
+    "unit": "eV/atom",
+    "source": "経験則・要確認（桁の妥当性。典型的な化合物の形成エネルギーは数 eV/atom 以内）"
+  },
+  "V5.formation_energy_max": {
+    "value": 1.5,
+    "unit": "eV/atom",
+    "source": "経験則・要確認（準安定相でも通常 1 eV/atom 程度まで）"
+  },
+  "V5.lattice_constant_min": {
+    "value": 1.5,
+    "unit": "A",
+    "source": "経験則・要確認（桁の妥当性）"
+  },
+  "V5.lattice_constant_max": {
+    "value": 30.0,
+    "unit": "A",
+    "source": "経験則・要確認（桁の妥当性。スーパーセルは対象外）"
+  },
+  "V5.electron_count_tol": {
+    "value": 0.001,
+    "unit": "",
+    "source": "数値の丸め許容。電子数は整数（荷電系は tot_charge/NELECT で明示）"
+  },
+  "V5.symprec": {
+    "value": 0.001,
+    "unit": "A",
+    "source": "check.md: symprec=1e-5〜1e-3 で比較（要調整）"
+  },
+  "V5.magmom_total_tol": {
+    "value": 0.1,
+    "unit": "muB",
+    "source": "経験則・要調整（metadata system.spin.total_magmom との差）"
+  },
+  "V5.magmom_nonmag_tol": {
+    "value": 0.05,
+    "unit": "muB",
+    "source": "経験則・要調整（非磁性期待の系の |総磁気モーメント| の上限）"
+  },
+  "V5.phonon_imag_tol": {
+    "value": 0.05,
+    "unit": "THz",
+    "source": "経験則・要調整（数値誤差による小さな負の振動数の許容。Γ の音響モードは約 0）"
+  },
+  "V5.born_pivot_min": {
+    "value": 0.0,
+    "unit": "GPa",
+    "source": "Born 安定性: 剛性行列 C が正定値（Cholesky の主元 > 値）。物理条件なので 0"
+  },
+  "V5.eos_bprime_min": {
+    "value": 2.0,
+    "unit": "",
+    "source": "経験則・要確認（固体の B0' の典型範囲）"
+  },
+  "V5.eos_bprime_max": {
+    "value": 8.0,
+    "unit": "",
+    "source": "経験則・要確認"
+  },
+  "V5.eos_rms_max": {
+    "value": 0.001,
+    "unit": "eV/atom",
+    "source": "経験則・要調整（EOS フィット残差 rms。check.md: 1 meV/atom 級）"
+  },
+  "V5.eos_b0_stability_rel": {
+    "value": 0.1,
+    "unit": "",
+    "source": "経験則・要調整（フィット範囲を変えたときの B0 の相対変化）"
+  }
+}

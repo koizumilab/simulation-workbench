@@ -1,0 +1,57 @@
+{
+  "V1.cutback_ratio_warn": {
+    "value": 0.1,
+    "unit": "",
+    "source": "経験則・要調整。カットバックした増分数/全増分数がこれを超えると notes に警告（判定は変えない）"
+  },
+  "V5.etotal_drift_rel": {
+    "value": 0.01,
+    "unit": "",
+    "source": "経験則・要調整。陽解法の ETOTAL 変動/最大エネルギー（Abaqus 解析ユーザーガイドの 1% 目安に由来。版・要件で要確認）"
+  },
+  "V5.allae_allie_max": {
+    "value": 0.05,
+    "unit": "",
+    "source": "経験則・要調整。ALLAE/ALLIE（アワーグラス・人工ひずみエネルギー）。文献・社内基準で 1–10% と幅がある（要確認）"
+  },
+  "V5.allke_allie_max": {
+    "value": 0.05,
+    "unit": "",
+    "source": "経験則・要調整。準静的の運動エネルギー比（--quasi-static 時のみ判定。一般に 5–10% が目安）"
+  },
+  "V5.allie_min_frac": {
+    "value": 0.05,
+    "unit": "",
+    "source": "実装上の設定。ALLIE が最大値のこの割合以上の点でのみ比を評価（序盤の 0 割り回避）"
+  },
+  "V5.reaction_balance_rel": {
+    "value": 0.001,
+    "unit": "",
+    "source": "経験則・要調整。|Σ反力| と外力の相対差（check.md V5: 0.1%）"
+  },
+  "V6.patch_test_tol": {
+    "value": 1e-08,
+    "unit": "",
+    "source": "経験則・要調整。直接法の機械精度に近い相対誤差。反復法では緩める"
+  },
+  "V6.mms_order_tol": {
+    "value": 0.2,
+    "unit": "",
+    "source": "経験則・要調整。観測次数と理論次数の許容差（最細 2 水準と回帰傾きの両方）"
+  },
+  "V0.density_tonne_mm3_max": {
+    "value": 1e-06,
+    "unit": "t/mm³",
+    "source": "経験則・要調整。mm-N-s-MPa 系の密度上限（鋼 7.85e-9, 鉛 1.1e-8 t/mm³ に対し十分大きい値。これを超えれば kg/m³ 値の取り違えを疑う）"
+  },
+  "V0.density_si_min": {
+    "value": 10,
+    "unit": "kg/m³",
+    "source": "経験則・要調整。SI 系の密度下限（これ未満なら t/mm³ 値の取り違えを疑う。エアロゲル等の極低密度材では要調整）"
+  },
+  "V5.nonneg_rel_tol": {
+    "value": 1e-06,
+    "unit": "",
+    "source": "経験則・要調整。散逸・運動エネルギーが負にならない検査の数値ノイズ許容（最大エネルギーに対する相対値）"
+  }
+}

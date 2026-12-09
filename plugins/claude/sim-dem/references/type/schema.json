@@ -1,0 +1,149 @@
+{
+  "system": {
+    "type": "object",
+    "required": [
+      "code",
+      "contact_model",
+      "particles"
+    ],
+    "properties": {
+      "code": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "lammps",
+              "liggghts",
+              "yade",
+              "edem",
+              "mercurydpm",
+              "other"
+            ]
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "contact_model": {
+        "type": "string"
+      },
+      "contact_params": {
+        "type": "object"
+      },
+      "particles": {
+        "type": "object",
+        "properties": {
+          "shape": {
+            "type": "string",
+            "enum": [
+              "sphere",
+              "clump",
+              "polyhedron",
+              "other"
+            ]
+          },
+          "size_distribution": {
+            "type": "string"
+          },
+          "rmin": {
+            "type": "number",
+            "minimum": 0
+          },
+          "rmax": {
+            "type": "number",
+            "minimum": 0
+          },
+          "density": {
+            "type": "number",
+            "minimum": 0
+          },
+          "d50": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "container_size": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "params": {
+    "type": "object",
+    "properties": {
+      "timestep": {
+        "type": "number",
+        "minimum": 0
+      },
+      "timestep_ratio": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "mu_s": {
+        "type": "number",
+        "minimum": 0
+      },
+      "mu_r": {
+        "type": "number",
+        "minimum": 0
+      },
+      "e": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "E": {
+        "type": "number",
+        "minimum": 0
+      },
+      "nu": {
+        "type": "number",
+        "minimum": -1,
+        "maximum": 0.5
+      },
+      "n_particles": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "loading_rate": {
+        "type": "number",
+        "minimum": 0
+      },
+      "confining_pressure": {
+        "type": "number",
+        "minimum": 0
+      },
+      "quasistatic": {
+        "type": "boolean"
+      },
+      "e_ref": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "qoi_names": [
+    "angle_of_repose",
+    "packing_fraction",
+    "coordination_number",
+    "bulk_density",
+    "peak_friction_angle",
+    "residual_friction_angle",
+    "peak_deviator_stress",
+    "secant_modulus_e50",
+    "dilatancy_angle",
+    "mass_flow_rate",
+    "mean_overlap_ratio",
+    "ke_ratio_final"
+  ]
+}

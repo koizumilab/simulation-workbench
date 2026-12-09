@@ -1,0 +1,295 @@
+{
+ "system": {
+  "type": "object",
+  "required": [
+   "code"
+  ],
+  "properties": {
+   "description": {
+    "type": "string"
+   },
+   "code": {
+    "type": "string",
+    "enum": [
+     "flow3d",
+     "openfoam",
+     "fluent"
+    ]
+   },
+   "code_version": {
+    "type": "string"
+   },
+   "geometry": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "characteristic_length": {
+      "type": "number",
+      "minimum": 0
+     },
+     "domain": {
+      "type": "object"
+     }
+    }
+   },
+   "fluid": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "rho": {
+      "type": "number",
+      "minimum": 0
+     },
+     "mu": {
+      "type": "number",
+      "minimum": 0
+     },
+     "cp": {
+      "type": "number",
+      "minimum": 0
+     },
+     "k": {
+      "type": "number",
+      "minimum": 0
+     },
+     "beta": {
+      "type": "number"
+     },
+     "dsigma_dT": {
+      "type": "number"
+     },
+     "liquidus": {
+      "type": "number",
+      "minimum": 0
+     },
+     "solidus": {
+      "type": "number",
+      "minimum": 0
+     },
+     "latent_heat": {
+      "type": "number",
+      "minimum": 0
+     },
+     "properties_ref": {
+      "type": "string"
+     },
+     "boiling_point": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "nondimensional": {
+    "type": "object",
+    "properties": {
+     "Re": {
+      "type": "number"
+     },
+     "Ma": {
+      "type": "number"
+     },
+     "Pr": {
+      "type": "number"
+     },
+     "Pe": {
+      "type": "number"
+     },
+     "Ra": {
+      "type": "number"
+     },
+     "Ste": {
+      "type": "number"
+     },
+     "Marangoni": {
+      "type": "number"
+     }
+    }
+   },
+   "physics": {
+    "type": "object",
+    "properties": {
+     "compressible": {
+      "type": "boolean"
+     },
+     "steady": {
+      "type": "boolean"
+     },
+     "energy": {
+      "type": "boolean"
+     },
+     "conjugate_heat": {
+      "type": "boolean"
+     },
+     "phase_change": {
+      "type": "boolean"
+     },
+     "free_surface": {
+      "type": "boolean"
+     },
+     "surface_tension": {
+      "type": "boolean"
+     },
+     "marangoni": {
+      "type": "boolean"
+     },
+     "evaporation": {
+      "type": "boolean"
+     },
+     "radiation": {
+      "type": "boolean"
+     },
+     "multiphase": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "turbulence": {
+    "type": "object",
+    "properties": {
+     "model": {
+      "type": "string"
+     },
+     "wall_treatment": {
+      "type": "string"
+     }
+    }
+   },
+   "heat_source": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string"
+     },
+     "absorptivity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "beam_radius": {
+      "type": "number",
+      "minimum": 0
+     },
+     "power_ref": {
+      "type": "string"
+     }
+    }
+   },
+   "boundary_conditions": {
+    "type": "object"
+   },
+   "sources": {
+    "type": "array"
+   }
+  }
+ },
+ "params": {
+  "type": "object",
+  "properties": {
+   "mesh_size": {
+    "type": "number",
+    "minimum": 0
+   },
+   "mesh_cells": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "first_cell_height": {
+    "type": "number",
+    "minimum": 0
+   },
+   "dt": {
+    "type": "number",
+    "minimum": 0
+   },
+   "dt_max": {
+    "type": "number",
+    "minimum": 0
+   },
+   "cfl": {
+    "type": "number",
+    "minimum": 0
+   },
+   "diffusion_number": {
+    "type": "number",
+    "minimum": 0
+   },
+   "end_time": {
+    "type": "number",
+    "minimum": 0
+   },
+   "laser_power": {
+    "type": "number",
+    "minimum": 0
+   },
+   "scan_speed": {
+    "type": "number",
+    "minimum": 0
+   },
+   "beam_radius": {
+    "type": "number",
+    "minimum": 0
+   },
+   "absorptivity": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1
+   },
+   "inlet_velocity": {
+    "type": "number"
+   },
+   "inlet_temperature": {
+    "type": "number",
+    "minimum": 0
+   },
+   "wall_temperature": {
+    "type": "number",
+    "minimum": 0
+   },
+   "heat_flux": {
+    "type": "number"
+   },
+   "ambient_temperature": {
+    "type": "number",
+    "minimum": 0
+   },
+   "output_interval": {
+    "type": "number",
+    "minimum": 0
+   },
+   "ncpus": {
+    "type": "integer",
+    "minimum": 1
+   }
+  }
+ },
+ "qoi_names": [
+  "Cd",
+  "Cl",
+  "pressure_drop",
+  "flow_rate",
+  "Nu",
+  "heat_transfer_coefficient",
+  "St",
+  "reattachment_length",
+  "T_peak",
+  "T_mean",
+  "melt_pool_depth",
+  "melt_pool_width",
+  "melt_pool_length",
+  "liquid_fraction_max",
+  "solidification_time",
+  "cooling_rate",
+  "temperature_gradient",
+  "solidification_rate",
+  "G_over_R",
+  "t_liquidus",
+  "t_melt"
+ ]
+}

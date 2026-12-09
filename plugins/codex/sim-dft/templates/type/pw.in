@@ -1,0 +1,45 @@
+! 基準 pw.in（scf / relax / vc-relax を 1 つで兼ねる）。{{...}} は job の params から置換。exp の shared/pw.in にコピーして使う。
+! 計算の種類で変える箇所は [mode] コメントの行のみ。vary 以外は全 job で同一にする。
+&control
+  calculation = '{{calculation}}'   ! [mode] scf | relax | vc-relax（vc-relax は &cell を有効化）
+  prefix      = '{{prefix}}'
+  outdir      = './tmp'
+  pseudo_dir  = '{{pseudo_dir}}'     ! 擬ポテンシャル（パス + ハッシュで参照。コピーしない）
+  tprnfor     = .true.
+  tstress     = .true.
+  ! forc_conv_thr = 1.0d-3           ! [relax] Ry/bohr（~0.026 eV/A）。既定値
+  ! etot_conv_thr = 1.0d-5           ! [relax] Ry
+  ! nstep         = 100              ! [relax]
+/
+&system
+  ibrav       = 0
+  nat         = {{nat}}
+  ntyp        = {{ntyp}}
+  ecutwfc     = {{ecutwfc}}     ! Ry。PP 推奨値を基準に収束試験
+  ecutrho     = {{ecutrho}}     ! Ry。NC: 4*ecutwfc、USPP/PAW: 8-12*ecutwfc
+  occupations = 'smearing'      ! 半導体・絶縁体は 'fixed'
+  smearing    = 'm-v'
+  degauss     = {{degauss}}     ! Ry（0.01 Ry ~ 0.136 eV）
+  ! nspin = 2
+  ! starting_magnetization(1) = 0.5
+/
+&electrons
+  conv_thr    = 1.0d-9          ! 緩和・応力用は厳しめ（Ry）
+  mixing_beta = 0.4
+  electron_maxstep = 200
+/
+! &ions                         ! [relax, vc-relax] 有効化
+!   ion_dynamics = 'bfgs'
+! /
+! &cell                         ! [vc-relax] 有効化
+!   cell_dynamics = 'bfgs'
+!   press_conv_thr = 0.5        ! kbar
+! /
+ATOMIC_SPECIES
+{{species}}
+CELL_PARAMETERS angstrom
+{{cell}}
+ATOMIC_POSITIONS crystal
+{{positions}}
+K_POINTS automatic
+{{n1}} {{n2}} {{n3}} 0 0 0

@@ -1,0 +1,346 @@
+{
+ "rules": [
+  {
+   "id": "dem.dt.rayleigh_ratio",
+   "gate": "input",
+   "severity": "error",
+   "summary": "Δt/Δt_R が V1.rayleigh_ratio_max 以下（params.timestep_ratio、または timestep・E・nu と system.particles から算出）",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "dt_ratio",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表dry-check"
+  },
+  {
+   "id": "dem.contact.all_pairs",
+   "gate": "input",
+   "severity": "error",
+   "summary": "全 type 組合せ（粒子–粒子）の接触パラメータが定義されている（LIGGGHTS: property/global の行列サイズ、LAMMPS: pair_coeff）",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "contact_pairs",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#点検表dry-check"
+  },
+  {
+   "id": "dem.contact.wall_params",
+   "gate": "input",
+   "severity": "error",
+   "summary": "粒子–壁の接触パラメータ（壁 fix の type・係数・摩擦）を壁ごとに確認し ack（粒子–粒子と同値の流用なら理由を記録）",
+   "check": {
+    "manual": "全壁（primitive/region/mesh）の接触係数と type を確認した"
+   },
+   "ref": "input.md#点検表dry-check"
+  },
+  {
+   "id": "dem.design.box_to_particle",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "容器/粒径比が V4.box_to_particle_ratio_min 以上（system.container_size、particles.rmax または d50）",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "box_ratio",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "check.md#v4-系サイズ境界",
+   "scope": "exp"
+  },
+  {
+   "id": "dem.design.calibration_separation",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "キャリブレーションに使う量と validation に使う量が別である（同じ量で合わせて同じ量で検証しない）",
+   "check": {
+    "manual": "calibration の対象量と validation の対象量が別であることを確認した"
+   },
+   "ref": "check.md#v6-検証validation",
+   "scope": "exp"
+  },
+  {
+   "id": "dem.design.stiffness_scaling",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "E を実値より下げた場合、E を 2 水準以上振る V2 を計画している（QoI の E 不変性）",
+   "check": {
+    "manual": "剛性スケーリングの根拠と V2 の E 掃引を確認した"
+   },
+   "ref": "check.md#v2-離散化数値パラメータ",
+   "scope": "exp"
+  },
+  {
+   "id": "dem.design.seed_count",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "V3 が required のとき独立 seed 数が V3.n_seeds_min 以上",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "seed_count",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "check.md#v3-統計収束",
+   "scope": "exp"
+  },
+  {
+   "id": "dem.input.restart_provenance",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "充填体 restart を共有する場合、出典 run（runs[].restart_from）とハッシュを記録している",
+   "check": {
+    "manual": "restart の出典 run と sha256 を記録した"
+   },
+   "ref": "run.md#extend--restart"
+  },
+  {
+   "id": "dem.check.dangerous_builds",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "ログの Dangerous builds が V1.dangerous_builds_max 以下（近接リスト更新漏れなし）",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "dangerous_builds",
+     "{run_dir}"
+    ]
+   },
+   "ref": "check.md#v1-時間積分接触の解像度"
+  },
+  {
+   "id": "dem.input.inertial_number",
+   "gate": "input",
+   "severity": "error",
+   "summary": "準静的解析（params.quasistatic=true）で params から見積もる慣性数 I が V5.inertial_number_max 以下（実測の I は dem.phys.inertial_regime）",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "inertial",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.check.overlap",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "dem_packing.py の最大/平均重なり率が V1.overlap_max_pct / V1.overlap_mean_pct 以下",
+   "check": {
+    "manual": "dem_packing.py <dump> の重なり率を閾値と比較し結果を記録した"
+   },
+   "ref": "check.md#v1-時間積分接触の解像度"
+  },
+  {
+   "id": "dem.phys.packing_fraction_range",
+   "gate": "check",
+   "severity": "error",
+   "summary": "充填率 φ ∈ (0, 1]（体積分率の定義域。φ>1 は重なり過大か体積の取り違え）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{job_dir}/analysis/packing.csv",
+    "columns": [
+     "phi"
+    ],
+    "min": 0,
+    "max": 1
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.phys.packing_fraction_plausible",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "充填率 φ が球の充填の桁（0.3–0.75。ランダム充填 ~0.55–0.64、最密 π/√18≈0.74）に入る。多分散・非球形は範囲外もあり得る（要判断）",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{job_dir}/analysis/packing.csv",
+    "columns": [
+     "phi"
+    ],
+    "min_key": "V5.packing_fraction_plausible_min",
+    "max_key": "V5.packing_fraction_plausible_max"
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.phys.coordination_nonneg",
+   "gate": "check",
+   "severity": "error",
+   "summary": "配位数 Z・機械的配位数 Z_mech が 0 以上",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{job_dir}/analysis/packing.csv",
+    "columns": [
+     "Z",
+     "Z_mech"
+    ],
+    "min": 0
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.phys.particle_count_conserved",
+   "gate": "check",
+   "severity": "error",
+   "summary": "挿入・削除の無い run（載荷段）で粒子数 Atoms が保存（初期値と最終値の差が tol 以内）。堆積段（挿入中）は対象外",
+   "check": {
+    "builtin": "phys.balance",
+    "file": "{run_dir}/thermo.csv",
+    "columns": [
+     "Atoms"
+    ],
+    "tol": "V5.count_balance_rel"
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.phys.inertial_regime",
+   "gate": "check",
+   "severity": "error",
+   "summary": "準静的解析で実測の慣性数 I が準静的域（V5.inertial_number_max 以下）。dem_numbers.py inertial --csv で書き出す",
+   "check": {
+    "builtin": "phys.regime",
+    "file": "{job_dir}/analysis/inertial.csv",
+    "columns": [
+     "I"
+    ],
+    "tol": "V5.inertial_number_max"
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.phys.ke_ratio_range",
+   "gate": "check",
+   "severity": "error",
+   "summary": "運動エネルギー比 KE/E_ref が 0 以上 V5.ke_ratio_max 以下（準静的。dem_check.py --export-csv --ke-col .. --e-ref .. で ke_ratio 列を出す）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/thermo.csv",
+    "columns": [
+     "ke_ratio"
+    ],
+    "min": 0,
+    "tol": "V5.ke_ratio_max"
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.phys.angle_bounds",
+   "gate": "analyze",
+   "severity": "error",
+   "summary": "安息角・摩擦角は 0–90 度（定義域）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{job_dir}/analysis/qoi.csv",
+    "columns": [
+     "angle_of_repose",
+     "peak_friction_angle",
+     "residual_friction_angle"
+    ],
+    "min": 0,
+    "max": 90
+   },
+   "ref": "analyze.md#典型的な-qoi"
+  },
+  {
+   "id": "dem.phys.angle_plausible",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "安息角・摩擦角が粒状体の桁（10–60 度。経験則）に入る。範囲外は接触パラメータ・単位・角度の定義を疑う",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{job_dir}/analysis/qoi.csv",
+    "columns": [
+     "angle_of_repose",
+     "peak_friction_angle",
+     "residual_friction_angle"
+    ],
+    "min_key": "V5.friction_angle_plausible_min",
+    "max_key": "V5.friction_angle_plausible_max"
+   },
+   "ref": "analyze.md#典型的な-qoi"
+  },
+  {
+   "id": "dem.phys.strength_nonneg",
+   "gate": "analyze",
+   "severity": "error",
+   "summary": "ピーク偏差応力・かさ密度・流量が 0 以上",
+   "check": {
+    "builtin": "phys.nonneg",
+    "file": "{job_dir}/analysis/qoi.csv",
+    "columns": [
+     "peak_deviator_stress",
+     "bulk_density",
+     "mass_flow_rate"
+    ]
+   },
+   "ref": "analyze.md#典型的な-qoi"
+  },
+  {
+   "id": "dem.phys.strength_plausible",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "ピーク応力比 q/p が粒状体の桁（0.3–3。経験則）に入る。dem_triaxial.py --out-csv で qp_peak を出す",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{job_dir}/analysis/qoi.csv",
+    "columns": [
+     "qp_peak"
+    ],
+    "min_key": "V5.qp_peak_plausible_min",
+    "max_key": "V5.qp_peak_plausible_max"
+   },
+   "ref": "analyze.md#典型的な-qoi"
+  },
+  {
+   "id": "dem.phys.stress_consistency",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "Love–Weber 接触応力と壁力から求めた応力の相対差が V5.stress_match_rel 以下（analysis/stress_match.csv の列 sigma_wall, sigma_lw）",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "stress_match",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.phys.energy_balance",
+   "gate": "check",
+   "severity": "error",
+   "summary": "エネルギー収支: 外力仕事 = 運動 + 弾性 + 摩擦散逸 + 減衰散逸が V5.energy_balance_rel 以内（analysis/energy_balance.csv の最終行。YADE energy tracker 等）",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "energy_balance",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  },
+  {
+   "id": "dem.phys.unbalanced_force",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "準静的解析で最終の不釣合力比が V5.unbalanced_force_ratio_max 以下（analysis/unbalanced_force.csv の列 unbalanced_ratio。YADE unbalancedForce()）",
+   "check": {
+    "script": "dem_guard.py",
+    "args": [
+     "unbalanced_force",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v5-物理整合準静的平衡"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+; P5 段 2–4 共通の基準 mdp（NVT 平衡化 / NPT 平衡化 / production / NVE ドリフト試験）。段ごとの差は下表の行だけ変えて
+; nvt.mdp 等として生成する。
+;   段        nsteps   continuation  gen-vel(+gen-temp,gen-seed)  tcoupl                    pcoupl
+;   nvt       50000    no            yes（gen-seed は整数で固定）   V-rescale                 no
+;   npt       250000   yes           no                           V-rescale                 C-rescale（GROMACS 2021+。古い版は Berendsen 平衡化のみ可）
+;   md(本計算) 5000000  yes           no                           V-rescale / Nose-Hoover   Parrinello-Rahman（NVT 本計算なら no）
+;   nve       250000   yes           no                           no                        no（nstcalcenergy=10, nstenergy=100。verlet-buffer-tolerance=-1 で rlist/nstlist を明示するかは要確認: 版による）
+; 以下は production（md）の値。本計算: gmx grompp -f md.mdp -c npt.gro -t npt.cpt -p topol.top -o md.tpr
+; nvt 段のみ tc-grps を溶質/溶媒に分ける場合 "Protein Non-Protein"（tau-t, ref-t も 2 つ）。
+integrator      = md
+dt              = 0.002
+nsteps          = 5000000     ; 表: 段で変更
+continuation    = yes
+constraints     = h-bonds
+constraint-algorithm = lincs
+cutoff-scheme   = Verlet
+nstlist         = 10
+pbc             = xyz
+coulombtype     = PME
+rcoulomb        = 1.0
+vdwtype         = cut-off
+rvdw            = 1.0
+DispCorr        = EnerPres
+tcoupl          = V-rescale   ; または Nose-Hoover
+tc-grps         = System
+tau-t           = 0.1
+ref-t           = 300
+pcoupl          = Parrinello-Rahman   ; NVT 本計算なら no
+pcoupltype      = isotropic
+tau-p           = 2.0
+ref-p           = 1.0
+compressibility = 4.5e-5
+gen-vel         = no
+comm-mode       = Linear
+nstcomm         = 100
+nstcalcenergy   = 100
+nstenergy       = 1000        ; Conserved-En. の時系列でドリフトを見る
+nstlog          = 5000
+nstxout-compressed = 5000

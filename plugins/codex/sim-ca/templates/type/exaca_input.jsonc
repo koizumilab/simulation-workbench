@@ -1,0 +1,37 @@
+// ExaCA 入力 JSON の基準雛形（1 つ）。グループ名・キー名・単位・型コードは全て「要確認」。
+// 実版（ExaCA の examples/ と入力ドキュメント）で照合してから使う。投入前に // 行を除く: grep -v '^ *//' exaca_input.jsonc > input.json
+// 運用: これを基準とし、job には params の差分（セル・Δt・核生成・seed）だけを持たせて生成する。
+{
+  // 問題タイプ（要確認）: 一方向凝固 / 単一溶融池 / 外部温度ファイル。型コードは版で確認
+  "SimulationType": "C",
+  "MaterialFileName": "material.json",            // 界面応答関数の係数。要確認
+  "GrainOrientationFile": "orientations.csv",     // 方位ベクトル。要確認
+  "RandomSeed": 0,                                 // job.yaml seed と一致させる
+  "Domain": {
+    "CellSize": 2.5,                               // 単位は要確認（µm 想定）
+    "TimeStep": 1.0e-7,                            // 単位は要確認。V·dt/Δx <= V1.cfl_max。未指定で自動の可能性（要確認）
+    "Nx": 200, "Ny": 200, "Nz": 200
+  },
+  "Nucleation": {
+    "Density": 1.0,                                // 体積密度。単位（10^12 m^-3 など）は要確認
+    "MeanUndercooling": 5.0,                       // K
+    "StDev": 0.5                                   // K
+  },
+  "TemperatureData": {
+    // --- 一方向凝固（解析的）: G [K/m]、R は速度か冷却速度か要確認
+    "G": 500000.0,
+    "R": 300000.0
+    // --- 外部温度データ（FLOW-3D 等から変換）: ファイル名リスト・層ごとの読み込み方式（要確認）
+    // "TemperatureFiles": ["tmtlcr_layer1.csv"]
+  },
+  "Substrate": {
+    "MeanSize": 10.0,                              // 基板の平均粒径。単位・キー名は要確認
+    "FillBottomSurface": false                     // 要確認
+  },
+  "Printing": {
+    "PathToOutput": "./",
+    "OutputFile": "out",
+    "PrintBinary": false                           // 要確認
+    // 出力する場（粒 ID・層 ID・方位など）の指定キーは要確認
+  }
+}

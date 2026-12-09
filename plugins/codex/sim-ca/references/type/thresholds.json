@@ -1,0 +1,82 @@
+{
+  "V1.temp_invalid_fraction_max": {
+    "value": 0.0,
+    "unit": "",
+    "source": "無効点（nan・tm>=tl・cr<=0）は 0 件を要求。経験則"
+  },
+  "V1.unsolidified_fraction_max": {
+    "value": 0.0,
+    "unit": "",
+    "source": "終了時に未凝固セルを許さない。経験則・要調整"
+  },
+  "V1.cfl_max": {
+    "value": 0.5,
+    "unit": "",
+    "source": "V·dt/Δx の上限。経験則・要調整（ExaCA の推奨は要確認）"
+  },
+  "V1.sampling_ratio_max": {
+    "value": 0.2,
+    "unit": "",
+    "source": "熱履歴出力間隔×冷却速度/凝固温度範囲。経験則・要調整"
+  },
+  "V2.min_cells_per_diameter": {
+    "value": 10,
+    "unit": "cells",
+    "source": "平均粒径が覆うセル数。経験則・要調整（収束試験で確定）"
+  },
+  "V3.seeds_min": {
+    "value": 3,
+    "unit": "",
+    "source": "verification.md の独立試行 n>=3（推奨 5）"
+  },
+  "V3.rel_se_max": {
+    "value": 0.05,
+    "unit": "",
+    "source": "seed 間の平均粒径の相対 SE。経験則・要調整（aim.qoi.tolerance 優先）"
+  },
+  "V4.grains_min": {
+    "value": 100,
+    "unit": "grains",
+    "source": "粒径 CV~0.5 で相対 SE ~5%。経験則・要調整"
+  },
+  "V5.solidified_fraction_mismatch_max": {
+    "value": 0.001,
+    "unit": "",
+    "source": "温度データで溶融するセル数と凝固セル数の相対差。経験則・要調整"
+  },
+  "V6.grain_size_rel_err": {
+    "value": 0.2,
+    "unit": "",
+    "source": "EBSD との平均粒径の相対差。経験則・要調整（aim.qoi.tolerance 優先）"
+  },
+  "V7.qoi_rel_diff_max": {
+    "value": 0.05,
+    "unit": "",
+    "source": "CPU/GPU・並列数違いの QoI 相対差。経験則・V3 の SE 内を優先"
+  },
+  "V1.unfinished_fraction_max": {
+    "value": 0.0,
+    "unit": "",
+    "source": "液相線を上回ったまま熱履歴が終わる点の割合。経験則・要調整"
+  },
+  "V5.monotone_tol": {
+    "value": 1e-09,
+    "unit": "",
+    "source": "凝固率の単調増加の数値許容（丸め）。経験則"
+  },
+  "V5.epitaxy_fraction_min": {
+    "value": 0.9,
+    "unit": "",
+    "source": "溶融界面直上で基板粒を継承するセルの割合。経験則・要調整（表面核生成が多い系は下げる）"
+  },
+  "V6.cet_mismatch_frac_max": {
+    "value": 0.2,
+    "unit": "",
+    "source": "CA の柱状/等軸判定が Hunt と正反対になる点の割合。経験則・要調整"
+  },
+  "V6.orientation_max_class_fraction": {
+    "value": 0.3,
+    "unit": "",
+    "source": "ランダム方位を想定したときの最多方位クラスの割合。経験則・要調整"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "system": {"type": "object", "required": ["code", "problem_type"],
+    "properties": {
+      "code": {"type": "string"},
+      "version": {"type": "string"},
+      "backend": {"type": "string", "enum": ["serial", "openmp", "cuda", "hip", "sycl", "other"]},
+      "problem_type": {"type": "string", "enum": ["directional", "single_melt_pool", "from_file", "other"]},
+      "temperature_source": {"type": "object",
+        "properties": {"type": {"type": "string", "enum": ["analytic", "external"]},
+                       "depends_on_exp": {"type": "string"}, "file_format": {"type": "string"}, "sha256": {"type": "string"}}},
+      "nucleation": {"type": "object", "properties": {"density": {"type": "number", "minimum": 0},
+                     "mean_undercooling": {"type": "number", "minimum": 0}, "stdev_undercooling": {"type": "number", "minimum": 0}}},
+      "substrate": {"type": "object", "properties": {"type": {"type": "string"}, "mean_grain_size": {"type": "number", "minimum": 0},
+                    "orientation_file": {"type": "string"}}},
+      "material": {"type": "object", "properties": {"name": {"type": "string"}, "liquidus": {"type": "number"},
+                    "solidus": {"type": "number"}, "freezing_range": {"type": "number", "minimum": 0},
+                    "interface_response": {"type": "object"}, "source": {"type": "string"}}},
+      "cell_size": {"type": "number", "minimum": 0},
+      "domain_cells": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+      "sources": {"type": "array"}
+    }},
+  "params": {"type": "object",
+    "properties": {
+      "cell_size": {"type": "number", "minimum": 0},
+      "time_step": {"type": "number", "minimum": 0},
+      "nucleation_density": {"type": "number", "minimum": 0},
+      "mean_undercooling": {"type": "number", "minimum": 0},
+      "substrate_grain_spacing": {"type": "number", "minimum": 0},
+      "G": {"type": "number", "minimum": 0},
+      "R": {"type": "number", "minimum": 0},
+      "cooling_rate": {"type": "number", "minimum": 0},
+      "domain_cells": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+      "seed": {"type": ["integer", "number"]},
+      "ranks": {"type": "integer", "minimum": 1}
+    }},
+  "qoi_names": ["mean_grain_area", "mean_grain_diameter", "mean_aspect_ratio", "grain_count", "equiaxed_fraction",
+                "columnar_fraction", "texture_index", "cet_height", "solidified_fraction"]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "sim-md",
+  "version": "0.1.0",
+  "description": "MD（分子動力学）の exp 計画・input 作成・OpenPBS 実行・平衡化/統計収束検証・解析",
+  "author": {
+    "name": "koizumilab",
+    "url": "https://github.com/koizumilab"
+  },
+  "homepage": "https://github.com/koizumilab/simulation-workbench",
+  "repository": "https://github.com/koizumilab/simulation-workbench",
+  "keywords": [
+    "simulation",
+    "molecular-dynamics",
+    "md",
+    "lammps",
+    "gromacs",
+    "openpbs"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "sim-md",
+    "shortDescription": "MD（分子動力学）",
+    "longDescription": "MD（分子動力学）の exp 計画・input 作成・OpenPBS 実行・平衡化/統計収束検証・解析",
+    "developerName": "koizumilab",
+    "category": "Research",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "MD（分子動力学）の新しい比較 exp を計画したい",
+      "この exp の結果を検証して"
+    ],
+    "websiteURL": "https://github.com/koizumilab/simulation-workbench"
+  }
+}

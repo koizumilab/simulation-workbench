@@ -1,0 +1,33 @@
+# 基準 INCAR（収束試験 / 緩和 / 静的を 1 つで兼ねる）。{{...}} は job の params から置換。exp の shared/INCAR にコピーして使う。
+# 「mode」列: {{...}} の値を計算の種類で切り替える箇所は下の表と各行の [mode] コメントに従う。vary 以外は全 job で同一にする。
+#   項目      convergence(静的)  relax           static(DOS)
+#   IBRION    -1                 2 (良い初期構造なら 1)   -1
+#   NSW       0                  100             0
+#   ISIF      2 (応力出力)       2 または 3      2
+#   EDIFF     1E-7               1E-6            1E-7
+#   EDIFFG    (不要)             -0.01 (力基準)   (不要)
+#   ISMEAR    {{ismear}}         {{ismear}}      -5 (四面体, k>=4。金属の力・応力には使わない)
+#   LWAVE/LCHARG  F/F            T/T             F/T
+SYSTEM  = {{system}}
+PREC    = Accurate
+ENCUT   = {{encut}}        # vary（ENCUT 試験）。他の試験は最大 ENMAX x 1.3 以上。セル緩和は応力の収束も確認
+ISMEAR  = {{ismear}}       # 金属 1(MP)/0(Gauss)、半導体・絶縁体 0。SIGMA 試験では固定 [static は -5]
+SIGMA   = {{sigma}}
+EDIFF   = {{ediff}}        # [mode] 上の表。力・応力を使うなら厳しめ
+NELM    = 100
+ALGO    = Normal
+LREAL   = .FALSE.          # 小セルは FALSE（Auto は誤差源になり得る）
+ISPIN   = {{ispin}}        # 2 のとき MAGMOM も指定
+# MAGMOM = {{magmom}}
+IBRION  = {{ibrion}}       # [mode] 上の表
+NSW     = {{nsw}}          # [mode] 上の表
+ISIF    = {{isif}}         # [mode] 2: イオンのみ / 3: セル+イオン / 4: 体積固定でセル形状+イオン。ISIF=0 は応力なし
+# EDIFFG = {{ediffg}}      # [relax のみ] 負=力基準 [eV/A]。目的精度に合わせる
+# POTIM  = 0.5             # [relax のみ]
+LWAVE   = {{lwave}}        # [mode] 上の表（後段で ISTART=1 に使うなら TRUE）
+LCHARG  = {{lcharg}}
+# LORBIT = 11              # [static のみ] 原子射影 DOS・磁気モーメント
+# NEDOS  = 3001            # [static のみ]
+# KSPACING 試験: KPOINTS を使わず次行を有効化し、KPOINTS ファイルを置かない
+# KSPACING = {{kspacing}}
+# KGAMMA   = .TRUE.

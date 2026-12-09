@@ -1,0 +1,621 @@
+{
+  "system": {
+    "type": "object",
+    "required": [
+      "code",
+      "model"
+    ],
+    "properties": {
+      "description": {
+        "type": "string"
+      },
+      "code": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "micress",
+              "moose",
+              "prisms-pf",
+              "openphase",
+              "custom"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "executable": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "model": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "formulation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "equations": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "dimension": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3
+          },
+          "n_phases": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "components": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "phases": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "interactions": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "pairs_not_occurring": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "partition_coefficients": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "interstitial_treatment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trapping_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line_compounds": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "line_compound_treatment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "magnetic_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dimension_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mobility_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "free_energy": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "thermodynamic_database": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "database_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "coupling": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "tq",
+              "linearized",
+              "parabolic",
+              "double_well",
+              "other",
+              null
+            ]
+          },
+          "linearization_range": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "t_min": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "t_max": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "c_min": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "c_max": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "approximation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lin_tm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lin_k": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lin_ml": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lin_te": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "solidus": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "liquidus": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "c0": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "interface": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "energy": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "anisotropy": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "width": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "width_def": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "width_cells": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "kinetics": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "mobility": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "diffusion": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "kinetic_coefficient": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "antitrapping": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "temperature_field": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "isothermal",
+              "gradient",
+              "cooling_rate",
+              "external_file",
+              "coupled",
+              null
+            ]
+          },
+          "t_start": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "gradient": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cooling_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "t_end": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "thermal_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "frozen_basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "thermal_grid_dx": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "interp_space": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "interp_time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "nucleation": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "elasticity": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "nondimensionalization": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "sources": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "depends_on_note": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "params": {
+    "type": "object",
+    "properties": {
+      "dx": {
+        "type": "number",
+        "minimum": 0
+      },
+      "interface_width_cells": {
+        "type": "number",
+        "minimum": 0
+      },
+      "interface_width": {
+        "type": "number",
+        "minimum": 0
+      },
+      "dt": {
+        "type": "number",
+        "minimum": 0
+      },
+      "dt_max": {
+        "type": "number",
+        "minimum": 0
+      },
+      "dimension": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3
+      },
+      "domain_size": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "cells": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "cooling_rate": {
+        "type": "number"
+      },
+      "temperature_gradient": {
+        "type": "number"
+      },
+      "temperature": {
+        "type": "number"
+      },
+      "composition": {
+        "type": [
+          "number",
+          "array",
+          "object"
+        ]
+      },
+      "nucleation_density": {
+        "type": "number",
+        "minimum": 0
+      },
+      "nucleation_undercooling": {
+        "type": "number"
+      },
+      "nucleation_params": {
+        "type": "object"
+      },
+      "interface_energy": {
+        "type": "number",
+        "minimum": 0
+      },
+      "mobility": {
+        "type": "number",
+        "minimum": 0
+      },
+      "anisotropy_strength": {
+        "type": "number"
+      },
+      "end_time": {
+        "type": "number",
+        "minimum": 0
+      },
+      "seed": {
+        "type": "integer"
+      },
+      "dt_margin": {
+        "type": "number",
+        "minimum": 0
+      },
+      "arm_spacing_estimate": {
+        "type": "number",
+        "minimum": 0
+      },
+      "domain_width": {
+        "type": "number",
+        "minimum": 0
+      },
+      "dt_scheme": {
+        "type": "string",
+        "enum": [
+          "explicit",
+          "implicit",
+          "auto"
+        ]
+      },
+      "diffusion_max": {
+        "type": "number",
+        "minimum": 0
+      },
+      "anisotropy_symmetry": {
+        "type": [
+          "integer",
+          "string"
+        ]
+      },
+      "nucleus_radius": {
+        "type": "number",
+        "minimum": 0
+      },
+      "driving_force": {
+        "type": "number"
+      },
+      "diffusion_liquid": {
+        "type": "number",
+        "minimum": 0
+      },
+      "growth_velocity_estimate": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "qoi_names": [
+    "growth_velocity",
+    "tip_radius",
+    "primary_arm_spacing",
+    "secondary_arm_spacing",
+    "solid_fraction",
+    "phase_fraction",
+    "fs_vs_temperature",
+    "segregation_ratio",
+    "grain_size",
+    "coarsening_exponent",
+    "coarsening_rate_constant",
+    "interface_energy_numerical",
+    "total_free_energy",
+    "nucleation_density",
+    "number_of_nuclei",
+    "eutectic_fraction"
+  ]
+}

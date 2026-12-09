@@ -1,0 +1,95 @@
+# LAMMPS（GRANULAR）基準雛形: STAGE=1 重力堆積(fix pour)→安定化→restart / STAGE=2 restart→上面 lid 圧縮載荷
+# 実機未検証。構文はバージョン依存のものが多い（要確認 = 使用バージョンの doc で確認）。必要パッケージ: GRANULAR
+# 使い方（job ごとの差分は -var だけ。このファイルは基準として 1 つ置く）:
+#   mpirun -np N lmp -in in.dem.lammps -var STAGE 1 -var SEED 5330 -var DT 1e-5 -var NP 2000
+#   mpirun -np N lmp -in in.dem.lammps -var STAGE 2 -var VLID 0.01 -var LAT 0
+# ★変える箇所は「変数ブロック」のみ。LIGGGHTS 雛形 in.dem.liggghts と同名の変数を使う。
+variable STAGE  index 1          # 1=堆積, 2=載荷
+variable LAT    index 0          # 載荷の側方: 0=変位固定(一軸/oedometer), 1=側方応力サーボ(三軸; press/berendsen)
+variable SEED   index 5330       # 挿入 seed（job ごとに変えて job.yaml params に記録）
+variable DT     index 1e-5       # python3 scripts/dem_timestep.py で決める
+variable NP     index 2000
+variable RAD    index 1e-3       # 半径 [m]（単分散）。多分散は fix pour の diam poly
+variable RHO    index 2500
+variable YM     index 1e7        # ヤング率（剛性スケーリング後の値を記録）
+variable PR     index 0.25
+variable GN     index 100.0      # 法線減衰係数（hertz/material の damp。反発係数 e との対応はモデル依存 → 単粒子落下で校正）
+variable MU     index 0.5        # 摩擦係数 μ_s
+variable KETOL  index 1e-9       # 安定化の KE 閾値 [J]（系の基準エネルギーに対する比で再設定）
+variable PCONF  index 1e4        # LAT=1 の側方拘束圧 [Pa]
+variable PDAMP  index 1e-2       # LAT=1 の press/berendsen 緩和時間 [s]（要調整）
+variable VLID   index 0.01       # lid 速度 [m/s]（慣性数 I < V5.inertial_number_max となるよう dem_numbers.py inertial で決める）
+variable LX     index 0.04
+variable LZ     index 0.12
+variable RESTART index packed.restart
+variable DUMPN  index 20000
+
+units           si
+atom_style      sphere
+atom_modify     map array
+newton          off
+if "${STAGE} == 1" then &
+  "boundary p p f" &
+  "region box block 0 ${LX} 0 ${LX} 0 ${LZ} units box" &
+  "create_box 1 box" &
+else &
+  "read_restart ${RESTART}"
+comm_modify     vel yes
+neighbor        ${RAD} bin                  # skin ≈ 最大粒径程度（要調整）
+neigh_modify    delay 0 every 1 check yes
+timestep        ${DT}
+
+# 接触モデル（pair_coeff と壁 fix で同じ係数列を共有）。rolling/twisting を使う場合は末尾に追記:
+#   rolling sds <k_roll> <gamma_roll> <mu_roll>   twisting marshall       （要確認: 引数）
+variable PC string "hertz/material ${YM} ${GN} ${PR} tangential mindlin NULL 1.0 ${MU} damping viscoelastic"
+pair_style      granular
+pair_coeff      * * ${PC}
+
+fix grav all gravity 9.81 vector 0.0 0.0 -1.0
+fix zlo  all wall/gran granular ${PC} zplane 0.0 NULL
+fix integr all nve/sphere
+
+# 診断（LAMMPS には fix check/timestep/gran 相当が無い。Δt は dem_timestep.py で事前確認、ログの Dangerous builds を dem_check.py が読む）
+compute kt  all ke
+compute rke all erotate/sphere
+thermo_style    custom step atoms c_kt c_rke
+thermo          1000
+thermo_modify   lost ignore norm no         # 流出を黙殺するので dem_check.py の Atoms 列で減少を確認
+dump dmp all custom ${DUMPN} post/dump.stage${STAGE} id type x y z radius    # post/ を事前に作る
+
+if "${STAGE} == 2" then "jump SELF load"
+
+# ===== STAGE 1: 堆積 → 安定化 =====
+region slab block 0 ${LX} 0 ${LX} 0.04 0.10 units box
+variable DIAM equal 2.0*${RAD}
+fix ins all pour ${NP} 1 ${SEED} vol 0.25 50 region slab diam one ${DIAM} dens ${RHO} ${RHO} vel 0.0 0.0 0.0 0.0 -0.5
+run             20000
+# 安定化: KE が閾値を下回るまで繰り返し（最大 20 回）
+variable        n loop 20
+label           settle
+run             10000
+variable        kenow equal c_kt
+if "${kenow} < ${KETOL}" then "jump SELF settled"
+next            n
+jump            SELF settle
+label           settled
+write_restart   ${RESTART}
+jump            SELF done
+
+# ===== STAGE 2: 上面 lid（移動する plane region 壁）で載荷 =====
+label load
+variable ST0 equal $(step)
+variable ZTOP equal 0.095                   # 充填体上面の直上（堆積後の最高点 + 余裕に設定）
+variable dz equal -${VLID}*(step-v_ST0)*dt  # lid の初期位置からの変位（run を分割しても連続）
+region lid plane 0 0 ${ZTOP} 0 0 -1 side in move NULL NULL v_dz units box
+fix lidw all wall/gran granular ${PC} region lid
+# 側方応力サーボ（三軸）。応力は box 体積基準で試料体積と異なる点に注意（要確認）
+compute pr all pressure NULL virial
+if "${LAT} == 1" then &
+  "fix lat all press/berendsen x ${PCONF} ${PCONF} ${PDAMP} y ${PCONF} ${PCONF} ${PDAMP} couple none dilate all" &
+  "fix_modify lat press pr"
+# 壁反力: fix wall/gran が力を出力するかは要確認。代替: 載荷面を凍結粒子層にして fix freeze の f_ID[3]
+thermo_style    custom step atoms c_kt c_rke c_pr[1] c_pr[2] c_pr[3] v_dz
+run             100000
+write_restart   loaded.restart
+label done

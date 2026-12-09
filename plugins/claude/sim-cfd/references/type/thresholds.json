@@ -1,0 +1,133 @@
+{
+  "_note": "CFD の既定閾値。経験則・文献の目安であり、QoI の tolerance（aim.qoi[].tolerance）とは別。",
+  "V1.residual_decline_min": {
+    "value": 3,
+    "unit": "桁",
+    "source": "定常 RANS の一般的運用（3–4 桁低下）。経験則・要調整"
+  },
+  "V1.residual_final_max": {
+    "value": 1e-05,
+    "unit": "",
+    "source": "経験則・要調整。正規化の定義はコード依存（OpenFOAM 初期残差 / Fluent scaled residual）"
+  },
+  "V1.energy_residual_final_max": {
+    "value": 1e-06,
+    "unit": "",
+    "source": "Fluent の energy 既定の収束基準 1e-6（要確認）に準拠した経験則。熱流体は流れより厳しく取る"
+  },
+  "V1.cfl_max": {
+    "value": null,
+    "unit": "",
+    "source": "null=判定しない。陽的/LES は 1 以下が目安、PIMPLE の大 Δt では外部反復で収束を確認（Co max の判定は設定した時のみ）"
+  },
+  "V1.diffusion_number_max": {
+    "value": 0.5,
+    "unit": "",
+    "source": "1 次元陽的 FTCS の安定限界 αΔt/Δx² ≤ 1/2。d 次元は 1/(2d)（cfd_thermal.py numbers が --dim で自動換算）。陽的に扱う場合のみ"
+  },
+  "V1.bounding_late_frac": {
+    "value": 0.1,
+    "unit": "",
+    "source": "経験則・要調整。後半ステップのうち bounding が出る割合の上限"
+  },
+  "V1.dt_collapse_ratio": {
+    "value": 0.001,
+    "unit": "",
+    "source": "経験則・要調整（FLOW-3D の dt_last/dt_max。step_line パターンが前提）"
+  },
+  "V1.pressure_nonconv_frac": {
+    "value": 0.1,
+    "unit": "",
+    "source": "経験則・要調整（FLOW-3D の圧力反復非収束メッセージ行数/ステップ数。パターン要確認）"
+  },
+  "V1.monitor_window_frac": {
+    "value": 0.2,
+    "unit": "",
+    "source": "モニタ定常判定の末尾窓（経験則）"
+  },
+  "V1.monitor_steady_factor": {
+    "value": 0.1,
+    "unit": "",
+    "source": "peak-to-peak・ドリフトを QoI tolerance の 1/10 以下（check.md の運用）"
+  },
+  "V2.mesh_nonorth_max": {
+    "value": 70,
+    "unit": "deg",
+    "source": "OpenFOAM checkMesh の既定警告水準（non-orthogonality 70°）"
+  },
+  "V2.mesh_skewness_max": {
+    "value": 4,
+    "unit": "",
+    "source": "OpenFOAM checkMesh の既定（skewness 4）"
+  },
+  "V2.gci_r_min": {
+    "value": 1.3,
+    "unit": "",
+    "source": "Celik et al. 2008（格子細分化比 r ≥ 1.3 を推奨）"
+  },
+  "V5.mass_balance_rel": {
+    "value": 0.005,
+    "unit": "",
+    "source": "入口出口の質量流量差 0.1–0.5%（経験則）。上限側を既定"
+  },
+  "V5.energy_balance_rel": {
+    "value": 0.01,
+    "unit": "",
+    "source": "経験則・要調整（熱流束の面積分収支。相変化・放射を含む場合は潜熱・放射項を含めた収支で評価）"
+  },
+  "V5.yplus_wallfn_min": {
+    "value": 30,
+    "unit": "",
+    "source": "壁関数の適用範囲の一般的目安（30–300）"
+  },
+  "V5.yplus_wallfn_max": {
+    "value": 300,
+    "unit": "",
+    "source": "同上（モデル・文献で幅あり）"
+  },
+  "V5.yplus_lowre_max": {
+    "value": 1,
+    "unit": "",
+    "source": "低 Re 型壁処理の目安（第 1 セル y+ ≲ 1）"
+  },
+  "V5.thermal_output_samples_min": {
+    "value": 10,
+    "unit": "点",
+    "source": "経験則・要調整。液相線→固相線の区間（冷却速度の算出区間）に必要な出力点数。下流の組織計算（ExaCA 等）の入力として冷却速度を捉えるため"
+  },
+  "V5.fraction_range_tol": {
+    "value": 1e-06,
+    "unit": "",
+    "source": "丸め・補間による [0,1] からのはみ出し許容（経験則）"
+  },
+  "V5.mach_incompressible_max": {
+    "value": 0.3,
+    "unit": "",
+    "source": "非圧縮近似の適用限界 Ma<0.3（密度変化 ≈ Ma²/2 で数 %）"
+  },
+  "V5.boiling_overshoot_rel": {
+    "value": 0.2,
+    "unit": "",
+    "source": "経験則・要調整。蒸発モデル無しでの沸点超過の許容（沸点に対する相対値、絶対温度）"
+  },
+  "V5.melt_pool_size_min": {
+    "value": 1e-06,
+    "unit": "m",
+    "source": "経験則。溶融池寸法の下限（ビーム半径・格子より極端に小さい値を弾く。材料・プロセスで要調整）"
+  },
+  "V5.melt_pool_size_max": {
+    "value": 0.01,
+    "unit": "m",
+    "source": "経験則。溶融池寸法の上限（要調整）"
+  },
+  "V5.nusselt_min": {
+    "value": 0.1,
+    "unit": "",
+    "source": "経験則・要調整（桁の妥当性）"
+  },
+  "V5.nusselt_max": {
+    "value": 10000.0,
+    "unit": "",
+    "source": "経験則・要調整（桁の妥当性）"
+  }
+}

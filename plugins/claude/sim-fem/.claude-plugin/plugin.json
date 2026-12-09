@@ -1,0 +1,20 @@
+{
+  "name": "sim-fem",
+  "version": "0.1.0",
+  "description": "FEM（有限要素法）の exp 計画・input 作成・OpenPBS 実行・メッシュ収束/V&V 検証・解析",
+  "author": {
+    "name": "koizumilab",
+    "url": "https://github.com/koizumilab"
+  },
+  "homepage": "https://github.com/koizumilab/simulation-workbench",
+  "repository": "https://github.com/koizumilab/simulation-workbench",
+  "keywords": [
+    "simulation",
+    "fem",
+    "finite-element",
+    "abaqus",
+    "fenics",
+    "moose",
+    "openpbs"
+  ]
+}

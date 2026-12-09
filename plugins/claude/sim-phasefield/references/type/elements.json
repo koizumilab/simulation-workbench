@@ -1,0 +1,8 @@
+{
+  "_comment": "元素集合（pf_guard.py elements が使う）。元素記号は大文字小文字を区別せず比較。",
+  "interstitial_fast": {
+    "elements": ["C", "N", "H", "B"],
+    "source": "一般的知見: 侵入型溶質の拡散係数は置換型より数桁大きい（例: Fe 中の C, N, H）。陽解法の Δt 上限は最大拡散係数で決まる（Δt <= Δx²/(2dD_max)）ため、これらを含むと Δt 制約が厳しくなり、準平衡（瞬時平衡）扱いにするかの判断が要る。B は母相により置換型的にも振る舞う（要確認）",
+    "note": "含む場合は system.model.interstitial_treatment に Δt 制約と準平衡扱いの要否を記録"
+  }
+}

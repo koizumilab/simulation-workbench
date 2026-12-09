@@ -1,0 +1,38 @@
+{
+  "name": "sim-fem",
+  "version": "0.1.0",
+  "description": "FEM（有限要素法）の exp 計画・input 作成・OpenPBS 実行・メッシュ収束/V&V 検証・解析",
+  "author": {
+    "name": "koizumilab",
+    "url": "https://github.com/koizumilab"
+  },
+  "homepage": "https://github.com/koizumilab/simulation-workbench",
+  "repository": "https://github.com/koizumilab/simulation-workbench",
+  "keywords": [
+    "simulation",
+    "fem",
+    "finite-element",
+    "abaqus",
+    "fenics",
+    "moose",
+    "openpbs"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "sim-fem",
+    "shortDescription": "FEM（有限要素法）",
+    "longDescription": "FEM（有限要素法）の exp 計画・input 作成・OpenPBS 実行・メッシュ収束/V&V 検証・解析",
+    "developerName": "koizumilab",
+    "category": "Research",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "FEM（有限要素法）の新しい比較 exp を計画したい",
+      "この exp の結果を検証して"
+    ],
+    "websiteURL": "https://github.com/koizumilab/simulation-workbench"
+  }
+}

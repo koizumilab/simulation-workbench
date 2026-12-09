@@ -1,0 +1,61 @@
+{
+  "system": {
+    "type": "object",
+    "required": ["geometry", "materials", "analysis", "code"],
+    "properties": {
+      "description": {"type": "string"},
+      "geometry": {"type": "object",
+                   "properties": {"source": {"type": ["string", "null"]},
+                                  "version": {"type": ["string", "null"]},
+                                  "symmetry": {"type": ["string", "null"]},
+                                  "units": {"type": ["string", "null"]}}},
+      "materials": {"type": "array",
+                    "items": {"type": "object",
+                              "required": ["name", "model"],
+                              "properties": {"name": {"type": "string"},
+                                             "model": {"type": "string",
+                                                       "enum": ["linear_elastic", "elastoplastic", "hyperelastic",
+                                                                "viscoelastic", "creep", "damage", "user"]},
+                                             "params": {"type": ["object", "null"]},
+                                             "source": {"type": ["string", "null"]}}}},
+      "contact": {"type": ["object", "null"],
+                  "properties": {"pairs": {"type": ["array", "null"]},
+                                 "friction": {"type": ["number", "null"], "minimum": 0},
+                                 "formulation": {"type": ["string", "null"]}}},
+      "boundary_conditions": {"type": ["array", "null"]},
+      "analysis": {"type": "object",
+                   "required": ["type", "solver"],
+                   "properties": {"type": {"type": "string",
+                                           "enum": ["static", "quasi_static", "dynamic", "modal", "buckling", "thermal", "coupled"]},
+                                  "solver": {"type": "string", "enum": ["implicit", "explicit", "direct", "iterative"]},
+                                  "nonlinear_geometry": {"type": "boolean"}}},
+      "code": {"type": "object",
+               "required": ["name"],
+               "properties": {"name": {"type": "string"}, "version": {"type": ["string", "null"]}}},
+      "sources": {"type": ["array", "null"]}
+    }
+  },
+  "params": {
+    "type": "object",
+    "properties": {
+      "h": {"type": "number", "minimum": 0},
+      "n_elements": {"type": "integer", "minimum": 1},
+      "element_order": {"type": "integer", "minimum": 1, "maximum": 4},
+      "element_type": {"type": "string"},
+      "integration": {"type": "string", "enum": ["full", "reduced", "selective_reduced", "hybrid", "incompatible_modes"]},
+      "time_increment": {"type": "number", "minimum": 0},
+      "time_increment_min": {"type": "number", "minimum": 0},
+      "total_time": {"type": "number", "minimum": 0},
+      "mass_scaling": {"type": ["number", "boolean"]},
+      "load": {"type": "number"},
+      "load_rate": {"type": "number"},
+      "friction": {"type": "number", "minimum": 0},
+      "nl_rel_tol": {"type": "number", "minimum": 0},
+      "linear_rel_tol": {"type": "number", "minimum": 0},
+      "mesh_file": {"type": "string"},
+      "seed": {"type": "integer"}
+    }
+  },
+  "qoi_names": ["reaction_force", "max_displacement", "max_von_mises", "strain_energy", "initial_stiffness",
+                "peak_load", "natural_frequency", "buckling_load", "stress_concentration_factor"]
+}

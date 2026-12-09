@@ -1,0 +1,82 @@
+# 記録の規約（experiments / exp / job / run）
+
+## ディレクトリ
+
+```
+<workspace>/experiments/
+  README.md                  # exp 一覧（simwb.py index が生成）
+  exp_<YYYYMMDD>-<slug>/     # exp = 1 比較
+    metadata.yaml  README.md
+    jobs/<job-id>/           # job.yaml, submit.sh, input, runs/<n>/
+    analysis/                # 解析スクリプト・図・表・verification/
+    .guard/<gate>.json       # ガードレール評価結果（生成物。手で編集しない）
+```
+
+- slug は英小文字・数字・`-`。`job-id` は `j<2桁>-<短名>`（並び順 = 比較軸の順）。
+- 単位の分け方は `units.md`。run ディレクトリは上書きしない。実行時の作業ディレクトリは `runs/<n>/`。
+
+## 役割分担
+
+| ファイル | 読み手 | 内容 |
+|---|---|---|
+| `metadata.yaml` | 機械 | 構造化された設定と判定（正本） |
+| `README.md` | 人間 | 目的の背景・判断ログ・結果・結論（metadata の丸写しをしない） |
+| `job.yaml` | 機械 | params・投入履歴・job 単位の検証判定（正本） |
+
+README の表は正本から作る。記録の作成・更新は `record-experiment`。
+
+## metadata.yaml
+
+`templates/metadata.yaml` を正とする。
+
+| キー | 内容 |
+|---|---|
+| `id`, `type`, `kind`, `phase`, `created`, `updated`, `owner`, `tags` | 識別・索引。`updated` は変更のたび更新 |
+| `aim.question` | 検証する問い（1 文） |
+| `aim.qoi[]` | `name`, `unit`, `tolerance`, `plausible_range: [lo, hi]`, `plausible_source` |
+| `aim.decision` | 結論の判定基準 |
+| `system` | 対象系（キーは `references/type/plan.md`・schema） |
+| `design.vary` / `design.fixed` | 変える条件 / 固定する条件 |
+| `design.depends_on[]` | 前提とする exp id |
+| `design.inputs_from[]` | 任意。上流成果物 `{exp, job, path}`（`exp` は `depends_on` に含める） |
+| `design.regime` | 任意。`{<無次元数名>: [lo, hi]}`（`physical-validity.md`） |
+| `design.jobs[]` | job id 一覧 |
+| `design.pbs` | queue / select / walltime の既定 |
+| `design.notes` | 任意。単位判断・例外の記録 |
+| `verification.thresholds` | 任意。閾値の上書き（`verification.md`「閾値」） |
+| `verification.required[]` | 必須検証レベル `V0`..`V7` |
+| `verification.exp_level` | job をまたぐ判定（V2・V3・V4） |
+| `conclusion` | `summary`, `verdict`, `next`。convergence/calibration は `adopted: {param: value}` |
+| `guardrails.acks[]` / `waivers[]` | 確認・免除の記録（`guardrails.md`） |
+
+## job.yaml
+
+| キー | 内容 |
+|---|---|
+| `id`, `params`, `seed` | job id、vary の値（1 水準分）、乱数 seed（確率的計算のみ） |
+| `status` | `planned \| prepared \| ready \| submitted \| running \| finished \| passed \| failed \| excluded` |
+| `runs[].run` / `reason` | run 番号 / `initial \| fix \| extend \| rerun` |
+| `runs[].restart_from` / `stage` | extend の元 run / 多段の段名 |
+| `runs[].pbs_id` / `submitted` / `finished` | 投入情報 |
+| `runs[].exit_status` / `resources_used` | `{walltime, mem, ncpus}` |
+| `runs[].verdict` | `pass \| fail \| n/a \| unknown`（`verification.md`） |
+| `runs[].failure` | fail の run のみ（`failures.md`） |
+| `runs[].diagnosis` / `notes` | 症状 → 原因 → 確認 → 対処 / 備考 |
+| `verification.<Lv>` | `{verdict, evidence}`（最新 run に対する判定） |
+
+## schema（`references/type/schema.json`）
+
+`simwb.py validate` が `system`（phase が design 以降）と `params`（job 登録後）を検査する（PyYAML 必須。無ければ WARN でスキップ）。
+
+- JSON Schema の部分集合: `type`, `required`, `properties`, `enum`, `minimum`, `maximum`, `items`。他のキーは無視。違反は ERROR。
+- `qoi_names` は `aim.qoi[].name` の推奨名。一覧外は WARN。
+- `params` は job 1 つ分の値（`design.vary` のリストではない）。
+
+## README.md（exp）
+
+`templates/README.md` を正とする。判断ログは追記のみ: `YYYY-MM-DD [phase] 何を決めた・変えた — 理由（根拠ファイル）`。結論は冒頭「概要」にも 1–3 行で書く。
+
+## 記録の原則
+- 判断は README 判断ログと metadata/job.yaml に残す（会話にだけ残さない）。
+- 数値は単位付き。参照値は出典付き。コード・バージョン・入力データの名前とハッシュを `system` に記録。
+- verdict は `pass | fail | n/a | unknown` のみ（`verification.md`「判定値」）。

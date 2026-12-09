@@ -1,0 +1,126 @@
+{
+  "_comment": "Phase Field の判定閾値の既定。キーは <level>.<metric>。上書き: --threshold KEY=VALUE > metadata.yaml verification.thresholds。pf_check.py は V1.cutback_frac_max / V1.dt_collapse_ratio / V5.*、pf_scheil.py は V5.scheil_*、pf_params.py は V2.interface_cells_min / V1.dt_margin_max を使う。pf_guard.py は V1.dt_safety_factor / V5.anisotropy_stiffness_margin / V5.nucleus_radius_ratio_min / V5.partition_coeff_min / V4.domain_diffusion_length_factor /  V1.dt_margin_max / V2.interface_cells_min / V4.* / V5.energy_increase_rel / V5.mass_rel を使う。",
+  "V1.cutback_frac_max": {
+    "value": 0.05,
+    "unit": "",
+    "source": "経験則・要調整。時間刻み縮小・解の再計算（MOOSE: Solve Did NOT Converge、MICRESS: ログの時間刻み縮小の文言は要確認）の回数/全ステップ数",
+    "note": "超えると V1 fail。多発は dt 過大・初期界面が急峻"
+  },
+  "V1.dt_collapse_ratio": {
+    "value": 0.001,
+    "unit": "",
+    "source": "経験則・要調整。最終 dt / 最大 dt がこれ未満なら dt 張り付き（硬い挙動・不安定の兆候）",
+    "note": "MICRESS の自動時間刻み制御でも同じ指標を使う（ステップ行の文言を --patterns で指定した場合）"
+  },
+  "V1.dt_margin_max": {
+    "value": 0.5,
+    "unit": "",
+    "source": "経験則・要調整（check.md: 陽解法は Δt/Δt_crit ≤ 0.5。上限は線形安定性の目安）",
+    "note": "pf_params.py --dt の判定。MICRESS は自動制御のため参考値"
+  },
+  "V2.interface_cells_min": {
+    "value": 4,
+    "unit": "points",
+    "source": "経験則・要調整（10–90 幅内に 4–5 点以上。採用値は V2 の収束で決める）。MICRESS の「数値界面幅（格子点数）」の推奨値は版・マニュアルで要確認",
+    "note": "pf_params.py の 10-90 幅/Δx の判定。MICRESS では .dri の界面幅（格子点数）に読み替える"
+  },
+  "V5.energy_increase_rel": {
+    "value": 1e-08,
+    "unit": "relative to |F0|",
+    "source": "経験則・要調整（丸め誤差の許容。勾配流・等温・ノイズなしのみ）",
+    "note": "F の 1 ステップ増加量/|F0|。MICRESS は全自由エネルギー列の有無を要確認"
+  },
+  "V5.mass_rel": {
+    "value": 1e-06,
+    "unit": "relative",
+    "source": "経験則・要調整（非線形許容 nl_rel_tol に依存。陽解法では丸め程度、MICRESS は成分保存の精度を要確認）",
+    "note": "max|c-c0|/|c0|"
+  },
+  "V5.phi_bounds_tol": {
+    "value": 0.01,
+    "unit": "",
+    "source": "経験則・要調整。0<=φ<=1 からの逸脱。CH は最大値原理が無く微小オーバーシュートは誤りと限らない"
+  },
+  "V5.scheil_band_tol": {
+    "value": 0.03,
+    "unit": "fraction",
+    "source": "経験則・要調整。シミュレーションの固相率が [Scheil, てこ] の帯からはみ出してよい量（線形化状態図・メッシュ・温度の離散化の許容）",
+    "note": "pf_scheil.py --ref band の判定"
+  },
+  "V5.scheil_rmse_max": {
+    "value": 0.05,
+    "unit": "fraction",
+    "source": "経験則・要調整。固相率の RMS 差（--ref scheil|lever）。後方拡散・有限拡散のあるシミュレーションは Scheil/てこと完全には一致しない",
+    "note": "既定は帯判定（--ref band）。rmse 判定は --ref scheil|lever のとき"
+  },
+  "V4.domain_lambda_ratio_min": {
+    "value": 10,
+    "unit": "",
+    "source": "経験則・要確認（スピノーダルで領域 ≥ 10 λ_max）。人が判定する際の参照値（現状スクリプト未使用）"
+  },
+  "V4.domain_arm_spacing_ratio_min": {
+    "value": 4,
+    "unit": "",
+    "source": "経験則・要確認（デンドライト列の領域幅/一次アーム間隔。周期境界での量子化を避ける目安）。現状スクリプト未使用"
+  },
+  "V4.thermal_grid_ratio_max": {
+    "value": 10,
+    "unit": "",
+    "source": "経験則・要調整（熱解析格子/MICRESS 格子の比。比が大きいと温度勾配・冷却速度が補間でなまる。系・補間法で要確認）",
+    "note": "pf_guard.py thermal-ratio の警告"
+  },
+  "V1.dt_safety_factor": {
+    "value": 0.5,
+    "unit": "",
+    "source": "経験則・要調整（陽解法 Δt <= 係数·Δx²/(2dD_max)。check.md の安定条件の余裕 0.5）",
+    "note": "pf_guard.py dt-diffusion。MICRESS の自動時間刻みでは設定上限（dt_max）に適用"
+  },
+  "V5.anisotropy_stiffness_margin": {
+    "value": 1.0,
+    "unit": "fraction of limit",
+    "source": "導出: n 回対称 2D 異方性 σ(1+ε cos nθ) の界面スティフネス σ+σ'' = σ(1-(n²-1)ε cos nθ) > 0 ⇔ ε < 1/(n²-1)（n=4: 1/15）。係数 1.0 = 限界そのもの。余裕を取るなら <1",
+    "note": "pf_guard.py anisotropy。3D 立方異方性は定義が異なり対象外（unknown）"
+  },
+  "V5.nucleus_radius_ratio_min": {
+    "value": 1.0,
+    "unit": "",
+    "source": "古典核生成: 初期核半径 > 臨界半径 r* = (d-1)σ/ΔG_v（3D: 2σ/ΔG_v）。比 r0/r* の下限",
+    "note": "pf_guard.py nucleus-radius"
+  },
+  "V4.domain_diffusion_length_factor": {
+    "value": 3,
+    "unit": "",
+    "source": "経験則・要調整。領域幅 >= 係数 × 拡散長 D/V（拡散場が境界に到達しない目安）",
+    "note": "pf_guard.py domain-diffusion"
+  },
+  "V5.partition_coeff_min": {
+    "value": 0.05,
+    "unit": "",
+    "source": "経験則・要調整。k がこれ未満の元素は固液界面の溶質排出が強く、格子・界面幅の影響と溶質トラッピング（薄界面補正）に注意",
+    "note": "pf_guard.py elements"
+  },
+  "V5.sum_to_tol": {
+    "value": 1e-06,
+    "unit": "",
+    "source": "経験則・要調整。相分率の和 = 1、多相場 Σφ_i = 1 の許容（丸め誤差）",
+    "note": "phys.sum_to の tol"
+  },
+  "V5.composition_negative_tol": {
+    "value": 1e-06,
+    "unit": "",
+    "source": "経験則・要調整。組成の負値許容（丸め誤差。物理的下限は 0）",
+    "note": "phys.nonneg の tol"
+  },
+  "V5.arm_spacing_plausible_min": {
+    "value": 1e-07,
+    "unit": "m",
+    "source": "経験則・要調整。凝固デンドライトのアーム間隔の桁の下限（急冷でも通常 0.1 µm 以上）。系・単位で要確認",
+    "note": "phys.plausible の min（単位は出力に合わせて換算）"
+  },
+  "V5.arm_spacing_plausible_max": {
+    "value": 0.001,
+    "unit": "m",
+    "source": "経験則・要調整。アーム間隔の桁の上限（1 mm 超は領域・時間スケールの誤りを疑う）",
+    "note": "phys.plausible の max"
+  }
+}

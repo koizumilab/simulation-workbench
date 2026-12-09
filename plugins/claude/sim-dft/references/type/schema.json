@@ -1,0 +1,47 @@
+{
+  "system": {
+    "type": "object",
+    "required": ["structure", "code", "functional", "pseudopotential", "spin"],
+    "properties": {
+      "description": {"type": "string"},
+      "structure": {"type": "object", "required": ["source", "formula"],
+                    "properties": {"source": {"type": "string"}, "formula": {"type": "string"},
+                                   "natoms": {"type": ["integer", "null"], "minimum": 1},
+                                   "supercell": {"type": ["string", "null"]}}},
+      "code": {"type": "object", "required": ["name"],
+               "properties": {"name": {"type": "string", "enum": ["VASP", "QE", "Quantum ESPRESSO", "CP2K", "ABINIT", "CASTEP", "GPAW", "other"]},
+                              "version": {"type": "string"}}},
+      "functional": {"type": "string", "enum": ["LDA", "PBE", "PBEsol", "SCAN", "r2SCAN", "HSE06", "other"]},
+      "pseudopotential": {"type": "object", "required": ["set"],
+                          "properties": {"set": {"type": "string"}, "files": {"type": "array", "items": {"type": "string"}},
+                                         "valence": {"type": "object"}}},
+      "spin": {"type": "object", "required": ["polarized"],
+               "properties": {"polarized": {"type": "boolean"}, "magmom": {"type": "object"}, "soc": {"type": "boolean"}}},
+      "hubbard_u": {"type": "object"},
+      "vdw": {"type": "string"},
+      "sources": {"type": "array", "items": {"type": "string"}}
+    }
+  },
+  "params": {
+    "type": "object",
+    "properties": {
+      "encut": {"type": "number", "minimum": 50, "maximum": 3000},
+      "ecutwfc": {"type": "number", "minimum": 5},
+      "ecutrho": {"type": "number", "minimum": 5},
+      "kspacing": {"type": "number", "minimum": 0.01, "maximum": 5},
+      "kmesh": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+      "sigma": {"type": "number", "minimum": 0, "maximum": 2},
+      "ismear": {"type": "integer", "minimum": -5, "maximum": 2},
+      "ediff": {"type": "number", "minimum": 0},
+      "ediffg": {"type": "number"},
+      "nsw": {"type": "integer", "minimum": 0},
+      "isif": {"type": "integer", "minimum": 0, "maximum": 8},
+      "supercell": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+      "vacuum": {"type": "number", "minimum": 0},
+      "nlayers": {"type": "integer", "minimum": 1}
+    }
+  },
+  "qoi_names": ["total_energy_per_atom", "energy_difference", "formation_energy", "adsorption_energy", "segregation_energy",
+                "surface_energy", "lattice_constant", "volume", "bulk_modulus", "elastic_constant", "stress", "max_force",
+                "band_gap", "magnetic_moment", "work_function"]
+}

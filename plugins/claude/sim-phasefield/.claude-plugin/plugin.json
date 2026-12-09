@@ -1,0 +1,19 @@
+{
+  "name": "sim-phasefield",
+  "version": "0.1.0",
+  "description": "Phase Field（フェーズフィールド法）の exp 計画・input 作成・OpenPBS 実行・界面解像度/エネルギー散逸検証・解析",
+  "author": {
+    "name": "koizumilab",
+    "url": "https://github.com/koizumilab"
+  },
+  "homepage": "https://github.com/koizumilab/simulation-workbench",
+  "repository": "https://github.com/koizumilab/simulation-workbench",
+  "keywords": [
+    "simulation",
+    "phase-field",
+    "microstructure",
+    "moose",
+    "prisms-pf",
+    "openpbs"
+  ]
+}

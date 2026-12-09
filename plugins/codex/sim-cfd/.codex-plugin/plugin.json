@@ -1,0 +1,38 @@
+{
+  "name": "sim-cfd",
+  "version": "0.1.0",
+  "description": "CFD（数値流体力学）の exp 計画・input 作成・OpenPBS 実行・残差/格子収束(GCI)/統計収束検証・解析",
+  "author": {
+    "name": "koizumilab",
+    "url": "https://github.com/koizumilab"
+  },
+  "homepage": "https://github.com/koizumilab/simulation-workbench",
+  "repository": "https://github.com/koizumilab/simulation-workbench",
+  "keywords": [
+    "simulation",
+    "cfd",
+    "fluid-dynamics",
+    "openfoam",
+    "fluent",
+    "gci",
+    "openpbs"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "sim-cfd",
+    "shortDescription": "CFD（数値流体力学）",
+    "longDescription": "CFD（数値流体力学）の exp 計画・input 作成・OpenPBS 実行・残差/格子収束(GCI)/統計収束検証・解析",
+    "developerName": "koizumilab",
+    "category": "Research",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "CFD（数値流体力学）の新しい比較 exp を計画したい",
+      "この exp の結果を検証して"
+    ],
+    "websiteURL": "https://github.com/koizumilab/simulation-workbench"
+  }
+}

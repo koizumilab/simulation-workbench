@@ -1,0 +1,435 @@
+{
+ "rules": [
+  {
+   "id": "pf.interface.cells",
+   "gate": "input",
+   "severity": "error",
+   "summary": "数値界面幅（界面内格子点数 W/Δx）が V2.interface_cells_min 以上",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "cells",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v2-離散化収束δxδt界面幅"
+  },
+  {
+   "id": "pf.dt.diffusion",
+   "gate": "input",
+   "severity": "error",
+   "summary": "Δt ≤ V1.dt_safety_factor×Δx²/(2dD_max)（陽解法。MICRESS の自動時間刻みは設定上限 dt_max に適用。陰解法は n/a）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "dt-diffusion",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v1-反復収束"
+  },
+  {
+   "id": "pf.dt.margin",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "陽解法の Δt/Δt_crit（AC/CH の線形安定性）が V1.dt_margin_max 以下",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "dt-margin",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v1-反復収束"
+  },
+  {
+   "id": "pf.thermo.recorded",
+   "gate": "input",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "熱力学 DB 連携（TQ/線形化）の DB パスとハッシュを記録",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "thermo-recorded",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "input.md#micressdri"
+  },
+  {
+   "id": "pf.thermo.coverage",
+   "gate": "input",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "入力で使う全元素・全相が TDB（ELEMENT/PHASE 行）に存在（.dri のキーワードは要確認: --dri-patterns で差し替え）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "tdb-coverage",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "input.md#micressdri"
+  },
+  {
+   "id": "pf.interaction.coverage",
+   "gate": "input",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "出現しうる全相ペアに界面エネルギーとモビリティが定義（出現しない対は pairs_not_occurring）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "interaction-coverage",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "input.md#micressdri"
+  },
+  {
+   "id": "pf.thermo.tdb_range",
+   "gate": "input",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "計算温度範囲が TDB の全 FUNCTION の有効温度範囲内",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "tdb-range",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "check.md#v1micress-追加時間刻みの自動制御と熱力学範囲"
+  },
+  {
+   "id": "pf.thermo.linearization_range",
+   "gate": "input",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "線形化状態図を使う場合、計算の温度範囲・初期組成が線形化範囲内",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "linearization",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "check.md#v1micress-追加時間刻みの自動制御と熱力学範囲"
+  },
+  {
+   "id": "pf.solidus.reach",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "計算終了までに温度が固相線を下回る（冷却速度×時間と凝固温度範囲）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "solidus",
+     "{job_dir}"
+    ]
+   },
+   "ref": "plan.md#micress-の-exp-設計"
+  },
+  {
+   "id": "pf.anisotropy.stiffness",
+   "gate": "input",
+   "severity": "error",
+   "summary": "n 回対称異方性 ε < margin/(n²-1)（4 回: 1/15。超えると界面スティフネスが負でファセット化・不適切化。3D 立方は手動）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "anisotropy",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v6-検証validationとコード検証"
+  },
+  {
+   "id": "pf.nucleus.radius",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "初期核半径 > 臨界半径 r*=(d-1)σ/ΔG_v（データがある場合）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "nucleus-radius",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#失敗パターン"
+  },
+  {
+   "id": "pf.domain.size",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "領域幅がアーム間隔の V4.domain_arm_spacing_ratio_min 倍以上",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "domain",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v4-領域境界"
+  },
+  {
+   "id": "pf.domain.diffusion",
+   "gate": "design",
+   "severity": "warn",
+   "summary": "領域幅 ≥ V4.domain_diffusion_length_factor×拡散長 D/V",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "domain-diffusion",
+     "{job_dir}"
+    ]
+   },
+   "ref": "check.md#v4-領域境界"
+  },
+  {
+   "id": "pf.elements.conditions",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "元素で変わる条件（侵入型 C/N/H/B、k 極小、化学量論相、TDB 磁性寄与）への対応を system に記録（元素集合は elements.json）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "elements",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "check.md#v1micress-追加時間刻みの自動制御と熱力学範囲"
+  },
+  {
+   "id": "pf.thermal.record",
+   "gate": "input",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "外部温度場を読む場合、温度場ファイル・熱格子幅・補間法（空間/時間）を記録",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "thermal-record",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "input.md#熱履歴からの組織予測外部温度場を-micress-に渡す場合の注意"
+  },
+  {
+   "id": "pf.thermal.grid_ratio",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "熱解析格子と MICRESS 格子の比が V4.thermal_grid_ratio_max 以下",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "thermal-ratio",
+     "{job_dir}"
+    ]
+   },
+   "ref": "input.md#熱履歴からの組織予測外部温度場を-micress-に渡す場合の注意"
+  },
+  {
+   "id": "pf.thermal.upstream",
+   "gate": "input",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "外部温度場は上流 exp を depends_on に記載し、パス＋sha256 で参照（ファイルがあれば照合）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "thermal-upstream",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "input.md#熱履歴からの組織予測外部温度場を-micress-に渡す場合の注意"
+  },
+  {
+   "id": "pf.thermal.frozen_applicability",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "熱解析由来の G・冷却速度を一定値（凍結温度近似）で与える場合は適用条件を記録",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "frozen",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "input.md#熱履歴からの組織予測外部温度場を-micress-に渡す場合の注意"
+  },
+  {
+   "id": "pf.thermal.consistency",
+   "gate": "input",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "熱解析と MICRESS の熱力学データ（液相線・固相線・潜熱）が整合している（外部熱履歴使用時）",
+   "check": {
+    "manual": "熱解析側と線形化/TQ 側の液相線・固相線・潜熱を並べ、差が許容内（または合わせた）ことを記録した（ack）"
+   },
+   "ref": "input.md#熱履歴からの組織予測外部温度場を-micress-に渡す場合の注意"
+  },
+  {
+   "id": "pf.thermal.supercooling",
+   "gate": "input",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "熱モデルが平衡（過冷なし）を仮定する場合の過冷の扱いを記録",
+   "check": {
+    "manual": "熱モデルの凝固開始温度の仮定と、MICRESS の核生成過冷度の与え方を記録した（ack）"
+   },
+   "ref": "input.md#熱履歴からの組織予測外部温度場を-micress-に渡す場合の注意"
+  },
+  {
+   "id": "pf.thermal.domain_cut",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "熱解析から切り出す領域・境界条件が代表的で、液相流動を含まない影響を許容できる",
+   "check": {
+    "manual": "切り出し領域（G・凝固速度の範囲を含むか）、境界条件、対流の影響（溶融池等）の判断を記録した（ack）"
+   },
+   "ref": "input.md#熱履歴からの組織予測外部温度場を-micress-に渡す場合の注意"
+  },
+  {
+   "id": "pf.kinetics.mobility_validity",
+   "gate": "input",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "モビリティ/カイネティック係数の妥当性（薄界面補正の有無・数値界面幅が物理幅より大きい場合の扱い）",
+   "check": {
+    "manual": "モビリティの導出（熱力学・拡散から/人工値）と薄界面補正の要否を記録した（ack）"
+   },
+   "ref": "input.md#micressdri"
+  },
+  {
+   "id": "pf.model.dimension_reason",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "2D/3D の選択理由を記録（2D の結論を 3D に一般化しない）",
+   "check": {
+    "manual": "2D/3D の選択理由と、結論の適用範囲を記録した（ack）"
+   },
+   "ref": "check.md#v4-領域境界"
+  },
+  {
+   "id": "pf.energy.monotone",
+   "gate": "check",
+   "severity": "error",
+   "summary": "全自由エネルギーが単調非増加（勾配流・等温・ノイズ/外部仕事なし。成り立たない条件は waiver）",
+   "check": {
+    "builtin": "phys.monotone",
+    "file": "{run_dir}/*_out.csv",
+    "columns": [
+     "total_F"
+    ],
+    "direction": "decreasing",
+    "tol": "V5.energy_increase_rel"
+   },
+   "ref": "check.md#v5-物理整合中心の一つ"
+  },
+  {
+   "id": "pf.mass.conservation",
+   "gate": "check",
+   "severity": "error",
+   "summary": "総組成が保存（相対ドリフト < V5.mass_rel）",
+   "check": {
+    "builtin": "phys.balance",
+    "file": "{run_dir}/*_out.csv",
+    "columns": [
+     "total_c"
+    ],
+    "tol": "V5.mass_rel"
+   },
+   "ref": "check.md#v5-物理整合中心の一つ"
+  },
+  {
+   "id": "pf.phi.range",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "秩序変数が 0 ≤ φ ≤ 1（CH は最大値原理がなく微小逸脱は誤りと限らない）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/*_out.csv",
+    "columns": [
+     "phi_min",
+     "phi_max"
+    ],
+    "min": 0,
+    "max": 1,
+    "tol": "V5.phi_bounds_tol"
+   },
+   "ref": "check.md#v5-物理整合中心の一つ"
+  },
+  {
+   "id": "pf.composition.nonneg",
+   "gate": "check",
+   "severity": "error",
+   "summary": "組成（濃度・モル分率）が非負",
+   "check": {
+    "builtin": "phys.nonneg",
+    "file": "{run_dir}/*_out.csv",
+    "columns": [
+     "c_min"
+    ],
+    "tol": "V5.composition_negative_tol"
+   },
+   "ref": "check.md#v5-物理整合中心の一つ"
+  },
+  {
+   "id": "pf.phasefraction.sum",
+   "gate": "check",
+   "severity": "error",
+   "summary": "相分率の和 = 1（多相場の Σφ_i = 1）。列名は要確認（表形式出力の実列名に置換）",
+   "check": {
+    "builtin": "phys.sum_to",
+    "file": "{run_dir}/*_out.csv",
+    "columns": [
+     "<相分率列 1（要確認）>",
+     "<相分率列 2（要確認）>"
+    ],
+    "tol": "V5.sum_to_tol",
+    "target": 1
+   },
+   "ref": "check.md#v5-物理整合中心の一つ"
+  },
+  {
+   "id": "pf.microstructure.plausible",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "組織スケール（アーム間隔等）の桁が妥当（単位の取り違え・領域/時間スケールの誤りの検知）。列名は要確認",
+   "check": {
+    "builtin": "phys.plausible",
+    "file": "{run_dir}/../../analysis/qoi.csv",
+    "columns": [
+     "primary_arm_spacing"
+    ],
+    "min_key": "V5.arm_spacing_plausible_min",
+    "max_key": "V5.arm_spacing_plausible_max"
+   },
+   "ref": "analyze.md#典型的な-qoi"
+  },
+  {
+   "id": "pf.fs.scheil",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "固相率 fs(T) が Scheil とてこの帯（または RMS）に入る（相分率と状態図の比較。lin_tm/lin_k/lin_ml/c0 を記録）",
+   "check": {
+    "script": "pf_guard.py",
+    "args": [
+     "scheil",
+     "{run_dir}",
+     "--T-col",
+     "T",
+     "--fs-col",
+     "fs"
+    ]
+   },
+   "ref": "check.md#micress-固相率と状態図scheilてこpf_scheilpy"
+  }
+ ]
+}

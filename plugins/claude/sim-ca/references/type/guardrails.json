@@ -1,0 +1,333 @@
+{
+ "rules": [
+  {
+   "id": "ca.thermal.depends_on",
+   "gate": "design",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "温度源が external なら上流の熱解析 exp を depends_on で参照している",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "depends",
+     "{exp_dir}"
+    ]
+   },
+   "ref": "thermal-coupling.md#8"
+  },
+  {
+   "id": "ca.thermal.same_material_data",
+   "gate": "design",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "液相線・固相線・潜熱・凝固温度範囲が上流熱解析と同じデータ（出典・値）",
+   "check": {
+    "manual": "上流 exp の system.material と本 exp の system.material の出典・値が一致することを確認した"
+   },
+   "ref": "thermal-coupling.md#2"
+  },
+  {
+   "id": "ca.thermal.undercooling_not_doubled",
+   "gate": "design",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "熱モデルの平衡仮定と CA の過冷度・核生成を二重に扱わない/抜け落とさない",
+   "check": {
+    "manual": "熱解析側の過冷・潜熱の扱いと、CA 側の界面応答関数・核生成過冷度の分担を README に書いた"
+   },
+   "ref": "thermal-coupling.md#2"
+  },
+  {
+   "id": "ca.thermal.resolution_ratio",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "熱解析メッシュと CA セルの比・補間方法を決め、溶融池/凝固前面を捉える解像度か",
+   "check": {
+    "manual": "熱メッシュ/CA セル比、溶融池寸法に対するセル数、補間法を design.notes に書いた"
+   },
+   "ref": "thermal-coupling.md#1"
+  },
+  {
+   "id": "ca.thermal.output_interval",
+   "gate": "input",
+   "severity": "error",
+   "summary": "熱履歴の出力間隔×冷却速度が凝固温度範囲に対して粗すぎない",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "interval",
+     "{job_dir}"
+    ]
+   },
+   "ref": "thermal-coupling.md#1"
+  },
+  {
+   "id": "ca.thermal.liquidus_crossing",
+   "gate": "input",
+   "severity": "error",
+   "summary": "液相線を上回ったまま記録が終わる点（凝固の取りこぼし）が許容内",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "crossing",
+     "{job_dir}"
+    ]
+   },
+   "ref": "thermal-coupling.md#1"
+  },
+  {
+   "id": "ca.thermal.remelt_policy",
+   "gate": "input",
+   "severity": "error",
+   "summary": "再溶融（複数サイクル）がある場合、採用サイクルと基板引き継ぎ方針が記録されている",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "remelt",
+     "{job_dir}"
+    ]
+   },
+   "ref": "thermal-coupling.md#3"
+  },
+  {
+   "id": "ca.thermal.provenance",
+   "gate": "input",
+   "severity": "error",
+   "summary": "上流成果物の depends_on・パス・sha256 が記録され実体と一致",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "provenance",
+     "{job_dir}",
+     "--workspace",
+     "{workspace}"
+    ]
+   },
+   "ref": "thermal-coupling.md#8"
+  },
+  {
+   "id": "ca.thermal.frame",
+   "gate": "input",
+   "severity": "error",
+   "summary": "座標の原点・向き・長さ/時間の単位・時間原点が記録されている",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "frame",
+     "{job_dir}"
+    ]
+   },
+   "ref": "thermal-coupling.md#6"
+  },
+  {
+   "id": "ca.thermal.interpolation",
+   "gate": "input",
+   "severity": "warn",
+   "summary": "空間・時間の補間方法が記録されている",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "interpolation",
+     "{job_dir}"
+    ]
+   },
+   "ref": "thermal-coupling.md#1"
+  },
+  {
+   "id": "ca.thermal.cfl",
+   "gate": "input",
+   "severity": "error",
+   "summary": "時間刻み×最大界面速度がセル寸法に対して大きすぎない（V·dt/Δx）",
+   "check": {
+    "manual": "ca_thermal.py cfl で V1.cfl_max 以下を確認し evidence に残した"
+   },
+   "ref": "check.md#v1"
+  },
+  {
+   "id": "ca.thermal.melt_pool_match",
+   "gate": "check",
+   "severity": "warn",
+   "summary": "受け渡し後の溶融域・ピーク温度分布が熱解析と一致",
+   "check": {
+    "manual": "CA 入力の融解域寸法・ピーク温度分布を熱解析の出力と比較した"
+   },
+   "ref": "thermal-coupling.md#7"
+  },
+  {
+   "id": "ca.thermal.flow_effect",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "熱解析は対流を含むが CA は液相流動を含まない影響（溶質・破片輸送の欠如）を結論に反映",
+   "check": {
+    "manual": "結論に『液相流動・破片輸送は CA に含まれない』制約と影響の見積りを書いた"
+   },
+   "ref": "thermal-coupling.md#5"
+  },
+  {
+   "id": "ca.thermal.solid_state_scope",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "固相変態・再結晶・粒成長は対象外であることを結論に明記",
+   "check": {
+    "manual": "結論に固相変態・再結晶が CA の対象外であることを書き、EBSD 比較の限界を示した"
+   },
+   "ref": "thermal-coupling.md#3"
+  },
+  {
+   "id": "ca.thermal.input_uncertainty",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "熱入力（吸収率等）・熱解析の格子収束の不確かさが組織指標に伝播されている",
+   "check": {
+    "manual": "熱入力・熱格子の感度を u_num/結論に含めた、または含めない理由を書いた"
+   },
+   "ref": "thermal-coupling.md#7"
+  },
+  {
+   "id": "ca.phys.cooling_rate_and_order",
+   "gate": "check",
+   "severity": "error",
+   "scope": "exp",
+   "summary": "冷却速度 cr>0・融解時刻 tm < 液相線通過時刻 tl・値が有限（温度データ）",
+   "check": {
+    "script": "ca_thermal.py",
+    "args": [
+     "check",
+     "--file",
+     "{exp_dir}/analysis/tmtlcr.csv"
+    ]
+   },
+   "ref": "check.md#v5"
+  },
+  {
+   "id": "ca.phys.gradient_nonneg",
+   "gate": "check",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "温度勾配 G >= 0・凝固速度 R >= 0（算出した G,R の点表。ファイル名は運用で決める）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{exp_dir}/analysis/gr_points.csv",
+    "columns": [
+     "G",
+     "R"
+    ],
+    "min": 0
+   },
+   "ref": "thermal-coupling.md#4"
+  },
+  {
+   "id": "ca.phys.solid_fraction_monotone",
+   "gate": "check",
+   "severity": "error",
+   "summary": "凝固率（固相セル率）の時間履歴が単調増加（再溶融を扱う系では層ごとに分けて評価）",
+   "check": {
+    "builtin": "phys.monotone",
+    "file": "{run_dir}/solid_fraction.csv",
+    "columns": [
+     "fs"
+    ],
+    "direction": "increasing",
+    "tol": "V5.monotone_tol"
+   },
+   "ref": "check.md#v5"
+  },
+  {
+   "id": "ca.phys.solid_fraction_range",
+   "gate": "check",
+   "severity": "error",
+   "summary": "凝固率が [0,1] の定義域",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/solid_fraction.csv",
+    "columns": [
+     "fs"
+    ],
+    "min": 0,
+    "max": 1
+   },
+   "ref": "check.md#v5"
+  },
+  {
+   "id": "ca.phys.all_solidified",
+   "gate": "check",
+   "severity": "error",
+   "summary": "終了時に未凝固セルが残らない（固相率 = 1）",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "solidified",
+     "{run_dir}/grain_ids.txt"
+    ]
+   },
+   "ref": "check.md#v1"
+  },
+  {
+   "id": "ca.phys.grain_stats_plausible",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "平均粒径が 1 セル以上・アスペクト比が 1 以上（定義上の下限。桁の逸脱は粒径・核生成密度の単位誤りを疑う）",
+   "check": {
+    "builtin": "phys.range",
+    "file": "{run_dir}/grain_summary.csv",
+    "columns": [
+     "mean_diameter_cells",
+     "mean_aspect_ratio"
+    ],
+    "min": 1
+   },
+   "ref": "analyze.md"
+  },
+  {
+   "id": "ca.phys.cet_vs_hunt",
+   "gate": "analyze",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "CA の柱状/等軸判定が Hunt の CET と正反対にならない（G, R 点の表。核生成パラメータの有効値に依存）",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "cet",
+     "{exp_dir}/analysis/cet_points.json"
+    ]
+   },
+   "ref": "check.md#v6"
+  },
+  {
+   "id": "ca.phys.orientation_distribution",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "ランダム方位の基板・核生成で特定方位に偏らない（集合組織を意図する系は閾値を上書き）",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "orientation",
+     "{run_dir}/grain_orientation_classes.txt"
+    ]
+   },
+   "ref": "analyze.md"
+  },
+  {
+   "id": "ca.phys.epitaxy",
+   "gate": "analyze",
+   "severity": "warn",
+   "summary": "溶融界面直上のセルが基板粒を継承する（エピタキシャル成長）",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "epitaxy",
+     "{run_dir}/grain_ids.txt",
+     "--initial",
+     "{run_dir}/grain_ids_initial.txt",
+     "--interface-row",
+     "{params.interface_row}"
+    ]
+   },
+   "ref": "thermal-coupling.md#3"
+  }
+ ]
+}

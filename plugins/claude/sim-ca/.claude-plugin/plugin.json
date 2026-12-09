@@ -1,0 +1,19 @@
+{
+  "name": "sim-ca",
+  "version": "0.1.0",
+  "description": "CA（セルオートマトン法による凝固組織）の exp 計画・input 作成・OpenPBS 実行・格子/統計収束検証・解析",
+  "author": {
+    "name": "koizumilab",
+    "url": "https://github.com/koizumilab"
+  },
+  "homepage": "https://github.com/koizumilab/simulation-workbench",
+  "repository": "https://github.com/koizumilab/simulation-workbench",
+  "keywords": [
+    "simulation",
+    "cellular-automata",
+    "solidification",
+    "microstructure",
+    "exaca",
+    "openpbs"
+  ]
+}

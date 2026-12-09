@@ -1,0 +1,93 @@
+{
+  "_comment": "MD の判定閾値の既定。キーは <level>.<metric>。上書き: --threshold KEY=VALUE > metadata.yaml verification.thresholds",
+  "V1.dangerous_builds_max": {
+    "value": 0,
+    "unit": "",
+    "source": "経験則・要調整（LAMMPS 近接リスト。>0 は skin/neigh_modify 不足の兆候）",
+    "note": "md_check.py: ログの Dangerous builds の最大値がこれを超えたら fail"
+  },
+  "V1.kspace_rel_force_accuracy_max": {
+    "value": 0.0001,
+    "unit": "",
+    "source": "経験則・要調整（kspace_modify の目標精度 1e-4〜1e-5 が多用される）",
+    "note": "md_check.py: LAMMPS ログ `estimated relative force accuracy` の最大値がこれを超えたら fail"
+  },
+  "V2.energy_drift_kt_per_ns_dof": {
+    "value": 0.01,
+    "unit": "kT/ns/dof",
+    "source": "経験則・要調整（check.md の目安）",
+    "note": "md_drift.py: NVE 全エネルギーの線形ドリフト |傾き|/(kT·ndof)"
+  },
+  "V3.n_eff_min": {
+    "value": 50,
+    "unit": "",
+    "source": "経験則・要調整（check.md の目安。SE 目標から逆算するのが本来）",
+    "note": "md_ensemble.py: 有効標本数 N_eff = N/g がこれ未満なら注意を出す"
+  },
+  "V3.msd_loglog_slope_min": {
+    "value": 0.9,
+    "unit": "",
+    "source": "経験則・要調整（拡散域は傾き 1）",
+    "note": "md_msd.py: フィット窓内の log-log 傾きの下限"
+  },
+  "V3.msd_loglog_slope_max": {
+    "value": 1.1,
+    "unit": "",
+    "source": "経験則・要調整（拡散域は傾き 1）",
+    "note": "md_msd.py: フィット窓内の log-log 傾きの上限"
+  },
+  "V5.temp_mean_dev_se_max": {
+    "value": 3,
+    "unit": "SE",
+    "source": "経験則・要調整",
+    "note": "md_ensemble.py: 平均温度と目標の差の許容（g 補正した標準誤差の倍数）"
+  },
+  "V5.temp_fluct_ratio_tol_floor": {
+    "value": 0.05,
+    "unit": "",
+    "source": "経験則・要調整",
+    "note": "md_ensemble.py: 温度揺らぎ比 sd/(<T>sqrt(2/Ndof)) の 1 からの許容の下限"
+  },
+  "V5.temp_fluct_ratio_n_sigma": {
+    "value": 3,
+    "unit": "sigma",
+    "source": "経験則・要調整（正準分布の理論: σ_T²/<T>² = 2/Ndof）",
+    "note": "md_ensemble.py: 許容 = max(floor, n_sigma/sqrt(2 N_eff))"
+  },
+  "V2.dt_fs_max_unconstrained_h": {
+    "value": 1.0,
+    "unit": "fs",
+    "source": "経験則・要調整（check.md: H 結合拘束なしの全原子は 0.5–1 fs）",
+    "note": "md_guard.py h-timestep: H を含み fix shake/rattle なしで dt（real 単位）がこれを超えたら fail"
+  },
+  "V5.net_charge_abs_max": {
+    "value": 0.001,
+    "unit": "e",
+    "source": "経験則・要調整（丸め誤差程度。非中性は背景電荷の影響を検討）",
+    "note": "md_guard.py net-charge: data の電荷総和 |Σq|"
+  },
+  "V5.mass_match_rel_tol": {
+    "value": 0.01,
+    "unit": "",
+    "source": "経験則・要調整（同位体・丸めの差は許容、元素の取り違えは検出）",
+    "note": "md_ffcheck.py / md_guard.py element-map: data の質量とポテンシャルファイルの質量の相対差"
+  },
+  "V5.total_momentum_abs_max": {
+    "value": 1e-06,
+    "unit": "（単位系依存: 質量×速度）",
+    "source": "経験則・要調整（要確認: 系・単位系のスケールに依存。MD が丸め誤差でドリフトする程度）",
+    "note": "guardrails: phys.range（総運動量 c_mom[1..3] ≈ 0 の許容）"
+  },
+  "V6.density_plausible_min": {
+    "value": 0.001,
+    "unit": "g/cm^3",
+    "source": "経験則・要調整（桁の妥当性。気相など低密度系は上書き）",
+    "note": "guardrails: phys.plausible の下限（LAMMPS real/metal の density は g/cm^3）"
+  },
+  "V6.density_plausible_max": {
+    "value": 25,
+    "unit": "g/cm^3",
+    "source": "経験則・要調整（単体で最大級の密度は約 22.6 g/cm^3 のオスミウム。それを超える値は桁の誤りの疑い）",
+    "note": "guardrails: phys.plausible の上限"
+  }
+}
