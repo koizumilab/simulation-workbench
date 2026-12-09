@@ -29,7 +29,7 @@ exp / job / run の分け方の規約は `core/references/units.md`。
 
 ## 作業手順
 1. `core/` または `types/<type>/` を編集。
-2. `python3 scripts/build.py` で生成 → `python3 -m unittest discover -s tests`。
+2. `uv run python scripts/build.py` で生成 → `uv run python -m unittest discover -s tests`（Python 3.14 以上、実行は uv。CI も同じ）。
 3. 影響を受けるプラグインの manifest の `version` を上げて再 build。Claude 版と Codex 版の version は独立（片方だけの変更なら片方だけ上げる）。`core/` を変更した場合は両プラットフォームの全プラグインが対象。
 4. main に merge すると、release workflow が未作成のタグ `claude-sim-<type>-v<version>` / `codex-sim-<type>-v<version>` と GitHub Release を作る。
 
