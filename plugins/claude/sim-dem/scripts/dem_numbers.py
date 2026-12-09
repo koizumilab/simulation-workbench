@@ -76,7 +76,7 @@ def main(argv=None):
         if a.csv:
             import dem_common as dc
             dc.write_csv(a.csv, ["rate", "I"], [[rate, I]])
-        print(f"γ̇ = {rate:.6g} 1/s,  I = {I:.4g}  → {regime(I, th["V5.inertial_number_max"], th["V5.inertial_dense_max"])}")
+        print(f"γ̇ = {rate:.6g} 1/s,  I = {I:.4g}  → {regime(I, th['V5.inertial_number_max'], th['V5.inertial_dense_max'])}")
     elif a.cmd == "stiffness":
         print(f"κ = (E*/p)^(2/3) = {stiffness_number(a.E, a.nu, a.p):.4g}")
     elif a.cmd == "beverloo":

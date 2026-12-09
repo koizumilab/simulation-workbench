@@ -336,7 +336,7 @@ class ThermalTest(unittest.TestCase):
 
     def test_numbers(self):
         r = run("cfd_thermal.py", "numbers", "--rho", "1000", "--cp", "4000", "--k", "0.5", "--mu", "1e-3",
-                "--U", "0.1", "--L", "0.1", "--beta", "2e-4", "--dT", "10", "--dsigma_dT", "-1e-4", "--Lf", "3.3e5")
+                "--U", "0.1", "--L", "0.1", "--beta", "2e-4", "--dT", "10", "--dsigma_dT=-1e-4", "--Lf", "3.3e5")
         self.assertEqual(r.returncode, 0, r.stderr)
         alpha = 0.5 / 4e6
         pr = 1e-3 * 4000 / 0.5
