@@ -68,6 +68,7 @@ phase: {phase}
 aim:
   question: q
   qoi: [{{name: E, unit: eV, tolerance: 0.001}}]
+  hypothesis: h
   decision: d
 design:
   vary: {{a: [1]}}

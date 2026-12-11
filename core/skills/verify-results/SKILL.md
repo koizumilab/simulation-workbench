@@ -6,7 +6,7 @@ description: {{title}}シミュレーションの実行結果を検証する（P
 # verify-results（P6）
 
 ## 読むもの
-- `../../references/core/verification.md`, `../../references/core/failures.md`
+- `../../references/core/verification.md`, `../../references/core/failures.md`, `../../references/core/reporting.md`
 - `../../references/core/physical-validity.md`, `../../references/core/guardrails.md`
 - `../../references/type/check.md`
 
@@ -21,7 +21,7 @@ description: {{title}}シミュレーションの実行結果を検証する（P
 8. 遷移は `failure.action` に従い判断ログに理由を追記（`phases.md`, `failures.md`）。全 job が pass/n/a なら `phase: analyze` → `discuss-results`。
 
 ## 診断（`runs[-1].diagnosis`）
-症状 → 原因の仮説 → 確認方法と結果 → 対処。推測のまま対処しない。分類は `failure`、経緯は `diagnosis`。
+症状 → 原因の仮説 → 確認方法と結果 → 対処。推測のまま対処しない。分類は `failure`、経緯は `diagnosis`。fail・pass の報告には、判定の根拠を示す時系列と閾値を重ねた png（`analysis/`）を埋め込み、結果・原因・考察のセットで述べる（`reporting.md`）。
 
 ## ゲート（P6 → P7）
 - [ ] 全 job で required の全レベルに verdict と evidence がある

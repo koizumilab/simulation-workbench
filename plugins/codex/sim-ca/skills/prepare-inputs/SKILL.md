@@ -8,11 +8,12 @@ description: CA（セルオートマトン凝固組織）シミュレーショ�
 > 相対パスはこの SKILL.md のあるディレクトリ基準。コマンド実行時は絶対パスに直す。
 
 ## 読むもの
-- `../../references/core/conventions.md`, `../../references/core/pbs.md`, `../../references/core/units.md`
+- `../../references/core/reporting.md`, `../../references/core/conventions.md`, `../../references/core/pbs.md`, `../../references/core/units.md`
 - `../../references/type/input.md`, `../../references/type/run.md`
 - `../../templates/type/`（input 雛形があれば）
 
 ## 手順
+0. 作成した input の初期状態（構造・メッシュ・初期配置・境界条件）を png にして `analysis/` に保存し、報告に埋め込む（`reporting.md`）。
 1. `design.fixed` と各 job の `params` を読み、`simwb.py validate <exp_dir>` で schema 適合を確認。
 2. 各 job の input を job 直下に作る。job 間の差は vary と seed だけ。上流成果物は `design.inputs_from` で参照（コピーしない）。生成は `simwb.py render`（自前で書かない）。
 3. `submit.sh` を `../../templates/submit.sh` から作る（`{{...}}` を全て置換）。
