@@ -7,7 +7,7 @@
   "V5.etotal_drift_rel": {
     "value": 0.01,
     "unit": "",
-    "source": "経験則・要調整。陽解法の ETOTAL 変動/最大エネルギー（Abaqus 解析ユーザーガイドの 1% 目安に由来。版・要件で要確認）"
+    "source": "経験則・要調整。陽解法の ETOTAL 変動/最大エネルギー（Abaqus 解析ユーザーガイドの 1% 目安に由来。version・要件で要確認）"
   },
   "V5.allae_allie_max": {
     "value": 0.05,

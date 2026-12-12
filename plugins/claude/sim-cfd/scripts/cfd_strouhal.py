@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""時系列の卓越周波数と Strouhal 数（V3/P7）。平均除去 → Hann 窓 → ゼロ詰め FFT → ピークの放物線補間。
+"""時系列の卓越周波数と Strouhal 数（V3/analyze）。平均除去 → Hann 窓 → ゼロ詰め FFT → ピークの放物線補間。
 St = f L / U。分解能 Δf=1/T と窓内の周期数を併記（目安: 周期数 ≥ 10、要件は QoI 精度で決める）。
 
   uv run python scripts/cfd_strouhal.py <file> --col Cl --L 1 --U 10 [--tmin 50] [--tmax 200]

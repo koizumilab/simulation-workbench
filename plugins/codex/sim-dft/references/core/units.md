@@ -21,7 +21,7 @@
 6. 収束試験・キャリブレーション → `kind: convergence / calibration` の exp、job = 水準。採用値は `conclusion.adopted`、下流の `design.fixed` / `params` と一致させる（`core.input.adopted_match`）。`phases.md`。
 7. 同型 job を大量に流す → 配列ジョブ可。
 8. 再投入 → 下記。
-9. 別種別（コード）をまたぐ → 種別ごとに exp を分け、下流が上流を `depends_on` + `design.inputs_from`。上流が P6 を通過してから下流 P4 へ。
+9. 別種別（コード）をまたぐ → 種別ごとに exp を分け、下流が上流を `depends_on` + `design.inputs_from`。上流が check を通過してから下流 input へ。
 
 ### seed・独立試行
 - seed 1 つ = 1 job（`params` と `seed`）。V3（seed 間）は `verification.exp_level`。run の連番で seed を変えない。

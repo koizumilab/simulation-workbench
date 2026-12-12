@@ -1,37 +1,51 @@
-// ExaCA 入力 JSON の基準雛形（1 つ）。グループ名・キー名・単位・型コードは全て「要確認」。
-// 実版（ExaCA の examples/ と入力ドキュメント）で照合してから使う。投入前に // 行を除く: grep -v '^ *//' exaca_input.jsonc > input.json
-// 運用: これを基準とし、job には params の差分（セル・Δt・核生成・seed）だけを持たせて生成する。
+// ExaCA 入力 JSON の基準雛形（1 つ）。基準 version: ExaCA 2.1.0（version 依存。2.1.0 以外を使うなら examples/ と照合）。
+// 出典: LLNL/ExaCA 2.1.0 の examples/Inp_DirSolidification.json・examples/README.md・src/CAinputs.hpp。
+// 投入前に // 行を除く: grep -v '^ *//' exaca_input.jsonc > input.json
+// 運用: これを基準とし、job には params の差分（セル・Δt・核生成・seed）だけを持たせて生成する（simwb.py render）。
 {
-  // 問題タイプ（要確認）: 一方向凝固 / 単一溶融池 / 外部温度ファイル。型コードは版で確認
-  "SimulationType": "C",
-  "MaterialFileName": "material.json",            // 界面応答関数の係数。要確認
-  "GrainOrientationFile": "orientations.csv",     // 方位ベクトル。要確認
-  "RandomSeed": 0,                                 // job.yaml seed と一致させる
+  // 問題タイプ: Directional（一方向凝固）/ Spot（スポット溶融）/ FromFile（外部温度ファイル）/ SingleGrain / FromFinch。
+  // 以下の例は Directional。Spot/FromFile は末尾のコメントを参照
+  "SimulationType": "Directional",
+  "MaterialFileName": "Inconel625.json",          // 材料ファイル（V(ΔT) の関数形・係数・freezing_range）。例は examples/Materials/
+  "GrainOrientationFile": "GrainOrientationVectors.csv",  // 方位ファイル。1 行目=方位数、以降 1 行 9 値（立方晶 <001> の 3 単位ベクトル）。例は examples/Substrate/
+  "RandomSeed": 0,                                 // job.yaml seed と一致させる（2.1.0 の README は double、省略時 0）
   "Domain": {
-    "CellSize": 2.5,                               // 単位は要確認（µm 想定）
-    "TimeStep": 1.0e-7,                            // 単位は要確認。V·dt/Δx <= V1.cfl_max。未指定で自動の可能性（要確認）
-    "Nx": 200, "Ny": 200, "Nz": 200
+    "CellSize": 1,                                 // µm（内部で ×1e-6）
+    "TimeStep": 0.066666666,                       // µs（内部で ×1e-6）。必須（自動設定ではない）。V·dt/Δx <= V1.cfl_max
+    "Nx": 200, "Ny": 200, "Nz": 200                // Directional / SingleGrain のみ
   },
   "Nucleation": {
-    "Density": 1.0,                                // 体積密度。単位（10^12 m^-3 など）は要確認
-    "MeanUndercooling": 5.0,                       // K
-    "StDev": 0.5                                   // K
+    "Density": 10,                                 // 1e12 m^-3 で正規化した値（10 → 1e13 m^-3）
+    "MeanUndercooling": 5,                         // K（液相線基準のガウス平均）
+    "StDev": 0.5                                   // K。入力キーは StDev（2.1.0 の src/CAinputs.hpp と examples。README の表は StDevUndercooling と書くが、ログ表示用ラベル）
   },
   "TemperatureData": {
-    // --- 一方向凝固（解析的）: G [K/m]、R は速度か冷却速度か要確認
-    "G": 500000.0,
-    "R": 300000.0
-    // --- 外部温度データ（FLOW-3D 等から変換）: ファイル名リスト・層ごとの読み込み方式（要確認）
-    // "TemperatureFiles": ["tmtlcr_layer1.csv"]
+    // --- Directional / Spot / SingleGrain（解析的）
+    "G": 500000,                                   // K/m（+Z 方向の勾配）
+    "R": 300000                                    // K/s（一様な冷却速度。速度 [m/s] ではない）
+    // "InitUndercooling": 0                       // K。Directional は任意（既定 0）、SingleGrain は必須
+    // --- FromFile（外部温度ファイル。ca_thermal.py convert の出力）
+    // "LayerwiseTempRead": false,                 // true: 層ごとに読んで捨てる / false: 最初に全層分を保持
+    // "TemperatureFiles": ["tmtlcr_layer1.csv"],  // 層数より短ければ繰り返す。ファイル名に ".catemp" を含むとバイナリ扱い（CSV には使わない）
+    // "TranslationCount": 0, "OffsetDirection": "X", "SpatialOffset": 0, "TemporalOffset": 0  // 任意（SpatialOffset=セル、TemporalOffset=µs）
   },
   "Substrate": {
-    "MeanSize": 10.0,                              // 基板の平均粒径。単位・キー名は要確認
-    "FillBottomSurface": false                     // 要確認
+    // Directional: 次の 3 つから 1 つだけ（排他）
+    "SurfaceSiteFraction": 0.08                    // (i) 底面のうち粒の種になるセルの割合。(ii) SurfaceSiteDensity [個/µm²]（セル・領域を変えても粒位置が保たれる）。(iii) GrainLocationsX/Y + GrainIDs
+    // "FillBottomSurface": false                  // 任意（既定 false）
+    // Spot / FromFile: "MeanBaseplateGrainSize": 25（µm）, "MeanPowderGrainSize": 1（µm、既定はセル 1 個）, "BaseplateTopZ"・"BaseplateBottomZ"（m、FromFile。旧 PowderFirstLayer の後継は BaseplateTopZ）。旧キー MeanSize/PowderDensity は使わない。"SubstrateFilename"（.vtk）は MeanBaseplateGrainSize と排他
   },
-  "Printing": {
-    "PathToOutput": "./",
-    "OutputFile": "out",
-    "PrintBinary": false                           // 要確認
-    // 出力する場（粒 ID・層 ID・方位など）の指定キーは要確認
+  "Printing": {                                    // 省略するとログのみ出力
+    "PathToOutput": "./",                          // 末尾に区切り（/）が必要。PathToOutput + OutputFile を連結して出力名にする
+    "OutputFile": "out",                           // 出力名の接頭辞（例: TestProblemDirS.vtk / .json）
+    "PrintBinary": false,                          // true: big-endian binary VTK
+    "PrintExaConstitSize": 0,                      // 0 で無効
+    "Intralayer": {"Increment": 5250, "Fields": ["GrainMisorientation"], "PrintIdleFrames": false},
+    "Interlayer": {"Fields": ["GrainID", "LayerID", "GrainMisorientation"]}
+    // Fields の名前（2.1.0 README）: GrainID, LayerID, PhaseID, GrainMisorientation, UndercoolingCurrent, UndercoolingSolidificationStart, MeltPoolEdge,
+    //   MeltTimeStep, CritTimeStep, UndercoolingChange, CellType, DiagonalLength, SolidificationEventCounter, NumberOfSolidificationEvents
+    // 未知の名前はエラー。Interlayer.Layers（層番号の list）/ Increment で出力する層を選ぶ（既定は最終状態のみ）
   }
+  // --- Spot の違い: Domain は "SpotRadius"（µm）を持ち Nx/Ny/Nz は不要（半径から決まる）。Substrate は MeanBaseplateGrainSize/MeanPowderGrainSize
+  // --- FromFile の違い: Domain は "NumberOfLayers", "LayerOffset"（セル、+Z）を持ち Nx/Ny/Nz 不要。TemperatureData は上記 FromFile。G・R は不要
 }

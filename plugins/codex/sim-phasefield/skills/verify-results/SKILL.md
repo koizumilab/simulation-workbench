@@ -1,9 +1,9 @@
 ---
 name: verify-results
-description: Phase Field（フェーズフィールド法）シミュレーションの実行結果を検証する（P6）。正常終了・反復収束・離散化収束・統計収束・系サイズ・保存則・ベンチマーク・再現性（V0–V7）を判定し、失敗時は原因を診断して fix/extend/redesign を決める。結果の確認、テスト、デバッグ、収束確認、エラー調査に使う。
+description: Phase Field（フェーズフィールド法）シミュレーションの実行結果を検証する（check）。正常終了・反復収束・離散化収束・統計収束・系サイズ・保存則・ベンチマーク・再現性（V0–V7）を判定し、失敗時は原因を診断して fix/extend/redesign を決める。結果の確認、テスト、デバッグ、収束確認、エラー調査に使う。
 ---
 
-# verify-results（P6）
+# verify-results（check）
 
 > 相対パスはこの SKILL.md のあるディレクトリ基準。コマンド実行時は絶対パスに直す。
 
@@ -25,7 +25,7 @@ description: Phase Field（フェーズフィールド法）シミュレーシ�
 ## 診断（`runs[-1].diagnosis`）
 症状 → 原因の仮説 → 確認方法と結果 → 対処。推測のまま対処しない。分類は `failure`、経緯は `diagnosis`。fail・pass の報告には、判定の根拠を示す時系列と閾値を重ねた png（`analysis/`）を埋め込み、結果・原因・考察のセットで述べる（`reporting.md`）。
 
-## ゲート（P6 → P7）
+## ゲート（check → analyze）
 - [ ] 全 job で required の全レベルに verdict と evidence がある
 - [ ] required の verdict は `pass` か `n/a` のみ
 - [ ] fail の run は全て `failure.category` がある

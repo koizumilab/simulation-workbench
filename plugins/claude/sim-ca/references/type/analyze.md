@@ -1,7 +1,7 @@
-# CA: analyze（P7）
+# CA: analyze
 
 ## 抽出と統計
-- 粒統計: `uv run python scripts/ca_grains.py grains.csv --layout grid2d|flat|points --cell-size <単位> --drop-border --check`。平均粒径（2D: 2√(A/π)、3D: (6V/π)^(1/3)）、`mean_grain_area`、粒数、平均アスペクト比（共分散の固有値比の平方根）、`equiaxed_fraction`（AR < `--equiaxed-ar`、セル数重み）。粒 ID 出力の形式変換は要確認（ExaCA の出力 → 単純配列）。
+- 粒統計: `uv run python scripts/ca_grains.py grains.csv --layout grid2d|flat|points --cell-size <単位> --drop-border --check`。平均粒径（2D: 2√(A/π)、3D: (6V/π)^(1/3)）、`mean_grain_area`、粒数、平均アスペクト比（共分散の固有値比の平方根）、`equiaxed_fraction`（AR < `--equiaxed-ar`、セル数重み）。ExaCA の出力（version 依存。2.1.0 は VTK に GrainID・LayerID を含む）→ 単純配列への変換は利用者側。核生成粒の ID・列順は要確認（`ca_grains.py` docstring）。結果の比較は `system.code.version` が同じ exp 内でのみ。
 - **統計の定義を揃える**: 個数重み/面積重み、最小粒径（EBSD は最小ピクセル数で除外）、境界に接する粒の扱い、断面か体積か（3D の体積統計と 2D 断面統計は一致しない。EBSD と比べるときは同じ断面で）。
 - 2 つ以上の seed/水準は `ca_grains.py f1 f2 ...` で平均 ± 95% 区間。水準の収束表は `simwb.py conv`。
 
@@ -24,5 +24,7 @@
 - 比較の有意性は 差 > 2√(u_a²+u_b²)。粒径は対数正規に近いので中央値・分位での比較も検討。
 
 ## 結論に必ず書くこと
+- `design.hypothesis`（vary が QoI をどう動かすかの予想）に対し、結果・原因・考察の各所見で一致/不一致を明示する（discuss-results）。
+- バックエンド・ExaCA の version は `environment.yaml` と `system.code.version` から取り、記載する。
 - 固相変態・再結晶・液相流動・溶質輸送を含まない制約と、結論への影響（`ca.thermal.solid_state_scope`, `flow_effect`）。
 - 外部温度データを使った場合は上流 exp・ハッシュ・変換パラメータ（`thermal_transfer.json`）。

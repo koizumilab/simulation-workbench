@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LAMMPS の入力（in.lmp と data）が力場の定義を過不足なく覆っているかを静的に点検する（実行前・P4 dry-check）。
+"""LAMMPS の入力（in.lmp と data）が力場の定義を過不足なく覆っているかを静的に点検する（実行前・input dry-check）。
 
   uv run python scripts/md_ffcheck.py in.lmp [--data data.lmp] [--threshold KEY=VALUE]
 

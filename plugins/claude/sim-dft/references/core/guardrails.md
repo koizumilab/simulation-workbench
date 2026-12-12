@@ -6,10 +6,10 @@
 
 | gate | 評価する時点 | 越える遷移 | スキル |
 |---|---|---|---|
-| `design` | P3 の終わり | P3 → P4 | plan-experiment |
-| `input` | P4 の終わり | P4 → P5（qsub の前提） | verify-inputs |
-| `check` | P6 の終わり | P6 → P7 | verify-results |
-| `analyze` | P7 の終わり | P7 → done | discuss-results |
+| `design` | design の終わり | design → input | design-conditions |
+| `input` | input の終わり | input → run（qsub の前提） | verify-inputs |
+| `check` | check の終わり | check → analyze | verify-results |
+| `analyze` | analyze の終わり | analyze → done | discuss-results |
 
 `uv run python scripts/simwb.py guard <exp_dir> --gate <gate> [--job J] [--json]`。exit 0 = 合格、1 = 不合格、2 = ルール定義・入力の不正。`--job` は部分評価（`.guard/<gate>.partial.json`、ゲート判定には使わない）。
 
@@ -79,7 +79,7 @@ scope=exp で `{job_dir}` `{run_dir}` `{params.*}` を使うと lint ERROR。
 
 - `validate`: phase がゲートを越えているのに未実行・不合格なら ERROR、評価後に metadata/job/input が変わっていれば WARN（stale）。`--no-guard` で省略可。
 - `status`: `guard: design=ok input=stale check=- analyze=-`（ok / NG / stale / 未実行 -）。
-- hook `pbs_guard.py`: `.guard/input.json` が無い・不合格・stale の qsub を拒否。
+- hook `pbs_guard.py`（setup が `.simwb/hooks/` に配置。`--checks submit,delete`）: `.guard/input.json` が無い・不合格・stale の qsub を拒否。
 
 ## ack と waiver
 metadata.yaml `guardrails` に追記する。

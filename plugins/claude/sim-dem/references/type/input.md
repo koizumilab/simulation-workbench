@@ -1,22 +1,22 @@
-# DEM: input（P4）
+# DEM: input
 
 ## 構成（DRY）
 - 基準 input（`in.dem.lammps` または `in.dem.liggghts`）は job 直下に置き、job の差分は `params` だけ。実行時に `-var NAME 値`（SEED, DT, YM, MU, VLID, STAGE …）で流し込む。充填体 restart などの共有成果物は参照 job（`j00-ref-*`）の run を参照。複数 exp で使う資源（共通の充填体・STL・粒度分布）は `design.inputs_from` かパス + sha256 で参照（コピーしない）。
-- 雛形（プラグイン内 `templates/type/`）: `in.dem.lammps`（LAMMPS）、`in.dem.liggghts`（LIGGGHTS）、`triaxial_yade.py`（YADE）。LAMMPS/LIGGGHTS の雛形は同名の変数ブロックを持ち、`STAGE=1` 堆積→安定化→restart、`STAGE=2` restart→上面 lid 載荷。LAMMPS の `LAT=1` は側方応力サーボ（三軸）。いずれも実機未検証で、構文は使用バージョンの manual で確認（要確認）。
+- 雛形（プラグイン内 `templates/type/`）: `in.dem.lammps`（LAMMPS）、`in.dem.liggghts`（LIGGGHTS）、`triaxial_yade.py`（YADE）。LAMMPS/LIGGGHTS の雛形は同名の変数ブロックを持ち、`STAGE=1` 堆積→安定化→restart、`STAGE=2` restart→上面 lid 載荷。LAMMPS の `LAT=1` は側方応力サーボ（三軸）。いずれも実機未検証で、構文は使用 versionの manual で確認（要確認）。
 - YADE: Python スクリプト（`O.engines`, `FrictMat`, `PeriTriaxController`）。
 
 ## LAMMPS（GRANULAR）で DEM を書く
-前提: GRANULAR パッケージ入りのビルド（`lmp -h`）。バージョンで構文が変わる箇所は要確認。
+前提: GRANULAR パッケージ入りのビルド（`lmp -h`）。version で構文が変わる箇所は要確認。
 
 | 要素 | 書き方 |
 |---|---|
-| 基本 | `units si` / `atom_style sphere` / `atom_modify map array` / `newton off`（examples/pour 準拠。on でも動くかはバージョン依存・要確認）/ `comm_modify vel yes`（接触計算にゴースト粒子の速度が必要。旧称 `communicate single vel yes`）/ `neighbor <skin> bin`・`neigh_modify delay 0 every 1 check yes` |
+| 基本 | `units si` / `atom_style sphere` / `atom_modify map array` / `newton off`（examples/pour 準拠。on でも動くかはversion 依存・要確認）/ `comm_modify vel yes`（接触計算にゴースト粒子の速度が必要。旧称 `communicate single vel yes`）/ `neighbor <skin> bin`・`neigh_modify delay 0 every 1 check yes` |
 | 接触（推奨） | `pair_style granular` + `pair_coeff * * <normal> <tangential> [rolling] [twisting] [damping]` |
 | normal | `hooke k damp` / `hertz kn damp` / `hertz/material E damp nu`（E, nu から Hertz 係数）。`damp` は法線減衰係数で、反発係数 e との対応は damping・モデル依存 → 単粒子落下で e を校正（V6）。`damping tsuji` で `damp` を e として扱うかは要確認 |
 | tangential | `tangential mindlin k_t x_gamma mu_t`（`k_t=NULL` で E, nu から算出。`hertz/material` と併用）/ `linear_history k_t x_gamma mu_t` / `linear_nohistory x_gamma mu_t`。`mindlin_rescale` 等の派生は要確認 |
 | rolling / twisting | `rolling sds k_roll gamma_roll mu_roll`、`twisting marshall`（引数なし）/ `twisting sds k gamma mu`。引数順は要確認 |
 | damping | `damping viscoelastic`（`hertz/material` の既定）/ `velocity` / `mass_velocity` / `tsuji` |
-| 旧スタイル | `pair_style gran/hooke/history` / `gran/hertz/history Kn Kt gamma_n gamma_t xmu dampflag [limit_damping]`（Kt=NULL で Kn の 2/7 倍）。新規は `granular` 推奨。旧スタイルの存続はバージョン依存・要確認 |
+| 旧スタイル | `pair_style gran/hooke/history` / `gran/hertz/history Kn Kt gamma_n gamma_t xmu dampflag [limit_damping]`（Kt=NULL で Kn の 2/7 倍）。新規は `granular` 推奨。旧スタイルの存続はversion 依存・要確認 |
 | 積分 | `fix integr all nve/sphere`（回転も積分。球で `update dipole` 不要） |
 | 重力 | `fix grav all gravity 9.81 vector 0 0 -1` |
 | 壁（平面） | `fix w all wall/gran granular <pair_coeff と同じ係数列> zplane 0.0 NULL`（`xplane lo hi` / `yplane` / `zcylinder R`。`NULL` で片側なし）。旧: `fix w all wall/gran hertz/history Kn Kt ... zplane 0.0` |
@@ -49,7 +49,7 @@
 | 実行ファイル | `lmp_liggghts` | `lmp` / `lmp_mpi` |
 | ログの終了行 | `Total wall time` | 同じ（`dem_check.py` が自動判別: 先頭行 `LIGGGHTS`/`LAMMPS`、`--code` で指定） |
 
-## 段階（P4/P5 の境界）
+## 段階（input/run の境界）
 1. 粒子生成・充填（堆積/圧縮/半径膨張）→ 2. 安定化（KE 減衰）→ 3. restart/ダンプ保存 → 4. 載荷・流動。1–3 は「前処理 run」として独立 job にし、本計算 job は restart を読む（`runs[].restart_from` に出典 run）。
 
 ## 必要な値の決め方

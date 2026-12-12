@@ -360,8 +360,6 @@ def validate_exp(d, schema_path=None, guard=True):
         for q in aim.get("qoi") or []:
             if not q.get("name") or q.get("tolerance") in (None, ""):
                 errs.append(f"aim.qoi に name/tolerance が空のものがある: {q}")
-        if not aim.get("hypothesis"):
-            errs.append("aim.hypothesis が空（期待する結果と根拠）")
         if not aim.get("decision"):
             errs.append("aim.decision が空")
         for q in aim.get("qoi") or []:
@@ -375,6 +373,23 @@ def validate_exp(d, schema_path=None, guard=True):
         if ad not in (None, "") and not isinstance(ad, dict):
             errs.append(f"conclusion.adopted は {{param: value}} の mapping: {ad}")
     design = m.get("design") or {}
+    if not design.get("hypothesis"):
+        if pi > PHASES.index("design"):
+            errs.append("design.hypothesis が空（期待する結果と根拠）")
+        elif pi > PHASES.index("aim"):
+            warns.append("design.hypothesis が空（design-conditions で期待する結果と根拠を書く）")
+        if aim.get("hypothesis"):
+            warns.append("aim.hypothesis は design.hypothesis へ移行（design.hypothesis に移して aim.hypothesis を削除）")
+    sysd = m.get("system") or {}
+    if "code_version" in sysd:
+        warns.append("system.code_version は system.code.version へ移行（system.code: {name, version}）")
+    if "version" in sysd:
+        warns.append("system.version は system.code.version へ移行（system.code: {name, version}）")
+    if isinstance(sysd.get("code"), str) and sysd["code"]:
+        warns.append("system.code は {name, version} の mapping へ移行（system.code.version）")
+    pfile = str(sysd.get("properties_file") or "").strip()
+    if pfile and not os.path.isfile(pfile if os.path.isabs(pfile) else os.path.join(os.path.dirname(os.path.dirname(d)), pfile)):
+        warns.append(f"system.properties_file が実在しない: {pfile}（ワークスペース相対）")
     listed = list(design.get("jobs") or [])
     if pi > PHASES.index("design"):
         if not design.get("vary"):

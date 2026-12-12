@@ -1,10 +1,15 @@
 {
   "system": {"type": "object", "required": ["code", "problem_type"],
     "properties": {
-      "code": {"type": "string"},
-      "version": {"type": "string"},
+      "properties_file": {"type": "string"},
+      "property_refs": {"type": "object"},
+      "assumptions": {"type": "object"},
+      "code": {"type": "object", "required": ["name", "version"],
+        "properties": {"name": {"type": "string"}, "version": {"type": "string"}}},
       "backend": {"type": "string", "enum": ["serial", "openmp", "cuda", "hip", "sycl", "other"]},
-      "problem_type": {"type": "string", "enum": ["directional", "single_melt_pool", "from_file", "other"]},
+      "kokkos_arch": {"type": "string"},
+      "gpus": {"type": "integer", "minimum": 0},
+      "problem_type": {"type": "string", "enum": ["directional", "spot", "from_file", "single_grain", "from_finch", "other"]},
       "temperature_source": {"type": "object",
         "properties": {"type": {"type": "string", "enum": ["analytic", "external"]},
                        "depends_on_exp": {"type": "string"}, "file_format": {"type": "string"}, "sha256": {"type": "string"}}},
@@ -33,6 +38,7 @@
       "seed": {"type": ["integer", "number"]},
       "ranks": {"type": "integer", "minimum": 1}
     }},
+  "property_names": ["liquidus_temperature", "solidus_temperature", "freezing_range", "interface_response_coefficients", "interface_response_valid_range", "nucleation_density", "nucleation_mean_undercooling", "nucleation_stdev_undercooling", "substrate_mean_grain_size", "substrate_texture_index", "density", "thermal_conductivity", "specific_heat", "latent_heat", "partition_coefficient", "liquidus_slope", "ebsd_reference_grain_size", "ebsd_reference_aspect_ratio", "ebsd_reference_texture_index"],
   "qoi_names": ["mean_grain_area", "mean_grain_diameter", "mean_aspect_ratio", "grain_count", "equiaxed_fraction",
                 "columnar_fraction", "texture_index", "cet_height", "solidified_fraction"]
 }

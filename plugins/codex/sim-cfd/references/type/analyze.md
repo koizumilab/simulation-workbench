@@ -1,4 +1,6 @@
-# CFD: analyze（P7）
+# CFD: analyze
+
+解釈では `design.hypothesis`（vary が QoI をどう動かすか）と結果を照合し、外れた場合は原因（物性・モデル・格子）を discuss-results の結論に書く。結果の比較は `system.code.version` が同じ exp 内のみ。
 
 ## QoI 抽出
 - OpenFOAM: functionObjects（forces/forceCoeffs, surfaceFieldValue, probes, sampling）の出力 `postProcessing/`。ParaView(pvpython)、PyFoam、fluidfoam。Fluent: report definitions の出力ファイル。
@@ -33,7 +35,7 @@
 ## 組織計算への熱履歴の受け渡し（FLOW-3D → ExaCA / MICRESS 等。詳細は `references/lib/thermal-coupling.md`）
 - **計算**: `uv run python scripts/cfd_thermal.py history runs/<n>/thermal/<probe>.csv --col T --liquidus <T_L> --solidus <T_S> [--xyz X Y Z --exaca-out f.csv]`。出力: ピーク温度、融解時刻 `t_melt`（昇温での液相線通過）、降温の液相線通過 `t_liq`・固相線通過 `t_sol`、冷却速度（`cr_liq`: 液相線位置の区間勾配、`cr_mean`: 液相線→固相線の平均、K/s）。
 - **G・R**: 冷却速度 = G·R。2 点（凝固方向に距離 d）の履歴から `R = d/Δt_liq`, `G = (T₂(t_liq1) − T_L)/d`（`--col2 --dist`）、または R（走査速度×cosθ など）か G を与えて他方を出す（`--R` / `--G`）。G/R・G×R も出力（凝固組織マップの軸）。点ごとの値は局所量で格子依存が大きい。
-- **ExaCA 形式**: `--exaca-out` は 1 行 `x,y,z,tm,tl,cr`（融解時刻・液相線時刻・冷却速度）を追記する。**列の並び・単位・必須の形式は ExaCA の版で確認（要確認）**。大量の点は FLOW-3D 側のポスト処理で一括出力して同形式に変換する（スクリプト化は未着手）。
+- **ExaCA 形式**: `--exaca-out` は 1 行 `x,y,z,tm,tl,cr`（融解時刻・液相線時刻・冷却速度）を追記する。**列の並び・単位・必須の形式は ExaCA の version で確認（要確認）**。大量の点は FLOW-3D 側のポスト処理で一括出力して同形式に変換する（スクリプト化は未着手）。
 - **出力設定（送り手）**:
   - 出力間隔: 冷却速度から液相線→固相線の通過時間を見積もり、その区間に ≥ `V5.thermal_output_samples_min` 点入る間隔にする（ガードレール `cfd.thermal.output_interval`）。
   - 範囲の切り出し: 組織計算の領域（凝固した溶融池底・パス間など）に必要な点・時間だけを出力。

@@ -4,7 +4,7 @@
 
 **記入ルール**: 「.dri キーワード/節」欄は**使う版の実 .dri・マニュアルで確認して埋める**（空欄 = 未確認。推測で埋めない）。値は単位付き。「根拠」は式・論文・DB・計算（`pf_params.py` 等）。`schema.json` の列は metadata/job.yaml の対応キー。
 
-版: MICRESS ______（実行ファイル ______ / ライセンス ______）　Thermo-Calc/DB 版: ______　.dri の sha256: ______
+version: MICRESS ______（実行ファイル ______ / ライセンス ______）　Thermo-Calc/DB version: ______　.dri の sha256: ______
 
 ## 1. 格子・領域
 | 項目 | .dri キーワード/節 | 値 | 根拠 | 対応キー |
@@ -47,7 +47,7 @@
 |---|---|---|---|---|
 | 界面エネルギー σ（相対ごと） | | | 文献/実験 | `params.interface_energy` |
 | 界面モビリティ（カイネティック係数） | | | 熱力学・拡散から導出か、人工値か | `params.mobility` |
-| 異方性（種類・強度・軸） | | | 形式は版で異なる（要確認） | `params.anisotropy_strength` |
+| 異方性（種類・強度・軸） | | | 形式は version で異なる（version 依存）（要確認） | `params.anisotropy_strength` |
 | 薄界面補正（反溶質トラッピング等）の有無 | | | 数値界面幅が物理幅より大きい場合 | `system.kinetics.antitrapping` |
 
 ## 6. 核生成
@@ -79,7 +79,7 @@
 ## 9. 実行環境（submit.sh）
 | 項目 | 値 | 備考 |
 |---|---|---|
-| 実行コマンド | | .dri を引数に渡す形式は版で確認 |
+| 実行コマンド | | .dri を引数に渡す形式は version で確認 |
 | ncpus / mem / walltime | | 小さい試験で `resources_used` を実測 |
 | ライセンス（MICRESS・Thermo-Calc） | | 取得失敗時の挙動・ライセンスサーバ |
 | ログのリダイレクト先 | | `pf_check.py` が読む `log.out` |

@@ -42,7 +42,7 @@
    "summary": "physical-validity.md の観点（定義域・和・収支・単調性・領域・桁）を確認した",
    "check": {"manual": "種別の check.md の物理的妥当性の項目を全 job で確認し、結果を verification の evidence に残した"}, "ref": "physical-validity.md"},
   {"id": "core.analyze.checks_passed", "gate": "analyze", "severity": "error", "scope": "exp",
-   "summary": "check ゲートに合格している（P6 を飛ばしていない）",
+   "summary": "check ゲートに合格している（check を飛ばしていない）",
    "check": {"builtin": "check_gate"}, "ref": "phases.md"},
   {"id": "core.analyze.qoi_plausible", "gate": "analyze", "severity": "error", "scope": "exp",
    "summary": "analysis/qoi.csv の QoI が plausible_range 内（範囲外なら再確認が済むまで結論にしない）",
@@ -50,6 +50,9 @@
   {"id": "core.analyze.uncertainty", "gate": "analyze", "severity": "error", "scope": "exp",
    "summary": "各 QoI に数値不確かさを付け、差 > 不確かさで判定した",
    "check": {"manual": "各 QoI に数値不確かさ u を付与し、基準との差 Δ と U で有意性を判定した"}, "ref": "comparison.md"},
+  {"id": "core.system.property_traced", "gate": "design", "severity": "error", "scope": "exp",
+   "summary": "system の物性値が CSV の verified 行（property_refs）か理由付きの仮定（assumptions）で追跡できる",
+   "check": {"script": "simprops.py", "args": ["check", "{exp_dir}"]}, "ref": "properties.md"},
   {"id": "core.design.figures", "gate": "design", "severity": "warn", "scope": "exp",
    "summary": "対象系の模式図と条件空間図を作った（作れなければ代替と理由を記録）",
    "check": {"manual": "analysis/ の模式図・条件空間図を報告に埋め込んだ"}, "ref": "reporting.md"},
@@ -60,6 +63,6 @@
    "summary": "判定の根拠の図（時系列＋閾値）を作った",
    "check": {"manual": "analysis/ の判定根拠の図を報告に埋め込んだ"}, "ref": "reporting.md"},
   {"id": "core.analyze.report_triplet", "gate": "analyze", "severity": "warn", "scope": "exp",
-   "summary": "所見が結果・原因・考察のセットで、aim.hypothesis との一致/不一致と図を伴う",
+   "summary": "所見が結果・原因・考察のセットで、design.hypothesis との一致/不一致と図を伴う",
    "check": {"manual": "README の所見が結果・原因・考察のセットで、hypothesis に対する判定と png 図がある"}, "ref": "reporting.md"}
 ]}

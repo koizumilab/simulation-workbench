@@ -334,7 +334,7 @@ def v0_no_output(what, ev, fail, logs, rules, missing, run_dir):
         if miss:
             fail = sc.Failure("input", "missing_file", "入力ファイルが無い: " + ", ".join(miss), "run_dir に %s なし" % "/".join(miss), "fix-input")
         else:
-            fail = sc.Failure("scheduler", "launch", "%s が無い。計算コードが起動していない（要確認）" % what, "run_dir に %s なし" % what, "rerun")
+            fail = sc.Failure("scheduler", "launch", "%s が無い。計算コードが起動していない、または出力先が異なる（原因不明: ログに原因の文字列が無い）" % what, "run_dir に %s なし" % what, "rerun")
     return (sc.Verdict("V0", "fail", "%s なし" % what + ("; " + "; ".join(ev) if ev else "")),
             sc.Verdict("V1", "unknown", "%s なし（判定対象の記録がない）" % what), fail)
 

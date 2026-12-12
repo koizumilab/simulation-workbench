@@ -1,10 +1,11 @@
-# MD: input（P4）
+# MD: input
 
 ## 構成（LAMMPS 例）
 - `in.lmp`（単位系・境界・力場・アンサンブル・出力）、`data.lmp`（座標・トポロジ）、力場ファイル。
 - GROMACS: `.mdp`（段ごと: em/nvt/npt/md）、`.gro`、`topol.top`、`.itp`、`grompp` で `.tpr`。
 
 ## 雛形
+- 雛形のコマンド・キー名は `system.code.version` のもの。version を変えたら input を再点検する（LAMMPS の fix/style 名、GROMACS の `.mdp` キー・既定値は version 依存。`plan.md`「version 依存」）。
 - LAMMPS: `templates/type/lammps/`（`in.min.lmp` と、NVT/NPT/production/NVE を 1 本にした `in.run.lmp`。共通 `ff.lmp` を include）。段の差は `-v rst_in/tag/ensemble/velinit/nsteps/dump`、job 間差分は `-v temp/press/dt/seed` のみ（`in.run.lmp` 冒頭に段ごとのコマンド例）。段間は restart で連結。
 - GROMACS: `templates/type/gromacs/{em,md}.mdp`（`md.mdp` が NVT/NPT/本計算/NVE の基準。段ごとの差は冒頭の表）。`gen-seed` は整数で固定。cutoff・拘束は力場の推奨値に合わせる。
 - 雛形の `<...>` と力場依存値（カットオフ、`compressibility`、tc-grps）は埋めてから使う。
@@ -28,7 +29,7 @@
 | トポロジ | 結合・角・二面角の数、未定義の bond/angle 型なし（`md.topology.types`）、未定義パラメータの警告なし（`grompp` の WARNING/NOTE） |
 | 力場 | pair_style/pair_coeff が全原子型を網羅（`md.potential.pair_coverage`）、混合則（`md.mixing.rule`）、1-4 スケーリング |
 | 元素対応 | ポテンシャルファイルの元素リスト・質量と data/pair_coeff が一致（`md.potential.element_map`）。多元系は全元素対・3 体組が定義済み |
-| ポテンシャルの出典 | 出典・版・適用範囲（T/P/相）が system に記録、異なる出典の混在なし、MLIP は学習範囲とテスト誤差、高エネルギー衝突は ZBL 接続 |
+| ポテンシャルの出典 | 出典・version・適用範囲（T/P/相）が system に記録、異なる出典の混在なし、MLIP は学習範囲とテスト誤差、高エネルギー衝突は ZBL 接続 |
 | 静電 | PPPM/PME 精度、カットオフ、Ewald 誤差 |
 | 拘束 | SHAKE/LINCS の対象と Δt の整合（H 結合拘束なしで 2 fs は不可。`md.constraint.hydrogen_dt`） |
 | アンサンブル | 段ごとの fix/integrator、熱浴の時定数（100Δt 程度）、圧力浴（1000Δt 程度）。production に Berendsen なし（`md.thermostat.berendsen`） |

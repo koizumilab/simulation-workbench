@@ -33,7 +33,7 @@
 | `n/a` | その job / exp に該当しない | 理由を evidence に |
 | `unknown` | 自動判定できない。人の確認が必要（ログ形式が未対応、判定対象の記録なし、目視項目） | 何が足りないかを evidence に |
 
-- **ゲート（P6→P7）を通るのは `pass` と `n/a` のみ**（`verification.required` のレベル、`status: excluded` の job を除く）。`fail` は diagnosis → fix/extend/redesign。`unknown` は人が確認して `pass` / `fail` に書き換える（根拠を evidence に）。
+- **ゲート（check→analyze）を通るのは `pass` と `n/a` のみ**（`verification.required` のレベル、`status: excluded` の job を除く）。`fail` は diagnosis → fix/extend/redesign。`unknown` は人が確認して `pass` / `fail` に書き換える（根拠を evidence に）。
 - 判定不能を `fail` に倒さない（原因の誤診につながる）。`pass` にも倒さない。
 - `simwb.py validate`: 集合外の値は ERROR、`pass`/`fail` で evidence が空なら WARN、phase が `analyze` 以降で required レベルに `fail`/`unknown`/空が残れば ERROR。
 
@@ -90,7 +90,7 @@ seed・初期配置を変えた n ≥ 3（推奨 5）試行。平均 ± `t_{n−
 ### 収支検査（V5）
 `R = Σ流入 − Σ流出 − ΔΣ蓄積（+ 生成源）`、`ε = |R| / max(|流入|, |流出|, |ΔΣ蓄積|)` が許容未満で pass。符号規約を evidence に書く。分母が 0 に近い場合は基準量を明示。差が出たら離散化（V2）・反復打切り（V1）・境界条件を切り分ける。種別例は `references/type/check.md`。
 
-### 数値不確かさの合成（P7 で使用）
+### 数値不確かさの合成（analyze で使用）
 `u_num = sqrt(u_disc² + u_stat² + u_size² + u_iter²)`。比較の差 Δ が `2 u_num`（2 つの job の不確かさは `sqrt(u_a² + u_b²)` で合成）を超えて初めて有意。
 
 ## 判定の記録

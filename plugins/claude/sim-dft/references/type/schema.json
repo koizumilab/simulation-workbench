@@ -3,6 +3,9 @@
     "type": "object",
     "required": ["structure", "code", "functional", "pseudopotential", "spin"],
     "properties": {
+      "properties_file": {"type": "string"},
+      "property_refs": {"type": "object"},
+      "assumptions": {"type": "object"},
       "description": {"type": "string"},
       "structure": {"type": "object", "required": ["source", "formula"],
                     "properties": {"source": {"type": "string"}, "formula": {"type": "string"},
@@ -41,6 +44,7 @@
       "nlayers": {"type": "integer", "minimum": 1}
     }
   },
+  "property_names": ["experimental_lattice_constant", "experimental_bulk_modulus", "experimental_elastic_constants", "formation_energy_reference", "cohesive_energy_reference", "band_gap_reference", "magnetic_moment_reference", "work_function_reference", "surface_energy_reference", "space_group", "structure_source", "pseudopotential_source", "pseudopotential_valence", "hubbard_u_value", "reference_functional_benchmark"],
   "qoi_names": ["total_energy_per_atom", "energy_difference", "formation_energy", "adsorption_energy", "segregation_energy",
                 "surface_energy", "lattice_constant", "volume", "bulk_modulus", "elastic_constant", "stress", "max_force",
                 "band_gap", "magnetic_moment", "work_function"]

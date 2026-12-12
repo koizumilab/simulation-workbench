@@ -2,17 +2,23 @@
 
 1 exp = 1 比較（単位は `units.md`）。`metadata.yaml: phase` が現在地。記録は `record-experiment` が担い、phase の区切りで metadata 更新・判断ログ追記・`simwb.py validate` を行う。
 
-| # | phase | skill | 完了条件 | 成果物 |
-|---|---|---|---|---|
-| P1 | aim | plan-experiment | 問い・QoI・許容差・判定基準が確定 | `aim` |
-| P2 | system | plan-experiment | 対象系・モデル・パラメータ出典が確定 | `system` |
-| P3 | design | plan-experiment | vary/fixed/job 一覧/必要な検証レベル/依存 exp が確定 | `design`, `verification.required`, `job.yaml` |
-| P4 | input | prepare-inputs → verify-inputs | 全 job の input と `submit.sh` が揃い点検合格 | `jobs/<job>/` |
-| P5 | run | run-jobs | 全 job が終了 | `runs[]`, `runs/<n>/` |
-| P6 | check | verify-results | 全 job が要求検証レベルに合格 | `verification` |
-| P7 | analyze | discuss-results | 判定基準に対し結論が出た | `analysis/`, `conclusion` |
+| phase | skill（複数可） | 完了条件 | 成果物 |
+|---|---|---|---|
+| aim | design-aim | 問い・QoI・許容差・判定基準が確定 | `aim` |
+| system | collect-properties, define-system | 物性値が CSV で verified、対象系・モデル・パラメータ出典が確定 | `properties/<system>.csv`, `system` |
+| design | design-conditions | vary/fixed/job 一覧/必要な検証レベル/依存 exp/仮説が確定 | `design`, `verification.required`, `job.yaml` |
+| input | prepare-inputs, verify-inputs | 全 job の input と `submit.sh` が揃い点検合格 | `jobs/<job>/` |
+| run | run-jobs | 全 job が終了 | `runs[]`, `runs/<n>/` |
+| check | verify-results | 全 job が要求検証レベルに合格 | `verification` |
+| analyze | discuss-results | 判定基準に対し結論が出た | `analysis/`, `conclusion` |
 
-`phase` の値: `aim | system | design | input | run | check | analyze | done`。phase を飛ばさない。P6 未合格の job を P7 で使わない。
+**skill は高々 1 つの phase に属する**（1 skill = 1 phase。phase に複数 skill は属してよい）。phase に属さない skill は `route-experiment`（入口）と `record-experiment`（記録）のみ（`setup-environment` は exp の外の setup）。
+
+**環境整備（setup-environment）** は exp の phase ではなく、ワークスペースに 1 つの前提工程（`environment.yaml`）。`metadata.yaml: phase` の値には含めない。step は S1 既存確認 → S2 調査（`simenv.py`）→ S3 整備案の承認 → S4 動作確認 → S5 記録。環境が変わったら再実行。
+
+skill 内の手順は step（番号付き）で書く。phase の遷移は skill の完了時に行う（design-aim 完了で `system`、define-system 完了で `design`、design-conditions 完了で `input`）。
+
+`phase` の値: `aim | system | design | input | run | check | analyze | done`。phase を飛ばさない。check 未合格の job を analyze で使わない。
 
 ## 戻り遷移
 check からの戻りは `failure.action`（`failures.md`）で決まる。

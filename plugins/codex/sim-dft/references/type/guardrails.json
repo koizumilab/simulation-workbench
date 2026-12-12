@@ -404,6 +404,17 @@
     ]
    },
    "ref": "check.md#v5-物理整合"
+  },
+  {
+   "id": "dft.code.version_fixed",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "exp 内で code の version・ビルド（CPU/GPU）・PP 集合・汎関数が統一され system.code.version に記録されている（version 依存の差を比較に混ぜない）",
+   "check": {
+    "manual": "system.code.version と environment.yaml のビルドが全 job で同じで、PP 集合の version が揃っていることを確認した"
+   },
+   "ref": "plan.md#version 依存（結果を変え得る点）"
   }
  ]
 }

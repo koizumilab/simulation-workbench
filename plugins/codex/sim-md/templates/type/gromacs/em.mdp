@@ -1,4 +1,4 @@
-; P5 段 1: エネルギー最小化（gmx grompp -f em.mdp -c start.gro -p topol.top -o em.tpr; gmx mdrun -deffnm em）
+; run 段 1: エネルギー最小化（gmx grompp -f em.mdp -c start.gro -p topol.top -o em.tpr; gmx mdrun -deffnm em）
 integrator      = steep
 emtol           = 1000.0      ; kJ/mol/nm。ログ "converged to Fmax < 1000" を確認
 emstep          = 0.01

@@ -1,4 +1,4 @@
-# P5 段 2–4 共通（NVT 平衡化 / NPT 平衡化 / production / NVE ドリフト試験）。段の差は -v で与える（下表）。
+# run 段 2–4 共通（NVT 平衡化 / NPT 平衡化 / production / NVE ドリフト試験）。段の差は -v で与える（下表）。
 #   lmp -in in.run.lmp -v rst_in min.rst -v tag nvt  -v ensemble nvt -v velinit yes -v nsteps 100000 -v seed <seed> -log log.nvt.lammps
 #   lmp -in in.run.lmp -v rst_in nvt.rst -v tag npt  -v ensemble npt -v nsteps 500000                              -log log.npt.lammps
 #   lmp -in in.run.lmp -v rst_in npt.rst -v tag prod -v ensemble npt -v nsteps 5000000 -v dump yes                -log log.prod.lammps

@@ -1,0 +1,23 @@
+# <workspace>/environment.yaml — 実行環境の正本（setup-environment が作成・更新）。分からない項目は unknown。
+scheduler:
+  type: openpbs
+  queues: []                 # 名前・資源上限（walltime, ncpus, ngpus, mem）
+  resource_names: {}         # 例: gpu: ngpus, mpi: mpiprocs（クラスタごとに異なる）
+modules: []                  # module load の順序つき一覧
+code:
+  name: unknown
+  version: unknown           # version（タグまたは git hash）。明示指定し、推測しない
+  path: unknown
+  build: {}                  # 種別固有（type/setup.md）
+hardware:
+  cpu: {cores_per_node: unknown}
+  gpu: none                  # none | {vendor, model, count_per_node, memory_gb} | その list（型番ごと）。memory_gb は数値（GiB 想定）。CA の ca.gpu.memory_fit が読む
+hooks:                       # simsetup.py hooks が配置（.simwb/hooks/VERSION と一致）
+  platform: unknown          # claude | codex | both
+  selected: []               # pbs-submit, pbs-delete
+  installed_version: unknown # 配置時のプラグイン version
+smoke_test:
+  status: not_run            # not_run | passed | failed
+  job: unknown
+  resources_used: {}
+confirmed: unknown           # YYYY-MM-DD
