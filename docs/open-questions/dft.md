@@ -18,8 +18,8 @@
 
 ## plan.md
 
-- `types/dft/plan.md:42` …・Be_sv と _GW は不要。O_GW は例外）。QE の SSSP/PseudoDojo と汎関数の対応は未確認（要確認）…
-- `types/dft/plan.md:60` 分子参照（O2, N2, H2 など） / GGA での既知誤差（O2 の結合エネルギー過大など）。補正を使うなら出典と補正量を記録（Wang et al., PRB 73, 195107 (2006); Jain 2011。補正量の数値は公式 docs に記載がなく確認できていない（要確認）。MP の現行 docs …
+- `types/dft/plan.md:43` …・Be_sv と _GW は不要。O_GW は例外）。QE の SSSP/PseudoDojo と汎関数の対応は未確認（要確認）…
+- `types/dft/plan.md:61` 分子参照（O2, N2, H2 など） / GGA での既知誤差（O2 の結合エネルギー過大など）。補正を使うなら出典と補正量を記録（Wang et al., PRB 73, 195107 (2006); Jain 2011。補正量の数値は公式 docs に記載がなく確認できていない（要確認）。MP の現行 docs …
 
 ## check.md
 
@@ -36,7 +36,7 @@
 
 - `types/dft/scripts/dft_common.py:297` return sc.Failure(cat, sub, desc + ("" if sure else "（要確認）"),
 - `types/dft/scripts/dft_env.py:14` 値は出さず存在のみ。VASP_PP_PATH / ESPRESSO_PSEUDO は慣習的な名前（要確認: 研究室の運用）
-- `types/dft/scripts/dft_env.py:41` "note": "版・GPU 版か（vasp_gpu = OpenACC 版）・MPI/OpenMP ビルドは手で確認（setup.md）。VASP_PP_PATH は ASE 等の慣習で VASP 本体は読まない（要確認）",
+- `types/dft/scripts/dft_env.py:41` "note": "version・GPU ビルドか（vasp_gpu = OpenACC ビルド）・MPI/OpenMP ビルドは手で確認（setup.md）。VASP_PP_PATH は ASE 等の慣習で VASP 本体は読まない（要確認）",
 
 ## thresholds.json
 

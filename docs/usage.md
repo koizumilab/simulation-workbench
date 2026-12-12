@@ -41,7 +41,7 @@ agent が作成・集計・判定・記録を行う。ユーザーに聞かれ�
 | phase | スキル | agent がすること | ユーザーが答えること |
 |---|---|---|---|
 | aim | `design-aim` | exp 作成、aim の整理 | **aim**（question・QoI・tolerance・decision） |
-| system | `collect-properties` → `define-system` | 物性値の文献探索・`properties/<system>.csv` への記録、system の確定 | **物性値の承認**（candidate → verified/rejected）、採用値・仮定 |
+| system | `collect-properties` → `define-system` | 物性値の文献探索・`properties/<system>.csv` への記録、system の確定 | **物性値の要否**（`design-aim`。不要なら理由付きで `properties_required: false`）、**物性値の承認**（candidate → verified/rejected）、採用値・仮定 |
 | design | `design-conditions` | vary/fixed・job の設計、design ゲート | **hypothesis**（期待する結果と根拠）、vary/fixed |
 | input | `prepare-inputs` → `verify-inputs` | input・`submit.sh` 作成、点検、小規模試験、input ゲート | manual ルールの ack / waiver |
 | run | `run-jobs` | qsub、監視、`runs[]` 記録、再投入 | **投入の承認**（job 一覧・資源見積もりをまとめて 1 回） |

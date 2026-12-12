@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ExaCA 向け温度データの準備・範囲チェック。出力形式は ExaCA 2.1.0 の FromFile 形式（version 依存。examples/README.md）:
-CSV 1 行目ヘッダ `x,y,z,tm,tl,cr`、x,y,z=セル座標 [m]、tm=液相線を上回った時刻 [s]、tl=液相線を下回った時刻 [s]、cr=液相線での冷却速度（2.1.0 の換算式から K/s と推定。公式文書には明記なし）。
+CSV 1 行目ヘッダ `x,y,z,tm,tl,cr`、x,y,z=セル座標 [m]、tm=液相線を上回った時刻 [s]、tl=液相線を下回った時刻 [s]、cr=液相線での冷却速度（K/s と推定。x,y,z [m]・tm,tl [s] は公式 examples/README.md、cr の単位のみ公式未記載）。
 再溶融点は複数行、行順は不問、倍精度。最大 z を平坦な上面とみなす。バイナリ `.catemp`（ヘッダ・区切りなし、リトルエンディアン倍精度、x,y,z,tm,tl,cr 順）への変換は未実装。
 本スクリプトは入力の単位のまま出力するので、ExaCA に渡す前に m・s にそろえる（--cols の列は m・s の履歴を与える）。
 純粋計算（交差・冷却速度・Hunt CET）は lib/thermal の simthermal.py。ここは ExaCA 形式への変換と検査。

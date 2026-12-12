@@ -25,7 +25,7 @@ make pw -j
 | 注意 | | version・ビルドで対応する機能（ハイブリッド汎関数等）が違う。GPU 無し環境は CPU ビルドのみ |
 
 ## 動作確認（smoke test）
-- 小さな系（`templates/INCAR`+`KPOINTS.gamma`、または `templates/pw.in`、数原子・Gamma 点）を `submit.sh` で 1 job 投入。正常終了、SCF 収束、`resources_used` を記録。
+- 小さな系（`templates/type/INCAR`+`templates/type/KPOINTS.gamma`、または `templates/type/pw.in`、数原子・Gamma 点）を `submit.sh` で 1 job 投入。正常終了、SCF 収束、`resources_used` を記録。
 - 同一入力を CPU/GPU 両ビルドで実行し、全エネルギーが閾値内で一致するか確認（GPU ビルドがある場合）。
 
 ## plan への引き継ぎ

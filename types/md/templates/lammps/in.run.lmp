@@ -30,7 +30,7 @@ else "fix int all nvt temp ${temp} ${temp} ${tdamp}"
 
 compute         mom all momentum        # V5: 全運動量（≈0）
 thermo          1000
-# econserve = etotal + 熱浴/圧力浴の累積エネルギー（保存量）。使用版で未対応なら削除（要確認）
+# econserve = etotal + 熱浴/圧力浴の累積エネルギー（保存量）。使用 version で未対応なら削除（要確認）
 thermo_style    custom step time temp press pe ke etotal econserve vol density c_mom[1] c_mom[2] c_mom[3]
 thermo_modify   flush yes
 if "${dump} == yes" then "dump d all custom 10000 ${tag}.lammpstrj id type xu yu zu"

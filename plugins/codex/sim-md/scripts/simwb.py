@@ -555,17 +555,22 @@ def migrate_plan(text, m, mtype):
         ab, db = blocks.get("aim"), blocks.get("design")
         if ah and dh:
             conflicts.append("aim.hypothesis と design.hypothesis が両方ある（どちらを残すか判断し、手で aim.hypothesis を削除）")
-        elif not ab or _block_flow(lines, ab[0]) or ("design" in m and (not db or _block_flow(lines, db[0]))):
-            manual.append("aim.hypothesis -> design.hypothesis: aim/design がフロー形式または重複キーで行編集できない。手で移す")
+        elif not ab or _block_flow(lines, ab[0]):
+            manual.append("aim.hypothesis -> design.hypothesis: aim がフロー形式または重複キーで行編集できない。手で移す")
         else:
             kids, _ = _children(lines, *ab)
             i, e, rest = kids["hypothesis"]
             raw = _raw_value(rest)
-            if raw[:1] in "{[&*!" and raw:
-                manual.append("aim.hypothesis: 値がフロー/アンカー形式で行編集できない。手で design.hypothesis へ移す")
-            elif _empty_raw(raw) and not dh and e == i + 1:
+            if _empty_raw(raw) and e == i + 1:
+                # 空の aim.hypothesis は削除のみ（design の値は触らない: 非空の値を失わない）
                 edits.append((i, e, []))
                 auto.append("aim.hypothesis（空）を削除")
+            elif "design" in m and (not db or _block_flow(lines, db[0])):
+                manual.append("aim.hypothesis -> design.hypothesis: design がフロー形式または重複キーで行編集できない。手で移す")
+            elif raw[:1] in "{[&*!" and raw:
+                manual.append("aim.hypothesis: 値がフロー/アンカー形式で行編集できない。手で design.hypothesis へ移す")
+            elif dh:
+                conflicts.append("aim.hypothesis と design.hypothesis が両方ある（どちらを残すか判断し、手で aim.hypothesis を削除）")
             else:
                 old_ci = _indent(lines[i])
                 dkids, dci = _children(lines, *db) if db else ({}, 2)
@@ -576,7 +581,8 @@ def migrate_plan(text, m, mtype):
                 elif db:
                     edits.append((db[0] + 1, db[0] + 1, moved))
                 else:
-                    edits.append((len(lines), len(lines), ["", "design:"] + moved))
+                    at = len(lines) - 1 if lines and lines[-1] == "" else len(lines)  # 末尾の改行を保つ
+                    edits.append((at, at, ["", "design:"] + moved))
                 auto.append("aim.hypothesis を design.hypothesis へ移動")
 
     # 2. system.code / code_version / version -> system.code: {name, version}
@@ -664,8 +670,10 @@ def _backup_path(my):
 
 def _log_readme(rd, phase, summary):
     """判断ログ節の末尾に 1 行追記。節が無ければ False。"""
-    with open(rd) as f:
-        lines = f.read().split("\n")
+    with open(rd, newline="") as f:
+        raw = f.read()
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.replace("\r\n", "\n").split("\n")
     try:
         h = next(i for i, l in enumerate(lines) if l.strip() == "## 判断ログ")
     except StopIteration:
@@ -674,8 +682,8 @@ def _log_readme(rd, phase, summary):
     while end > h + 1 and not lines[end - 1].strip():
         end -= 1
     lines.insert(end, f"- {today()} [{phase}] migrate: {summary}")
-    with open(rd, "w") as f:
-        f.write("\n".join(lines))
+    with open(rd, "w", newline="") as f:
+        f.write(nl.join(lines))
     return True
 
 
@@ -684,11 +692,13 @@ def cmd_migrate(a):
     d = a.exp_dir.rstrip("/")
     my, rd = os.path.join(d, "metadata.yaml"), os.path.join(d, "README.md")
     try:
-        with open(my) as f:
-            text = f.read()
+        with open(my, newline="") as f:
+            orig = f.read()
     except OSError as e:
         print(f"ERROR: metadata.yaml を読めない: {e}")
         sys.exit(2)
+    crlf = "\r\n" in orig
+    text = orig.replace("\r\n", "\n")  # 処理は LF、書き込み時に元の改行へ戻す
     m = _load_masked(text)
     if m is None:
         print("ERROR: metadata.yaml が YAML として読めない（構文エラーまたは未対応構文）。手で直してから再実行")
@@ -724,10 +734,10 @@ def cmd_migrate(a):
         return
     try:
         b = _backup_path(my)
-        with open(b, "w") as f:
-            f.write(text)
-        with open(my, "w") as f:
-            f.write(new)
+        with open(b, "w", newline="") as f:
+            f.write(orig)
+        with open(my, "w", newline="") as f:
+            f.write(new.replace("\n", "\r\n") if crlf else new)
     except OSError as e:
         print(f"ERROR: 書き込めない: {e}")
         sys.exit(2)

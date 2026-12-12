@@ -91,7 +91,7 @@
       "C"
     ],
     "min_encut_eV": 400,
-    "source": "VASP wiki 「Choosing pseudopotentials」（2026-10-30 版、potpaw.64 PBE 標準）で C・N・O・F の ENMAX は 400.0 eV、H は 250.0 eV を確認。PP のセットや version で値は異なる（version 依存）",
+    "source": "VASP wiki 「Choosing pseudopotentials」（2026-10-30 時点の wiki、potpaw.64 PBE 標準）で C・N・O・F の ENMAX は 400.0 eV、H は 250.0 eV を確認。PP のセットや version で値は異なる（version 依存）",
     "note": "POTCAR が無い段階（design/input 前半）の下限の目安。POTCAR があるときは ENMAX（dft_potcheck / pp-encut）が正。H は約 250 eV のため含めていない"
   },
   "semicore_recommended": {
@@ -115,7 +115,7 @@
       "_sv",
       "_pv"
     ],
-    "source": "VASP wiki 「Choosing pseudopotentials」（2026-10-30 版、potpaw.64 標準セット）で _sv/_pv が推奨に載る元素のうち、アルカリ・アルカリ土類・前期遷移金属の部分集合（Be, Mg, Mo, W, Cr–Cu 等の _sv/_pv 推奨元素は含めていない保守的な部分集合）。推奨は更新されるので version 依存",
+    "source": "VASP wiki 「Choosing pseudopotentials」（2026-10-30 時点の wiki、potpaw.64 標準セット）で _sv/_pv が推奨に載る元素のうち、アルカリ・アルカリ土類・前期遷移金属の部分集合（Be, Mg, Mo, W, Cr–Cu 等の _sv/_pv 推奨元素は含めていない保守的な部分集合）。推奨は更新されるので version 依存",
     "note": "POTCAR の名前が suffixes のいずれも持たなければ警告（意図して標準 PP を使うなら理由を記録して ack）。QE は判定せず unknown"
   },
   "hydrogen": {

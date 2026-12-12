@@ -88,6 +88,34 @@ class Simprops(unittest.TestCase):
         r = self.check("  assumptions: {h: 仮定}\n")
         self.assertEqual(r.returncode, 0)
 
+    def test_not_required_passes_with_reason(self):
+        r = self.check("  properties_required: false\n  properties_waiver_reason: 収束試験で物性を使わない\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("収束試験", r.stdout.splitlines()[0])
+
+    def test_not_required_without_reason_fails(self):
+        self.assertEqual(self.check("  properties_required: false\n").returncode, 1)
+
+    def test_required_not_bool_fails(self):
+        self.assertEqual(self.check("  properties_required: \"no\"\n  assumptions: {h: r}\n").returncode, 1)
+
+    def test_required_true_empty_still_unknown(self):
+        self.assertEqual(self.check("  properties_required: true\n").returncode, 2)
+
+    def test_bom_csv(self):
+        r = self.check(SYS + "  property_refs: {T_liq: S__liquidus_temperature__001}\n", rows=ROWS)
+        self.assertEqual(r.returncode, 0)
+        with tempfile.TemporaryDirectory() as d:
+            exp = make(d, SYS + "  property_refs: {T_liq: S__liquidus_temperature__001}\n", ROWS)
+            Path(d, "properties", "S.csv").write_bytes(b"\xef\xbb\xbf" + (HDR + ROWS).encode())
+            self.assertEqual(run(SIMPROPS, "check", exp).returncode, 0)
+
+    def test_duplicate_id_fails(self):
+        dup = ROWS + "S__liquidus_temperature__001,liquidus_temperature,900,K,,,DSC,10.1/x,Tab1,verified,\n"
+        r = self.check(SYS + "  property_refs: {T_liq: S__liquidus_temperature__001}\n", rows=dup)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("S__liquidus_temperature__001", r.stdout)
+
     def test_vocabulary_warn_not_fail(self):
         with tempfile.TemporaryDirectory() as d:
             sch = os.path.join(d, "schema.json")

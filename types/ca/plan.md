@@ -15,7 +15,7 @@
 ```yaml
 system:
   description: ""
-  code: {name: ExaCA, version: ""}   # version はタグ（基準は 2.1.0）または git hash。environment.yaml の code と一致させる
+  code: {name: ExaCA, version: ""}   # name・version 必須（未確認は "unknown"）。version はタグ（基準は 2.1.0）または git hash。environment.yaml の code と一致させる
   backend: openmp                # serial | openmp | cuda | hip | sycl | other（Kokkos。environment.yaml のエントリと一致）
   problem_type: directional      # directional | spot | from_file | single_grain | from_finch | other（schema.json の enum。2.1.0 の SimulationType に 1 対 1）
   temperature_source:
@@ -34,6 +34,7 @@ system:
   substrate: {type: "", mean_grain_size: null, orientation_file: ""}
   cell_size: null                # 記録の単位は μm（ExaCA 入力の Domain.CellSize と同じ）
   domain_cells: [nx, ny, nz]
+  properties_required: true  # 物性値が不要な exp（収束試験など）は false + properties_waiver_reason（理由）。design-aim で確認
   properties_file: ""            # 物性値 CSV（<workspace>/properties/<system>.csv）
   property_refs: {}              # {パラメータ: CSV の行 id}
   assumptions: {}                # {パラメータ: 理由}

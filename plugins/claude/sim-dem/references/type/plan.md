@@ -24,7 +24,8 @@ system:
   scaling: {E_real: null, E_used: null, coarse_graining: null}   # 剛性スケーリング・粗視化の有無と比
   packing: {method: gravity, phi_target: null, seeds: []}
   fluid_coupling: null     # CFD-DEM の場合
-  code: {name: lammps, version: ""}   # lammps | liggghts | yade | edem | mercurydpm | other（LAMMPS は GRANULAR パッケージ）。version は environment.yaml の code.version と一致させる
+  code: {name: lammps, version: ""}   # name・version 必須（未確認は "unknown"）。lammps | liggghts | yade | edem | mercurydpm | other（LAMMPS は GRANULAR パッケージ）。version は environment.yaml の code.version と一致させる
+  properties_required: true  # 物性値が不要な exp（収束試験など）は false + properties_waiver_reason（理由）。design-aim で確認
   properties_file: ""        # 物性値 CSV（<workspace>/properties/<system>.csv）
   property_refs: {}          # {パラメータ: CSV の行 id}
   assumptions: {}            # {パラメータ: 理由}

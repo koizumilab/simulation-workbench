@@ -4,6 +4,7 @@
   simprops.py check <exp_dir> [--schema schema.json]
 
 metadata.yaml の system.properties_file / property_refs / assumptions を検査する（references/core/properties.md）。
+  (0) system.properties_required（bool、既定 true）が false なら理由（properties_waiver_reason）を要求して PASS（n/a）。bool 以外・理由なしは FAIL
   (a) property_refs の全 id が CSV に存在し status=verified
   (b) assumptions の各項目に理由がある
   (c) CSV の property_name が schema の property_names 語彙にない行は 2 行目以降に WARN（fail にしない。語彙が無ければ省略）
@@ -42,12 +43,20 @@ def cmd_check(a):
     except (sc.YamlError, ValueError, OSError) as e:
         return sc.guard_result(None, f"metadata.yaml を読めない: {e}")
     pf = str(system.get("properties_file") or "").strip()
+    req = system.get("properties_required", True)
+    if not isinstance(req, bool):
+        return sc.guard_result(False, f"system.properties_required は bool（true|false）: {req!r}")
+    if not req:
+        reason = str(system.get("properties_waiver_reason") or "").strip()
+        if not reason:
+            return sc.guard_result(False, "system.properties_required=false だが properties_waiver_reason（理由）が空")
+        return sc.guard_result(True, f"n/a: 物性値不要（{reason}）")
     refs = system.get("property_refs") or {}
     assume = system.get("assumptions") or {}
     if not isinstance(refs, dict) or not isinstance(assume, dict):
         return sc.guard_result(None, "system.property_refs / assumptions は mapping であること")
     if not refs and not assume:
-        return sc.guard_result(None, "物性の出典が未記録（system.property_refs / assumptions とも空。物性が不要なら waiver）")
+        return sc.guard_result(None, "物性の出典が未記録（system.property_refs / assumptions とも空。物性が不要なら system.properties_required: false と properties_waiver_reason）")
 
     errs = [f"assumptions.{k} に理由がない" for k, v in assume.items() if not str(v or "").strip()]
     rows, extra = {}, []
@@ -57,11 +66,15 @@ def cmd_check(a):
         path = pf if os.path.isabs(pf) else os.path.join(os.path.dirname(os.path.dirname(exp)), pf)
         if not os.path.isfile(path):
             return sc.guard_result(None, f"物性値 CSV がない: {path}")
-        with open(path, newline="", encoding="utf-8", errors="replace") as f:
+        with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
             table = list(csv.DictReader(f))
         if table and "id" not in table[0]:
             return sc.guard_result(None, f"CSV に id 列がない: {path}")
-        rows = {(r.get("id") or "").strip(): r for r in table}
+        ids = [(r.get("id") or "").strip() for r in table]
+        dup = sorted({i for i in ids if ids.count(i) > 1})
+        if dup:
+            return sc.guard_result(False, f"CSV の id が重複: {', '.join(dup)}（id は一意）")
+        rows = dict(zip(ids, table))
         for k, rid in refs.items():
             r = rows.get(str(rid))
             if r is None:

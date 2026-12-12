@@ -93,6 +93,7 @@ metadata.yaml `guardrails` に追記する。
 - waiver は README 判断ログに rule id と理由を書く（無いと WARN）。
 - ack・waiver はフィンガープリント対象外（追加後に `guard` を再実行）。会話だけで済ませずファイルに記録する。
 - ユーザーが確認していない manual ルールを代わりに ack しない。
+- `core.design.question_single` は `design-aim` での question の承認を ack として記録する（`guardrails.acks`）ので、design ゲートで再確認しない。
 
 ## 書き方の指針
 1. 注意事項は可能な限り script / builtin にする。数値基準は thresholds キー、物理定数（0, 1）のみリテラル。

@@ -14,9 +14,9 @@
 ## plan.md
 
 - `types/md/plan.md:15` **LAMMPS**: コマンド・style 名・キーワード（`fix`・`pair_style`・`kspace_modify`・thermo の `econserve` など）、パッケージの有無、`units` ごとの既定値は version で変わり得る（要確認: 使用 version のマニュアル）。ログの文言…
-- `types/md/plan.md:53` ReaxFF / パラメータセットが対象元素を含むこと。セットの想定系（水系・燃焼・酸化物など）と目的の系が合うかは出典で確認 / 元素の包含は同上。適用性は要確認（出典）
-- `types/md/plan.md:56` H を含む / 拘束なし 0.5–1 fs、H 結合拘束で 2 fs。水素質量再配分でさらに大きい Δt は可能な場合があるが要確認 / `md.constraint.hydrogen_dt`
-- `types/md/plan.md:59` 軽元素（H・Li など）の低温物性 / 核の量子効果が無視できない場合がある（古典 MD の適用範囲を確認。要確認） / design で明記
+- `types/md/plan.md:54` ReaxFF / パラメータセットが対象元素を含むこと。セットの想定系（水系・燃焼・酸化物など）と目的の系が合うかは出典で確認 / 元素の包含は同上。適用性は要確認（出典）
+- `types/md/plan.md:57` H を含む / 拘束なし 0.5–1 fs、H 結合拘束で 2 fs。水素質量再配分でさらに大きい Δt は可能な場合があるが要確認 / `md.constraint.hydrogen_dt`
+- `types/md/plan.md:60` 軽元素（H・Li など）の低温物性 / 核の量子効果が無視できない場合がある（古典 MD の適用範囲を確認。要確認） / design で明記
 
 ## check.md
 
@@ -40,8 +40,8 @@
 
 ## templates/
 
-- `types/md/templates/gromacs/md.mdp:7` …nergy=100。verlet-buffer-tolerance=-1 で rlist/nstlist を明示するかは要確認: 版による）…
-- `types/md/templates/lammps/in.run.lmp:33` econserve = etotal + 熱浴/圧力浴の累積エネルギー（保存量）。使用版で未対応なら削除（要確認）
+- `types/md/templates/gromacs/md.mdp:7` …nergy=100。verlet-buffer-tolerance=-1 で rlist/nstlist を明示するかは要確認: version による）…
+- `types/md/templates/lammps/in.run.lmp:33` econserve = etotal + 熱浴/圧力浴の累積エネルギー（保存量）。使用 version で未対応なら削除（要確認）
 
 ## thresholds.json
 

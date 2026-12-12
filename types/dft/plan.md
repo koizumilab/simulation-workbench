@@ -13,7 +13,7 @@
 ### version 依存（結果を変え得る点）
 結果の比較は `system.code.version` と PP 集合が同じ exp 内でのみ行う。version を変える場合は別 exp。次は version 依存なので、使う version を併記して確認する。
 - **擬ポテンシャル**: VASP の PAW_PBE の version（POTCAR の TITEL 日付）、QE の SSSP / PseudoDojo の versionは全エネルギー・格子定数を変える。元素ごとに version を混ぜない。
-- **汎関数**: SCAN/r2SCAN/HSE/vdW-DF の実装は version で異なる。VASP: R2SCAN は 6.2.0 以降（5.4.4 は patch 4 付き）、SCAN は 5.4.4 以降、hybrid meta-GGA と `IVDW_NL` による GGA/meta-GGA と vdW-DF の組合せは 6.4.0 以降（VASP wiki METAGGA・LUSE_VDW、2026-04/2025-02 版を確認）。QE の確認 version は 7.5（INPUT_PW）。使用 version の公式文書で再確認する。
+- **汎関数**: SCAN/r2SCAN/HSE/vdW-DF の実装は version で異なる。VASP: R2SCAN は 6.2.0 以降（5.4.4 は patch 4 付き）、SCAN は 5.4.4 以降、hybrid meta-GGA と `IVDW_NL` による GGA/meta-GGA と vdW-DF の組合せは 6.4.0 以降（VASP wiki METAGGA・LUSE_VDW、2026-04/2025-02 時点の wiki を確認）。QE の確認 version は 7.5（INPUT_PW）。使用 version の公式文書で再確認する。
 - **入力タグ**: VASP の INCAR タグ（IVDW・LASPH・METAGGA・LMAXMIX 等の既定値）、QE の `input_dft`・vdW 指定・`occupations`/`smearing` 名は version で変わり得る。基準 input に使った version を併記し、タグ名は使用 version の公式文書（VASP wiki は 6.x の記述、QE は INPUT_PW の該当 version）で確認する。
 - **出力**: OUTCAR/`pw.out` の文言・単位（`dft_check.py`/`dft_extract.py` が拾う行）は version で変わり得る。パーサが読めないときは version を疑う。
 - **GPU / バックエンド**: GPU（OpenACC / CUDA）ビルドと CPU ビルドは、対応機能・数値（浮動小数点の演算順）が異なり、全エネルギーが小さくずれ得る。GPU 有無・型番で結果が変わり得るのは、全エネルギー（meV 級の差）・SCF 反復数・緩和の経路。差分量（QoI）は通常相殺されるが、比較する job は同じバックエンド・ビルドに固定し（`environment.yaml`）、差が許容差に近いときは CPU ビルドで再確認する（V7）。
@@ -23,12 +23,13 @@
 system:
   description: ""          # 例: fcc Al 中の Cu 置換
   structure: {source: "", formula: "", natoms: null, supercell: ""}   # source: ICSD/MP-ID/文献
-  code: {name: VASP, version: ""}   # version は environment.yaml から。VASP は OUTCAR 先頭行、QE は pw.out ヘッダ
+  code: {name: VASP, version: ""}   # name・version 必須（未確認は "unknown"）。version は environment.yaml から。VASP は OUTCAR 先頭行、QE は pw.out ヘッダ
   functional: PBE          # LDA/PBE/PBEsol/SCAN/r2SCAN/HSE06 ...
   pseudopotential: {set: "", files: [], valence: {}}  # set: PAW_PBE の version（POTCAR の TITEL 日付） / SSSP efficiency|precision / PseudoDojo。files: POTCAR の TITEL 行 or UPF 名 + md5。valence: 元素ごとの価電子（_pv/_sv/_d 等）
   spin: {polarized: false, magmom: {}, soc: false}
   hubbard_u: {}            # {Fe: {L: 2, U: 4.0}}（出典）
   vdw: none                # D3/D3BJ/optB86b-vdW ...
+  properties_required: true  # 物性値が不要な exp（収束試験など）は false + properties_waiver_reason（理由）。design-aim で確認
   properties_file: ""        # 物性値 CSV（<workspace>/properties/<system>.csv）
   property_refs: {}          # {パラメータ: CSV の行 id}
   assumptions: {}            # {パラメータ: 理由}
@@ -39,8 +40,8 @@ system:
 | 観点 | 基準 |
 |---|---|
 | 種類と version | VASP: PAW_PBE の version（POTCAR の TITEL 日付）を exp 内で統一。QE: SSSP（efficiency / precision）または PseudoDojo（standard / stringent）のセット名と version。元素ごとに別セットを混ぜない |
-| 生成汎関数 | 計算汎関数と PP の生成汎関数を一致させる（PBE 計算に LDA 生成 PP を使わない）。VASP は PBE 用 PAW（potpaw.64 の PBE 版が推奨）を、PBE のほか他の GGA・meta-GGA・hybrid にも使う。LDA 用 PP は LDA 計算のみ（VASP wiki "Choosing pseudopotentials"、2026-10-30 版で確認）。PBEsol 専用 POTCAR の記載は同 wiki の GGA ページ（2026-03-08 版）・上記ページに無い（`GGA = PS` で指定）。meta-GGA は core の運動エネルギー密度を持つ POTCAR が必要で `grep kinetic POTCAR` で確認する（wiki METAGGA、2026-04-15 版。H・He・Li_sv・Be_sv と _GW は不要。O_GW は例外）。QE の SSSP/PseudoDojo と汎関数の対応は未確認（要確認） |
-| 半内殻（_pv/_sv/_d） | アルカリ・アルカリ土類・前期遷移金属・13–14 族 d 電子（Ga/In/Ge の _d 等）は半内殻入りを基本に検討。高圧・短い結合長・電荷移動が大きい系・磁性や +U を扱う遷移金属は特に。選択はコード公式の推奨 PP 一覧に従い（VASP wiki "Choosing pseudopotentials" 2026-10-30 版: 標準セットで _sv は Li・Be・K・Ca・Sc・Ti・V・Rb・Sr・Y・Zr・Nb・Mo・Cs・Ba・W 等、_pv は Na・Mg・Cr–Ni・Cu・Tc–Rh・Hf–Os 等、_d は Ga・Ge・In・Sn・Tl・Pb・Bi・Po。推奨は更新されるので使用時に再確認。hybrid は _s を使わず _sv/_pv を推奨）、標準 PP との差を PP 比較 exp（convergence/PP の種類）で QoI に対して確認 |
+| 生成汎関数 | 計算汎関数と PP の生成汎関数を一致させる（PBE 計算に LDA 生成 PP を使わない）。VASP は PBE 用 PAW（potpaw.64 の PBE 用が推奨）を、PBE のほか他の GGA・meta-GGA・hybrid にも使う。LDA 用 PP は LDA 計算のみ（VASP wiki "Choosing pseudopotentials"、2026-10-30 時点で確認）。PBEsol 専用 POTCAR の記載は同 wiki の GGA ページ（2026-03-08 時点）・上記ページに無い（`GGA = PS` で指定）。meta-GGA は core の運動エネルギー密度を持つ POTCAR が必要で `grep kinetic POTCAR` で確認する（wiki METAGGA、2026-04-15 時点。H・He・Li_sv・Be_sv と _GW は不要。O_GW は例外）。QE の SSSP/PseudoDojo と汎関数の対応は未確認（要確認） |
+| 半内殻（_pv/_sv/_d） | アルカリ・アルカリ土類・前期遷移金属・13–14 族 d 電子（Ga/In/Ge の _d 等）は半内殻入りを基本に検討。高圧・短い結合長・電荷移動が大きい系・磁性や +U を扱う遷移金属は特に。選択はコード公式の推奨 PP 一覧に従い（VASP wiki "Choosing pseudopotentials" 2026-10-30 時点: 標準セットで _sv は Li・Be・K・Ca・Sc・Ti・V・Rb・Sr・Y・Zr・Nb・Mo・Cs・Ba・W 等、_pv は Na・Mg・Cr–Ni・Cu・Tc–Rh・Hf–Os 等、_d は Ga・Ge・In・Sn・Tl・Pb・Bi・Po。推奨は更新されるので使用時に再確認。hybrid は _s を使わず _sv/_pv を推奨）、標準 PP との差を PP 比較 exp（convergence/PP の種類）で QoI に対して確認 |
 | 用途別 PP | GW・光学・ハードな H（H_h 等）は専用 PP。通常計算用と混在させない |
 | カットオフ | VASP: 最大 ENMAX 以上（セル緩和は ×1.3 以上）。QE: SSSP の元素別推奨 ecutwfc/ecutrho の最大値、または UPF ヘッダの推奨値以上 |
 | 転移性 | 単体（または代表化合物）の格子定数・体積弾性率を参照値（実験・全電子計算・Δ-gauge の参照）と比較。Δ-gauge（Lejaeghere 2016）が参照より大きい PP は避ける |
@@ -54,7 +55,7 @@ system:
 | 遷移金属酸化物・f 電子系 | +U を使うか、使うなら U 値と出典（`system.hubbard_u`）。U を入れる化合物と入れない化合物（金属単体など）のエネルギーを混ぜると不整合（Materials Project の GGA/GGA+U 混合補正: Jain et al., PRB 84, 045115 (2011) を参照。補正の要否は QoI 依存。MP の混合補正は酸化物・フッ化物で V, Cr, Mn, Fe, Co, Ni, W, Mo のみ GGA+U（U は eV で Co 3.32, Cr 3.7, Fe 5.3, Mn 3.9, Mo 4.38, Ni 6.2, V 3.25, W 6.2。Materials Project docs "Hubbard U values" で確認。酸化物系で較正した相安定性用の値で、バンド構造等には注意）。f 電子は +U か f-in-core PP の選択も記録 |
 | 磁性元素（Fe, Co, Ni, Mn, Cr） | ISPIN=2 と初期磁気配置（MAGMOM）。FM/AFM/NM の候補を vary か fixed か決める（Cr, Mn は AFM が基底状態になり得る）。複数の初期値から最低エネルギー解を確認（V1/V7） |
 | 重元素（Pb, Bi, Pt, Au, 希土類・アクチノイド等） | SOC の要否（VASP: LSORBIT と非コリニアビルド / QE: noncolin・lspinorb と相対論 PP）。SOC の有無を比較 job 間で揃える |
-| 層状物質・分子結晶・吸着系 | vdW 補正（D3: VASP IVDW=11、D3-BJ: IVDW=12 / vdW-DF 系）。同一 exp 内で統一し `system.vdw` に記録。VASP: D3 は IVDW=11（zero damping）、D3-BJ は IVDW=12（5.3.4 以降）、D4 は IVDW=13（6.2 以降、外部 package）（wiki IVDW、2026-03-02 版）。vdW-DF 系は `LUSE_VDW=.TRUE.` と `LASPH=.TRUE.` を併用し、例: vdW-DF は `GGA=RE, AGGAC=0.0`、optB88-vdW は `GGA=BO, PARAM1=0.1833333333, PARAM2=0.22, AGGAC=0.0`、SCAN+rVV10 は `METAGGA=SCAN, BPARAM=15.7, CPARAM=0.0093`（wiki Nonlocal vdW-DF functionals、2026-06-12 版。6.4.2 以前は kernel ファイル `vdw_kernel.bindat` が必要）。QE（7.5）: `vdw_corr` に 'grimme-d2'/'grimme-d3'/'ts'/'mbd'/'xdm'、D3 の damping は `dftd3_version`（3=zero、4=BJ）。vdW-DF 等の非局所汎関数は `vdw_corr` でなく `input_dft` で指定（INPUT_PW 7.5。`input_dft` の許容値の一覧は Modules/funct.f90 参照） |
+| 層状物質・分子結晶・吸着系 | vdW 補正（D3: VASP IVDW=11、D3-BJ: IVDW=12 / vdW-DF 系）。同一 exp 内で統一し `system.vdw` に記録。VASP: D3 は IVDW=11（zero damping）、D3-BJ は IVDW=12（5.3.4 以降）、D4 は IVDW=13（6.2 以降、外部 package）（wiki IVDW、2026-03-02 時点）。vdW-DF 系は `LUSE_VDW=.TRUE.` と `LASPH=.TRUE.` を併用し、例: vdW-DF は `GGA=RE, AGGAC=0.0`、optB88-vdW は `GGA=BO, PARAM1=0.1833333333, PARAM2=0.22, AGGAC=0.0`、SCAN+rVV10 は `METAGGA=SCAN, BPARAM=15.7, CPARAM=0.0093`（wiki Nonlocal vdW-DF functionals、2026-06-12 時点。6.4.2 以前は kernel ファイル `vdw_kernel.bindat` が必要）。QE（7.5）: `vdw_corr` に 'grimme-d2'/'grimme-d3'/'ts'/'mbd'/'xdm'、D3 の damping は `dftd3_version`（3=zero、4=BJ）。vdW-DF 等の非局所汎関数は `vdw_corr` でなく `input_dft` で指定（INPUT_PW 7.5。`input_dft` の許容値の一覧は Modules/funct.f90 参照） |
 | 金属と絶縁体が混在（吸着・界面・欠陥） | smearing を job 間・参照状態間で統一。金属向け（MP/Gauss, σ 小さめ）を基準にし、`E(σ→0)` と自由エネルギーの差を確認。参照状態（孤立分子・バルク）にも同じ設定 |
 | アルカリ・アルカリ土類 | 半内殻入り PP を基本検討（上表） |
 | 分子参照（O2, N2, H2 など） | GGA での既知誤差（O2 の結合エネルギー過大など）。補正を使うなら出典と補正量を記録（Wang et al., PRB 73, 195107 (2006); Jain 2011。補正量の数値は公式 docs に記載がなく確認できていない（要確認）。MP の現行 docs の anion 補正の参照は Wang et al., Sci. Rep. 11, 15496 (2021)）。ボックスサイズ・スピン（O2 は三重項）も確認 |

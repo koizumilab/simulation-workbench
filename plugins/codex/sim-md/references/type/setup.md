@@ -31,7 +31,7 @@ cmake --build build -j && cmake --install build
 GPU 無し環境は CPU ビルドのみで進める（`resources` に `ngpus` を入れない）。
 
 ## 動作確認（smoke test）
-- LAMMPS: `templates/lammps/in.min.lmp` → `in.run.lmp` の最小系（数百原子・短時間）。GROMACS: `templates/gromacs/em.mdp` → `md.mdp`。いずれも `submit.sh` から 1 job 投入。
+- LAMMPS: `templates/type/lammps/in.min.lmp` → `in.run.lmp` の最小系（数百原子・短時間）。GROMACS: `templates/type/gromacs/em.mdp` → `md.mdp`。いずれも `submit.sh` から 1 job 投入。
 - 成功判定: 正常終了、熱力学量に NaN が無い、エネルギー・温度が妥当。`resources_used` を記録。GPU ビルドは CPU と統計的に一致するか確認。
 
 ## plan への引き継ぎ

@@ -6,6 +6,7 @@
       "properties_file": {"type": "string"},
       "property_refs": {"type": "object"},
       "assumptions": {"type": "object"},
+      "properties_required": {"type": "boolean"}, "properties_waiver_reason": {"type": "string"},
       "description": {"type": "string"},
       "geometry": {"type": "object",
                    "properties": {"source": {"type": ["string", "null"]},
@@ -33,8 +34,8 @@
                                   "solver": {"type": "string", "enum": ["implicit", "explicit", "direct", "iterative"]},
                                   "nonlinear_geometry": {"type": "boolean"}}},
       "code": {"type": "object",
-               "required": ["name"],
-               "properties": {"name": {"type": "string"}, "version": {"type": ["string", "null"]}}},
+               "required": ["name", "version"],
+               "properties": {"name": {"type": "string"}, "version": {"type": "string"}}},
       "sources": {"type": ["array", "null"]}
     }
   },

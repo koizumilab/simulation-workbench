@@ -40,12 +40,13 @@ class CaEnvTest(unittest.TestCase):
         self.assertEqual(r["install_prefix"], "/opt/k")
 
     def test_arch_candidates_and_unknown_cap(self):
-        info = {"gpu": {"detected_here": [{"compute_cap": "8.0"}, {"compute_cap": "8.9"}, {"compute_cap": "12.0"}]}}
+        info = {"gpu": {"detected_here": [{"compute_cap": "8.0"}, {"compute_cap": "8.9"}, {"compute_cap": "12.0"}, {"compute_cap": "99.9"}]}}
 
         class A:
             prefix, build_dir = [], []
         ca_env.probe(info, A)
-        self.assertEqual(info["ca"]["kokkos_arch_candidates"], ["ADA89", "AMPERE80", "unknown(12.0)"])
+        self.assertEqual(info["ca"]["kokkos_arch_candidates"], ["ADA89", "AMPERE80", "BLACKWELL120", "unknown(99.9)"])
+        self.assertEqual(info["ca"]["kokkos_min_version"]["ADA89"], "4.0.01")
 
     def test_script_runs_without_tools(self):
         """qstat・nvidia-smi 等が無くても落ちず YAML を出す（PATH を空に近づける）。"""

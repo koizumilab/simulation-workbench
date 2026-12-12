@@ -1,6 +1,6 @@
 # 未確定事項: fem
 
-件数: 40
+件数: 41
 コード: Abaqus, ANSYS, LS-DYNA, FEniCS, MOOSE, deal.II, その他
 
 ## setup.md
@@ -42,9 +42,9 @@
 
 ## scripts/
 
-- `types/fem/scripts/fem_check.py:44` 列配置は版により異なり得る（要確認）ため、小数表記の連続 3 値を (total, step, inc) 時間とみなす。"""
+- `types/fem/scripts/fem_check.py:44` 列配置はversion により異なり得る（要確認）ため、小数表記の連続 3 値を (total, step, inc) 時間とみなす。"""
 - `types/fem/scripts/fem_check.py:156` "特異（剛体モード・未接続・剛性 0 の疑い）（要確認: 座屈・材料不安定・接触なら numerical）", ev)
-- `types/fem/scripts/fem_check.py:165` return sc.Failure("input", "missing_file", "入力ファイルが開けない（要確認: メッセージ書式は版依存）", ev)
+- `types/fem/scripts/fem_check.py:165` return sc.Failure("input", "missing_file", "入力ファイルが開けない（要確認: メッセージ書式は version 依存）", ev)
 - `types/fem/scripts/fem_check.py:167` return sc.Failure("unknown", "", "***ERROR あり。内容から入力不正か数値問題かを判断（要確認）", ev or "ログに完了マーカーなし")
 - `types/fem/scripts/fem_check.py:187` "unknown", "", "'*** ERROR' または Traceback あり（要確認）", hit([p], r"\*\*\* ERROR|Traceback")))}
 - `types/fem/scripts/fem_check.py:192` "unknown", "", f"終了マーカー '{marker}' なし（要確認）", f"{os.path.basename(logs[0])}: マーカーなし")}
@@ -55,12 +55,13 @@
 - `types/fem/scripts/fem_check.py:308` failure = sc.Failure("unknown", "", f"Exit_status={es} だがログは正常終了（要確認: ラッパ・後処理）" if es not in (None, 0)
 - `types/fem/scripts/fem_check.py:309` else "fail の原因を分類できない（要確認）", e0)
 - `types/fem/scripts/fem_env.py:28` """dirs の直下にある `*-opt` 実行ファイル（MOOSE アプリの慣習。要確認）。"""
+- `types/fem/scripts/fem_env.py:41` `ccx -v` の出力文言は未確認（要確認）。解析できなければ unknown、出力の先頭行を残す
 - `types/fem/scripts/fem_guard.py:19` Abaqus 要素名で、1 次の完全積分/定ひずみ（R=低減積分, I=非適合モード, H=ハイブリッド を含まない）。要確認: 他コードは element_order/integration で判定
 - `types/fem/scripts/fem_guard.py:85` "曲げ・非圧縮でロッキングの恐れ（2 次/低減/ハイブリッドを検討。要確認）")
 
 ## templates/
 
-- `types/fem/templates/moose_static.i:1` MOOSE 線形弾性（準静的）の骨格。ブロック名は版で変わる: 旧 [Modules/TensorMechanics/Master]、新 [Physics/SolidMechanics/QuasiStatic]（使用版で要確認）。
+- `types/fem/templates/moose_static.i:1` MOOSE 線形弾性（準静的）の骨格。ブロック名は version で変わる: 旧 [Modules/TensorMechanics/Master]、新 [Physics/SolidMechanics/QuasiStatic]（使用 version で要確認）。
 
 ## thresholds.json
 

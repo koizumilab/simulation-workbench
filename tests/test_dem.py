@@ -390,7 +390,7 @@ class SchemaTest(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
         import simcheck as sc
         schema = sc.load_schema(os.path.join(ROOT, "types", "dem", "schema.json"))
-        ok = {"code": {"name": "lammps"}, "contact_model": "hertz-mindlin", "particles": {"shape": "sphere", "rmin": 1e-3}}
+        ok = {"code": {"name": "lammps", "version": "unknown"}, "contact_model": "hertz-mindlin", "particles": {"shape": "sphere", "rmin": 1e-3}}
         self.assertEqual(sc.validate_schema(ok, schema["system"]), [])
         bad = dict(ok, code={"name": "foo"})
         self.assertTrue(sc.validate_schema(bad, schema["system"]))

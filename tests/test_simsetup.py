@@ -125,6 +125,37 @@ class HooksTest(unittest.TestCase):
         self.assertFalse(os.path.exists(self.codex))  # 空になった設定は削除
         self.assertFalse(os.path.exists(os.path.join(self.ws, ".simwb")))
 
+    def test_remove_cleans_empty_dirs_only(self):
+        self.hooks("--apply")
+        self.hooks("--apply", "--remove")
+        self.assertEqual(os.listdir(self.ws), [])  # .claude / .codex / .simwb が残らない
+        # 他のファイルがあれば残す
+        self.hooks("--apply")
+        with open(os.path.join(self.ws, ".codex", "config.toml"), "w") as f:
+            f.write("x")
+        self.hooks("--apply", "--remove")
+        self.assertTrue(os.path.isfile(os.path.join(self.ws, ".codex", "config.toml")))
+        self.assertFalse(os.path.exists(os.path.join(self.ws, ".claude")))
+        # 既存の空ディレクトリ（自分が作っていない）は触らない
+        os.makedirs(os.path.join(self.ws, ".claude"), exist_ok=True)
+        self.hooks("--apply", "--remove", platform="claude")
+        self.assertTrue(os.path.isdir(os.path.join(self.ws, ".claude")))
+
+    def test_unsafe_workspace_path_rejected(self):
+        for name in ('a"b$(id)', "a`id`", "a$b", "a\\b", "a\nb"):
+            ws = os.path.join(self.ws, name)
+            os.makedirs(ws)
+            for plat in ("codex", "both"):
+                code, _, err = run(["hooks", "--workspace", ws, "--platform", plat, "--apply"])
+                self.assertEqual(code, 2, name)
+                self.assertIn("安全に埋め込めない", err)
+            self.assertEqual(os.listdir(ws), [])  # 何も書かない
+            # claude は $CLAUDE_PROJECT_DIR を使うので path を埋め込まない
+            code, _, _ = run(["hooks", "--workspace", ws, "--platform", "claude", "--apply"])
+            self.assertEqual(code, 0, name)
+            cmd = jread(os.path.join(ws, ".claude", "settings.json"))["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+            self.assertNotIn(name, cmd)
+
     def test_broken_json_exit2_and_no_write(self):
         os.makedirs(os.path.dirname(self.claude))
         with open(self.claude, "w") as f:

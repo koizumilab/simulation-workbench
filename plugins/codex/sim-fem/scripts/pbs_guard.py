@@ -113,17 +113,33 @@ def check_qsub(cmd, base):
             deny(msg)
 
 
-def main():
-    checks = {"submit", "delete"}
-    argv = sys.argv[1:]
+def config_error(msg):
+    # hook の設定ミスは fail-closed（exit 2 = hook としては拒否）。理由は設定エラーと明示する
+    print(f"[sim pbs_guard] 設定エラー（hook の --checks 指定）: {msg}。.claude/settings.json / .codex/hooks.json を "
+          "`simsetup.py hooks --apply` で再配置してください。この間は Bash 実行が拒否されます。", file=sys.stderr)
+    sys.exit(2)
+
+
+def parse_checks(argv):
+    raw = None
     for i, a in enumerate(argv):
-        if a == "--checks" and i + 1 < len(argv):
-            checks = {c.strip() for c in argv[i + 1].split(",") if c.strip()}
+        if a == "--checks":
+            if i + 1 >= len(argv):
+                config_error("--checks に値がない")
+            raw = argv[i + 1]
         elif a.startswith("--checks="):
-            checks = {c.strip() for c in a.split("=", 1)[1].split(",") if c.strip()}
-    if not checks <= {"submit", "delete"}:
-        print("[sim pbs_guard] --checks は submit,delete のみ", file=sys.stderr)
-        sys.exit(2)
+            raw = a.split("=", 1)[1]
+    if raw is None:
+        return {"submit", "delete"}
+    items = [c.strip() for c in raw.split(",")]
+    bad = [c for c in items if c not in ("submit", "delete")]
+    if not items or bad:
+        config_error(f"--checks は submit,delete のみ（指定: {raw!r}。空・空要素・未知の値は不可）")
+    return set(items)
+
+
+def main():
+    checks = parse_checks(sys.argv[1:])
     try:
         data = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):

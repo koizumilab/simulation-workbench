@@ -7,7 +7,7 @@
 1. GRANULAR が `false` なら granular の pair/fix が使えない → 別ビルドを探すか下のビルド。
 2. GPU 型番・compute capability: `nvidia-smi --query-gpu=name,compute_cap,memory.total --format=csv`（GPU ノード上。型番ごとに記録）。
 3. KOKKOS/GPU を使う場合のみ: ビルド時の arch。**GRANULAR の全 style が GPU/KOKKOS 対応とは限らない**（要確認: 使う pair/fix の対応状況は LAMMPS 公式 doc の style 表）。
-4. LIGGGHTS（`lmp_liggghts`）・YADE の所在と version（`--version`）。
+4. LIGGGHTS（`lmp_liggghts`）・YADE の所在（`which`。`--version` は有効性・副作用が未確認のため実行しない。version は手で確認）。
 
 ## ビルド手順（OSS・骨子。未ビルドの場合のみ。要確認: version・オプション名）
 公式（LAMMPS manual, Build の CMake 手順）:
@@ -28,7 +28,7 @@ cmake --build build -j && cmake --install build --prefix $PREFIX
 | 注意 | | 小規模系は CPU が速い場合あり。GPU 無し環境では CPU のみで進める |
 
 ## 動作確認（smoke test）
-- `templates/in.dem.lammps` を小粒子数（数千）・短時間にした最小 input で `submit.sh` から 1 job 投入。正常終了、熱力学出力に NaN/lost atoms が無いことを確認し、`resources_used` を記録。
+- `templates/type/in.dem.lammps` を小粒子数（数千）・短時間にした最小 input で `submit.sh` から 1 job 投入。正常終了、熱力学出力に NaN/lost atoms が無いことを確認し、`resources_used` を記録。
 - GPU ビルドがあれば同じ input を CPU/GPU で実行し、準静的 QoI が統計的に一致することを確認。
 
 ## plan への引き継ぎ

@@ -64,6 +64,18 @@ def type_skills(t):
     return sorted(x for x in os.listdir(d) if os.path.isfile(os.path.join(d, x, "SKILL.md"))) if os.path.isdir(d) else []
 
 
+def declared_skills(t):
+    """type.json の "skills": {<name>: <phase|"none">} → {name: phase or None}。"""
+    return {k: (None if v == "none" else v) for k, v in (t.get("skills") or {}).items()}
+
+
+def skill_phase(t, sname):
+    d = declared_skills(t)
+    if sname in d:
+        return d[sname]
+    return next((p for n, p, _ in SKILLS if n == sname), None)
+
+
 def skill_names(t):
     return [s for s, _, _ in SKILLS] + [s for s in type_skills(t) if s not in SKILL_DESC]
 
@@ -199,8 +211,7 @@ def build_plugin(t, out_root, platform, manifest):
 
 
 def plugin_readme(t, name, platform):
-    sphase = {n: p for n, p, _ in SKILLS}
-    skills = "\n".join(f"| `{s}` | {sphase.get(s) or '-'} | {skill_desc(t, s)} |" for s in skill_names(t))
+    skills = "\n".join(f"| `{s}` | {skill_phase(t, s) or '-'} | {skill_desc(t, s)} |" for s in skill_names(t))
     if platform == "claude":
         install = f"/plugin install {name} --marketplace koizumilab/simulation-workbench"
         extra = (f"- エージェント: `{name}-checker`（job 単位の V0/V1 判定、読み取り専用）\n"
@@ -344,9 +355,38 @@ def lint_md_refs(pdir, n):
     return errs
 
 
+def lint_type_skills(types):
+    """types/<type>/skills/ ↔ type.json の "skills" 宣言の整合。種別固有スキルの phase は type.json が正。"""
+    errs = []
+    common = {n: p for n, p, _ in SKILLS}
+    for t in types:
+        ty = t["type"]
+        decl = t.get("skills") or {}
+        if not isinstance(decl, dict):
+            errs.append(f"types/{ty}/type.json: skills は {{name: phase|none}} の object")
+            continue
+        have = type_skills(t)
+        for n in have:
+            if n not in decl:
+                errs.append(f"types/{ty}/skills/{n}: type.json の \"skills\" に phase が未宣言（phase 名か \"none\"）")
+        for n in decl:
+            if n not in have:
+                errs.append(f"types/{ty}/type.json: skills.{n} を宣言しているが types/{ty}/skills/{n}/SKILL.md がない")
+            if not SKILL_NAME.fullmatch(n):
+                errs.append(f"types/{ty}/type.json: skills.{n} が <verb>-<object> でない")
+        for n, ph in decl.items():
+            if ph != "none" and ph not in SKILL_PHASES:
+                errs.append(f"types/{ty}/type.json: skills.{n} の phase '{ph}' が許容値 {sorted(SKILL_PHASES)} か \"none\" にない")
+            elif n in common and (None if ph == "none" else ph) != common[n]:
+                errs.append(f"types/{ty}/type.json: skills.{n} は共通スキルを置き換えるので phase を共通側（{common[n] or 'none'}）に合わせる（宣言: {ph}）")
+    return errs
+
+
 def lint_skill_phases():
     """SKILLS ↔ core/skills/ ↔ phases.md の整合。skill は高々 1 phase（phases.md の表で 2 phase に出たら ERROR）。"""
-    errs = []
+    types = load_types()
+    errs = lint_type_skills(types)
+    type_declared = {n for t in types if isinstance(t.get("skills"), dict) for n in t["skills"]}
     names = [n for n, _, _ in SKILLS]
     if len(set(names)) != len(names):
         errs.append("SKILLS に重複した skill 名がある")
@@ -370,8 +410,10 @@ def lint_skill_phases():
         if ph not in (None, "setup") and in_table.get(n) != ph:
             errs.append(f"phases.md の表に {n} が phase {ph} として載っていない（載っている phase: {in_table.get(n)}）")
     for sk, ph in in_table.items():
-        if sk not in names:
+        if sk not in names and sk not in type_declared:  # 種別固有スキルは表に出なくてよいが、出るなら type.json の宣言と一致させる
             errs.append(f"phases.md の表に未定義の skill: {sk}")
+        elif sk not in names and ph not in {declared_skills(t).get(sk, "-") for t in types}:
+            errs.append(f"phases.md の表の {sk}（phase {ph}）が type.json の宣言と一致しない（種別固有スキルは type.json の宣言が正）")
     return errs
 
 
@@ -411,7 +453,8 @@ def tree(root):
              os.path.join(root, ".agents", "plugins", "marketplace.json")]
     for dp, _, fs in os.walk(os.path.join(root, "plugins")):
         paths += [os.path.join(dp, f) for f in fs]
-    return {os.path.relpath(p, root) for p in paths if os.path.exists(p)}
+    return {os.path.relpath(p, root) for p in paths
+            if os.path.exists(p) and "__pycache__" not in p.split(os.sep) and not p.endswith(".pyc")}
 
 
 def main():

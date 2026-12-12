@@ -324,17 +324,6 @@
     "manual": "md_msd.py の log-log 傾きと前半/後半の D 差を確認した（拡散係数を報告しなければ該当なし）"
    },
    "ref": "check.md#V3 統計収束（中心）"
-  },
-  {
-   "id": "md.code.version_fixed",
-   "gate": "design",
-   "severity": "warn",
-   "scope": "exp",
-   "summary": "exp 内で LAMMPS/GROMACS の version・バックエンド（CPU/GPU/KOKKOS）・精度が統一され system.code.version に記録されている",
-   "check": {
-    "manual": "system.code.version と environment.yaml のバックエンド・精度が全 job で同じで、version 依存のコマンド・キー名を確認した"
-   },
-   "ref": "plan.md#version 依存（結果を変え得る点）"
   }
  ]
 }

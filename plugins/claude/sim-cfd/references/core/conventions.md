@@ -35,7 +35,7 @@ README の表は正本から作る。記録の作成・更新は `record-experim
 | `aim.question` | 検証する問い（1 文） |
 | `aim.qoi[]` | `name`, `unit`, `tolerance`, `plausible_range: [lo, hi]`, `plausible_source` |
 | `aim.decision` | 結論の判定基準 |
-| `system` | 対象系（キーは `references/type/plan.md`・schema） |
+| `system` | 対象系（キーは `references/type/plan.md`・schema）。共通必須: `code.name`・`code.version`（未確認は `"unknown"`。比較は version が同じ exp 内のみ。design ゲート `core.design.code_version_fixed`）。物性: `properties_required`（bool、既定 true）・`properties_waiver_reason`（false の理由）・`properties_file`・`property_refs`・`assumptions`（`properties.md`） |
 | `design.vary` / `design.fixed` | 変える条件 / 固定する条件 |
 | `design.depends_on[]` | 前提とする exp id |
 | `design.inputs_from[]` | 任意。上流成果物 `{exp, job, path}`（`exp` は `depends_on` に含める） |
@@ -84,7 +84,7 @@ README の表は正本から作る。記録の作成・更新は `record-experim
 ## ユーザーへの確認
 ユーザーの操作は最低限にする。作成・集計・判定・記録・既定値の選択は agent が実行し、判断ログに残す。確認してよいのは次だけ。
 - **aim**: question・QoI・tolerance・decision（ユーザーしか決められない）。
-- **design**: hypothesis（期待する結果と根拠）・vary/fixed。
+- **design**: hypothesis（期待する結果と根拠）・vary/fixed。模式図・条件空間図を添えて 1 回にまとめる。aim・system は各 skill で承認済みのため再承認しない。design ゲートの `core.design.question_single` は design-aim の承認（ack 記録）で足りる。
 - **物性値**: candidate の verified / rejected 判定、採用値の選択、仮定（`properties.md`）。報告の書き方は `reporting.md`。
 - **manual ルールの ack と waiver**（`guardrails.md`）。agent が代わりに ack しない。
 - **資源投入と不可逆操作**: qsub・再投入・qdel。1 回の投入単位でまとめて承認を得る。

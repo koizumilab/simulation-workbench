@@ -93,6 +93,11 @@ def apply_ops(ops, ws):
             if os.path.exists(p):
                 os.remove(p)
                 print(f"削除: {os.path.relpath(p, ws)}")
+                if os.path.basename(os.path.dirname(p)) in (".claude", ".codex"):  # 自分が消したファイルの親が空なら片付ける
+                    try:
+                        os.rmdir(os.path.dirname(p))
+                    except OSError:
+                        pass
             continue
         if o["old"] == o["content"] and os.path.exists(p):
             continue
@@ -157,6 +162,9 @@ def hook_command(platform, ws, checks, warnings):
             root = "$(git rev-parse --show-toplevel)"
         else:
             root = os.path.realpath(ws)
+            bad = [c for c in '"$`\\\n\r' if c in root]
+            if bad:
+                die(f"workspace のパス {root!r} に command へ安全に埋め込めない文字（\" $ ` \\ 改行）が含まれる。別のパスに置くか git ルートにする")
             warnings.append(f"Codex: {ws} は git リポジトリのルートではない。git root で解決できないため絶対パス `{root}` を command に埋め込む"
                             "（workspace を移動すると動かない。リポジトリのルートに置くことを推奨）。")
     return f'uv run --no-project python "{root}/{MARK}" --checks {checks}'

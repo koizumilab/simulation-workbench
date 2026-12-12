@@ -442,7 +442,18 @@ class HelpersTest(unittest.TestCase):
 
 class BuildTest(unittest.TestCase):
     def test_build_check(self):
-        r = run([os.path.join(ROOT, "scripts", "build.py"), "--check"])
+        # 他テストが plugins/*/scripts に作る __pycache__ / .pyc は無視される
+        cache = os.path.join(ROOT, "plugins", "claude", "sim-ca", "scripts", "__pycache__")
+        existed = os.path.isdir(cache)
+        os.makedirs(cache, exist_ok=True)
+        stray = os.path.join(cache, "zz_stray.cpython-314.pyc")
+        Path(stray).write_bytes(b"")
+        try:
+            r = run([os.path.join(ROOT, "scripts", "build.py"), "--check"])
+        finally:
+            os.remove(stray)
+            if not existed:
+                os.rmdir(cache)
         self.assertEqual(r.returncode, 0, r.stderr)
 
 

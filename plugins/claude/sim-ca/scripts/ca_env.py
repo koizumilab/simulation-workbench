@@ -4,9 +4,12 @@ import os
 import re
 import shutil
 
-# compute capability → Kokkos_ARCH_*（Kokkos の版で増える。要確認）
+# compute capability → Kokkos_ARCH_*（Kokkos の version で増える。下限は KOKKOS_MIN）
 ARCH = {"6.0": "PASCAL60", "6.1": "PASCAL61", "7.0": "VOLTA70", "7.2": "VOLTA72", "7.5": "TURING75",
-        "8.0": "AMPERE80", "8.6": "AMPERE86", "8.7": "AMPERE87", "8.9": "ADA89", "9.0": "HOPPER90"}
+        "8.0": "AMPERE80", "8.6": "AMPERE86", "8.7": "AMPERE87", "8.9": "ADA89", "9.0": "HOPPER90", "10.0": "BLACKWELL100", "12.0": "BLACKWELL120"}
+# Kokkos CHANGELOG（develop）から読んだ追加 version。AMPERE87 のみ識別子が CHANGELOG に明記。ADA89・HOPPER90・BLACKWELL100 は
+# 「Ada/Hopper/Blackwell 対応追加」の記述からの推定。BLACKWELL120 は追加 version を確認できず（要確認）。公式ドキュメントの arch 一覧は未確認
+KOKKOS_MIN = {"HOPPER90": "4.0.00", "ADA89": "4.0.01", "AMPERE87": "4.7.00", "BLACKWELL100": "4.6.01"}
 
 
 def parse_cmake_cache(text):
@@ -19,7 +22,9 @@ def parse_cmake_cache(text):
 
 def probe(info, args):
     caps = [g["compute_cap"] for g in info.get("gpu", {}).get("detected_here", []) if isinstance(g, dict)]
-    ca = {"kokkos_arch_candidates": sorted({ARCH.get(c, f"unknown({c})") for c in caps})}
+    arch = sorted({ARCH.get(c, f"unknown({c})") for c in caps})
+    ca = {"kokkos_arch_candidates": arch,
+          "kokkos_min_version": {a: KOKKOS_MIN.get(a, "unknown") for a in arch}}
     exe = shutil.which("ExaCA")
     for p in args.prefix:
         cand = os.path.join(p, "bin", "ExaCA")

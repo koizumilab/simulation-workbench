@@ -29,9 +29,10 @@ system:
   kinetics: {mobility: null, diffusion: {}, kinetic_coefficient: null, antitrapping: false}
   elasticity: null          # 弾性連成（固有ひずみ・弾性定数）
   nondimensionalization: {length: null, time: null, energy: null}
-  code: {name: micress, version: "", executable: ""}   # micress | moose | prisms-pf | openphase | custom。version を必ず記録（下記）
+  code: {name: micress, version: "", executable: ""}   # name・version 必須（未確認は "unknown"）。micress | moose | prisms-pf | openphase | custom。version を必ず記録（下記）
   temperature_field: {mode: null, t_start: null, gradient: null, cooling_rate: null, file: null}  # isothermal|gradient|cooling_rate|external_file|coupled
   nucleation: {}            # MICRESS: 方式・核密度・過冷度分布・seed（params と同名キーは params 側が job 値）
+  properties_required: true  # 物性値が不要な exp（収束試験など）は false + properties_waiver_reason（理由）。design-aim で確認
   properties_file: ""       # 物性値 CSV（properties/<system>.csv）
   property_refs: {}         # {パラメータ: properties CSV の行 id}
   assumptions: {}           # {パラメータ: 理由}
@@ -77,7 +78,7 @@ system:
 - convergence: + V2（Δx, Δt, W）、V4（領域）
 - ノイズ・核生成・ランダム IC を含む: + V3（seed n≥5）
 - 自作コード・新モデル・新しい自由エネルギー: + V6（解析解・ベンチマーク・MMS）
-- 結果を exp の結論に使う本番 exp: + V7（コード版・seed・入力の記録）、V2/V4 は convergence exp への `depends_on`
+- 結果を exp の結論に使う本番 exp: + V7（コード version・seed・入力の記録）、V2/V4 は convergence exp への `depends_on`
 
 ### 設計上の注意
 - 界面幅は物理界面（nm）より大きく取るのが普通 → 結果が W に依存しないこと（または薄界面補正の適用）を convergence exp で示す。

@@ -26,7 +26,8 @@
 | 7.0 / 7.5 | `VOLTA70` / `TURING75` | V100 / RTX 20xx |
 | 8.0 / 8.6 / 8.9 | `AMPERE80` / `AMPERE86` / `ADA89` | A100 / RTX 30xx・A40 / RTX 40xx・L40 |
 | 9.0 | `HOPPER90` | H100 |
-対応表は Kokkos の version で増える（要確認: 使う Kokkos の `Kokkos_ARCH_*` 一覧）。**フラグが実機と合わないと動かない／遅い**。
+| 10.0 / 12.0 | `BLACKWELL100` / `BLACKWELL120` | B200 / RTX 50xx（compute capability は要確認） |
+対応表は Kokkos の version で増える。Kokkos CHANGELOG（develop）から読んだ追加 version: AMPERE87（8.7、Jetson）= 4.7.00（識別子が明記）。HOPPER90 = 4.0.00、ADA89 = 4.0.01、BLACKWELL100 = 4.6.01 は「対応追加」の記述からの推定（要確認。公式ドキュメントの arch 一覧は取得できず）。BLACKWELL120 は cmake にあるが追加 version を確認できず要確認。ExaCA README の例は Kokkos 4.0.00 なので ADA89 には使えない（4.0.01 以上を指定）。使う Kokkos の `Kokkos_ARCH_*` 一覧で再確認。**フラグが実機と合わないと動かない／遅い**。
 
 ## ビルド手順（ExaCA 2.1.0 README の手順）
 型番ごとに別の install ディレクトリを作る（`$PREFIX/kokkos-<arch>`, `$PREFIX/exaca-<arch>`）。CPU ビルドは `kokkos-omp`, `exaca-omp`。

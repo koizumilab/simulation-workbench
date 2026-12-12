@@ -20,7 +20,7 @@
 | 注意 | ライセンス数が同時 job 数を制限 | GPU 無し環境として `ngpus` を入れない |
 
 ## 動作確認（smoke test）
-- `templates/micress/dri_checklist.md` に従う最小ケース（小領域・短時間）、MOOSE は `templates/moose_allen_cahn.i` または PFHub ベンチマーク（`templates/pfhub_benchmark.md`）の小規模なものを `submit.sh` で 1 job 投入。ライセンス取得、正常終了、`resources_used` を記録。
+- `templates/type/micress/dri_checklist.md` に従う最小ケース（小領域・短時間）、MOOSE は `templates/type/moose_allen_cahn.i` または PFHub ベンチマーク（`templates/type/pfhub_benchmark.md`）の小規模なものを `submit.sh` で 1 job 投入。ライセンス取得、正常終了、`resources_used` を記録。
 - 並列数を変えて結果が一致するか確認（MICRESS は version・並列で一致する範囲を要確認）。
 
 ## plan への引き継ぎ

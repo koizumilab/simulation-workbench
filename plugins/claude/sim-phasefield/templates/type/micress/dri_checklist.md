@@ -2,7 +2,7 @@
 
 基準 .dri は 1 つだけ置き、job は **vary のパラメータ差分だけ**を持つ（job の `params` と `input/` で差し替える箇所。`diff base.dri jobs/<job>/<x>.dri` が vary と seed 以外ゼロであること）。複数 exp で使う熱力学 DB・モビリティ DB・線形化データは**パスとハッシュだけ**を下表に書く（コピーしない）。
 
-**記入ルール**: 「.dri キーワード/節」欄は**使う版の実 .dri・マニュアルで確認して埋める**（空欄 = 未確認。推測で埋めない）。値は単位付き。「根拠」は式・論文・DB・計算（`pf_params.py` 等）。`schema.json` の列は metadata/job.yaml の対応キー。
+**記入ルール**: 「.dri キーワード/節」欄は**使う version の実 .dri・マニュアルで確認して埋める**（空欄 = 未確認。推測で埋めない）。値は単位付き。「根拠」は式・論文・DB・計算（`pf_params.py` 等）。`schema.json` の列は metadata/job.yaml の対応キー。
 
 version: MICRESS ______（実行ファイル ______ / ライセンス ______）　Thermo-Calc/DB version: ______　.dri の sha256: ______
 

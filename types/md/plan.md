@@ -28,7 +28,8 @@ system:
   vdw: {cutoff: null, tail_correction: true}
   constraints: null      # SHAKE/LINCS
   ensemble: NPT          # 本計算のアンサンブル: NVE|NVT|NPT|NPH
-  code: {name: LAMMPS, version: ""}   # version・バックエンド・精度は environment.yaml から
+  code: {name: LAMMPS, version: ""}   # name・version 必須（未確認は "unknown"）。version・バックエンド・精度は environment.yaml から
+  properties_required: true  # 物性値が不要な exp（収束試験など）は false + properties_waiver_reason（理由）。design-aim で確認
   properties_file: ""        # 物性値 CSV（<workspace>/properties/<system>.csv）
   property_refs: {}          # {パラメータ: CSV の行 id}
   assumptions: {}            # {パラメータ: 理由}

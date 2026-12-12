@@ -126,6 +126,56 @@ class TestMigrate(unittest.TestCase):
         d = make(old(), "dft", "  fluid:\n    properties_ref: a.csv\n")
         self.assertNotIn("MANUAL  system.fluid.properties_ref", migrate(d).stdout)
 
+    def _hyp(self, ah_line, dh_line):
+        t = old().replace('  hypothesis: "A が B を上げる"  # 根拠つき\n', ah_line).replace('design:\n  hypothesis: ""\n', "design:\n" + dh_line)
+        d = make(t)
+        r = migrate(d, "--apply")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        return r, read_text(os.path.join(d, "metadata.yaml"))
+
+    def test_hypothesis_matrix(self):
+        # aim 空・design 非空: aim のみ削除、design の値が残る
+        for empty in ('  hypothesis: ""\n', "  hypothesis:\n", "  hypothesis: null\n"):
+            r, out = self._hyp(empty, '  hypothesis: "実際の仮説"\n')
+            self.assertIn('  hypothesis: "実際の仮説"', out, empty)
+            self.assertEqual(out.count("hypothesis"), 1, empty)
+        # aim 非空・design 空: 移動
+        r, out = self._hyp('  hypothesis: "A"\n', '  hypothesis: ""\n')
+        self.assertIn('design:\n  hypothesis: "A"', out)
+        self.assertEqual(out.count("hypothesis"), 1)
+        # 両方空: aim のみ削除
+        r, out = self._hyp('  hypothesis: ""\n', '  hypothesis: ""\n')
+        self.assertEqual(out.count("hypothesis"), 1)
+        # 両方非空: CONFLICT、どちらも残る
+        r, out = self._hyp('  hypothesis: "A"\n', '  hypothesis: "B"\n')
+        self.assertIn("CONFLICT", r.stdout)
+        self.assertIn('"A"', out)
+        self.assertIn('"B"', out)
+
+    def test_crlf_preserved(self):
+        d = make(old())
+        mp = os.path.join(d, "metadata.yaml")
+        with open(mp, newline="") as f:
+            raw = f.read().replace("\n", "\r\n")
+        with open(mp, "w", newline="") as f:
+            f.write(raw)
+        migrate(d, "--apply")
+        with open(mp, newline="") as f:
+            out = f.read()
+        self.assertNotIn("\n", out.replace("\r\n", ""))
+        self.assertIn("code: {name: ExaCA", out)
+        with open(mp + ".pre-migrate", newline="") as f:
+            self.assertEqual(f.read(), raw)
+
+    def test_append_design_keeps_trailing_newline(self):
+        t = old().replace('design:\n  hypothesis: ""\n  vary: {}\n', "")
+        d = make(t)
+        migrate(d, "--apply")
+        out = read_text(os.path.join(d, "metadata.yaml"))
+        self.assertTrue(out.endswith("hypothesis: \"A が B を上げる\"  # 根拠つき\n"), repr(out[-80:]))
+        self.assertNotIn("\n\n\n", out)
+        self.assertIn("\n\ndesign:\n", out)
+
     def test_broken_yaml(self):
         d = make("id: x\naim: [unclosed\n  - : :\n")
         r = migrate(d, "--apply")

@@ -21,7 +21,7 @@
 | 注意 | | ライセンス数が並列・同時 job 数を制限。GPU 無し環境は CPU で進める（`ngpus` を入れない） |
 
 ## 動作確認（smoke test）
-- `templates/flow3d/` のチェックリストに従う最小ケース（粗い格子・短時間）、または `templates/openfoam/system`・`fluent/run.jou` を `submit.sh` で 1 job 投入。ライセンス取得、正常終了、残差/収支が出ること、`resources_used` を記録。
+- `templates/type/flow3d/` のチェックリストに従う最小ケース（粗い格子・短時間）、または `templates/type/openfoam/system`・`templates/type/fluent/run.jou` を `submit.sh` で 1 job 投入。ライセンス取得、正常終了、残差/収支が出ること、`resources_used` を記録。
 - 並列 1 と N、GPU ビルドがあれば GPU/CPU で結果の一致を確認。
 
 ## plan への引き継ぎ

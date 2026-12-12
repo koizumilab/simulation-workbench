@@ -2,19 +2,19 @@
 
 `types/` `lib/` `core/` の「要確認」を行単位で集めた（`scripts/open_questions.py` で生成。手で編集しない）。種別ごとにファイル区分で分ける。コード（VASP・ExaCA など）への機械的な振り分けはしない。
 
-合計 333 件。
+合計 337 件。
 
 | 区分 | 件数 |
 |---|---|
 | [dft](dft.md) | 19 |
 | [md](md.md) | 26 |
 | [dem](dem.md) | 41 |
-| [fem](fem.md) | 40 |
+| [fem](fem.md) | 41 |
 | [cfd](cfd.md) | 53 |
 | [phasefield](phasefield.md) | 80 |
-| [ca](ca.md) | 58 |
+| [ca](ca.md) | 61 |
 | [shared](shared.md) | 16 |
-| 合計 | 333 |
+| 合計 | 337 |
 
 ## 運用
 

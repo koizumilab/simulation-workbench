@@ -20,7 +20,9 @@ aim:
 
 system:                   # 種別ごとのキーは references/type/plan.md
   description: ""
-  code: {name: "", version: ""}
+  code: {name: "", version: ""}   # name・version 必須。未確認は version: "unknown"（null 不可）。比較は version が同じ exp 内のみ
+  properties_required: true   # 物性値が必要か。false なら properties_waiver_reason（理由）が必須（properties.md）
+  properties_waiver_reason: ""
   sources: []             # 出典（外部ファイルはパス + sha256）
   properties_file: ""     # 物性値 CSV（<workspace>/properties/<system>.csv。references/core/properties.md）
   property_refs: {}       # {パラメータ名: CSV の行 id}（status=verified の行）

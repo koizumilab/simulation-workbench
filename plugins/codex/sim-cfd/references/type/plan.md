@@ -23,7 +23,8 @@ system:
   turbulence: {model: kOmegaSST, wall_treatment: low-Re}   # laminar/RANS/LES(WALE, Smagorinsky)/DES/DNS。wall_treatment は cfd_mesh.py --wall auto が読む
   heat_source: {type: "", absorptivity: null, beam_radius: null, power_ref: ""}   # レーザー等
   boundary_conditions: {inlet: "", outlet: "", walls: "", others: ""}
-  code: {name: flow3d, version: ""}  # name: flow3d | openfoam | fluent（schema.json の enum）。version は必須。結果の比較は version が同じ exp 内のみ（下記）
+  code: {name: flow3d, version: ""}  # name・version 必須（未確認は "unknown"）。name: flow3d | openfoam | fluent（schema.json の enum）。version は必須。結果の比較は version が同じ exp 内のみ（下記）
+  properties_required: true  # 物性値が不要な exp（収束試験など）は false + properties_waiver_reason（理由）。design-aim で確認
   properties_file: ""                # 採用した properties CSV のパス。下流の組織計算と同じファイル（ハッシュは熱履歴 meta.yaml の properties_ref）
   property_refs: {}                  # {パラメータ: properties CSV の行 id}
   assumptions: {}                    # {パラメータ: 理由}

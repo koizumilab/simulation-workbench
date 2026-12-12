@@ -7,7 +7,7 @@
 - [ ] 熱解析の出力間隔×冷却速度 ≪ 凝固温度範囲（`ca_thermal.py convert --tsol`、`ca.thermal.output_interval`）
 - [ ] 液相線を上回ったまま終わる点がない/許容内（`ca.thermal.liquidus_crossing`）
 - [ ] 再溶融（複数サイクル）の件数と採用方針（`--cycle first|last`）、基板引き継ぎ方針を `remelt` に記入
-- [ ] 座標の原点・向き（走査方向・造形方向との対応）・長さ/時間単位・時間原点を `frame` に記入。ExaCA 2.1.0 の温度ファイル: x,y,z は m、tm・tl は s、cr は K/s（単位はソースの換算式からの推定で公式文書に明記なし）
+- [ ] 座標の原点・向き（走査方向・造形方向との対応）・長さ/時間単位・時間原点を `frame` に記入。ExaCA 2.1.0 の温度ファイル: x,y,z は m、tm・tl は s（公式 examples/README.md）、cr は K/s（cr の単位のみ公式未記載・推定）
 - [ ] 空間・時間の補間法、熱メッシュ/CA セル比を `interpolation` と design.notes に記入
 - [ ] 領域の切り出し範囲（`crop`）と、CA 領域が温度データの座標範囲に含まれる（`ca_thermal.py check --bbox`）
 - [ ] tm<tl、cr>0、有限（`ca_thermal.py check`）。ヘッダ行 `x,y,z,tm,tl,cr`（2.1.0 は大文字小文字・空白を無視、先頭 6 列のみ使用、tl は ts、cr は r でも可）、ASCII はカンマ区切り。ファイル名に `.catemp` を含むとバイナリ扱いになるので CSV に付けない。層ごとの分割は `TemperatureFiles`（層数より短ければ繰り返し）

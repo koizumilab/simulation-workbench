@@ -15,7 +15,7 @@
 
 ## properties.md
 
-- `types/phasefield/properties.md:15` interface_mobility / m^4/(J s) / `kinetics.mobility`（定義は版で要確認） / T 依存（活性化型） / 文献・推定 / 必須
+- `types/phasefield/properties.md:15` interface_mobility / m^4/(J s) / `kinetics.mobility`（定義は version で要確認） / T 依存（活性化型） / 文献・推定 / 必須
 - `types/phasefield/properties.md:30` 界面エネルギー・モビリティは文献間のばらつきが大きく、定義（モビリティの次元・基準、界面エネルギーの方位平均か）が出典で異なる。MICRESS 内部の定義との対応は要確認。
 
 ## overview.md
@@ -24,7 +24,7 @@
 
 ## plan.md
 
-- `types/phasefield/plan.md:45` **GPU 有無**: MICRESS・MOOSE は標準で CPU 前提。GPU の有無・種類で結果が変わる構成（GPU 対応コードの採用時）は同じ exp 内で統一する（要確認）。
+- `types/phasefield/plan.md:46` **GPU 有無**: MICRESS・MOOSE は標準で CPU 前提。GPU の有無・種類で結果が変わる構成（GPU 対応コードの採用時）は同じ exp 内で統一する（要確認）。
 
 ## input.md
 
@@ -70,7 +70,7 @@
 - `types/phasefield/scripts/pf_check.py:92` notes.append(f"V0 要確認（warn 規則）: {rule['detail']} — {msg}")
 - `types/phasefield/scripts/pf_check.py:109` f0.append(sc.Failure("unknown", "", "終了マーカー・到達時刻が不足。ログから原因を特定できない（要確認）", f"{log}: " + "; ".join(probs)))
 - `types/phasefield/scripts/pf_common.py:122` "numerical", "instability", "F が増加（要確認: Δt 過大・離散化・AMR 投影・ノイズ/外部仕事の有無）", f"{col}: 最初の増加は {inc[0][1] + 1} 点目"))
-- `types/phasefield/scripts/pf_env.py:44` "note": "MICRESS の版・ライセンス・MPI/OpenMP・GPU 有無は手で確認（要確認）",
+- `types/phasefield/scripts/pf_env.py:44` "note": "MICRESS の version・ライセンス・MPI/OpenMP・GPU 有無は手で確認（要確認）",
 - `types/phasefield/scripts/pf_guard.py:8` .dri のキーワードは未確認（要確認）: --dri と --dri-patterns（pf_tdb.py）で差し替える。既定は metadata.yaml の components/phases を使う。
 - `types/phasefield/scripts/pf_guard.py:105` ap.add_argument("--dri-patterns", help=".dri 抽出パターンの JSON（pf_tdb.py。キーワードは要確認）")
 - `types/phasefield/scripts/pf_guard.py:218` return say(UNK, f"anisotropy_symmetry={n!r}: 2D の n 回対称（整数）のみ判定。3D 立方等は要確認で手動")

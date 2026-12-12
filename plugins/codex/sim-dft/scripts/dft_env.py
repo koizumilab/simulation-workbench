@@ -38,5 +38,5 @@ def probe(info, args):
         "vasp": find_exes(VASP_EXE, prefixes),
         "qe": find_exes(QE_EXE, prefixes),
         "env": env_presence(os.environ),
-        "note": "版・GPU 版か（vasp_gpu = OpenACC 版）・MPI/OpenMP ビルドは手で確認（setup.md）。VASP_PP_PATH は ASE 等の慣習で VASP 本体は読まない（要確認）",
+        "note": "version・GPU ビルドか（vasp_gpu = OpenACC ビルド）・MPI/OpenMP ビルドは手で確認（setup.md）。VASP_PP_PATH は ASE 等の慣習で VASP 本体は読まない（要確認）",
     }

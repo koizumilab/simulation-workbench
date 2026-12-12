@@ -4,6 +4,7 @@
       "properties_file": {"type": "string"},
       "property_refs": {"type": "object"},
       "assumptions": {"type": "object"},
+      "properties_required": {"type": "boolean"}, "properties_waiver_reason": {"type": "string"},
       "code": {"type": "object", "required": ["name", "version"],
         "properties": {"name": {"type": "string"}, "version": {"type": "string"}}},
       "backend": {"type": "string", "enum": ["serial", "openmp", "cuda", "hip", "sycl", "other"]},

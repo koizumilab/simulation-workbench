@@ -3,7 +3,7 @@
 **基準 version: ExaCA 2.1.0**（LLNL/ExaCA の GitHub Releases で最新の tag、2025-10-22 公開。確認日 2026-12-12）。入力キー・単位・温度ファイル形式・出力は 2.1.0 の `examples/`・`examples/README.md`・`src/` で確認したものを断定し、出典を併記する。使う version は未決定で、決まれば変わり得る（変わったら該当箇所を再確認）。実際に使う version は `environment.yaml`（`code`）と `system.code.version` に記録し、結果の比較は version が同じ exp 内でのみ行う。
 
 - **反復ソルバが無い**: 格子上の局所規則（界面応答関数に従うセル捕捉・核生成）を時間発展させる。V1 は「残差」ではなく**入力の整合（温度データの範囲・補間）と全セル凝固**で定義する（`check.md`）。
-- **温度場は入力**: ExaCA は熱を解かない。温度場の入力元は (a) **解析的温度場**（一定の G・R の一方向凝固、移動熱源の単一溶融池など）、(b) **外部熱解析の温度履歴**（FLOW-3D 等の CFD exp → 点ごとの融解時刻・液相線通過時刻・冷却速度）。(b) は CA の exp が CFD の exp を `design.depends_on` で参照し、受け渡しの注意事項は `references/lib/thermal-coupling.md`。
+- **温度場は入力**: ExaCA は熱を解かない。温度場の入力元は (a) **解析的温度場**（一定の G・R の一方向凝固、スポット溶融。2.1.0 の解析型は Directional・Spot・SingleGrain のみ）、(b) **外部熱解析の温度履歴**（FLOW-3D 等の CFD exp → 点ごとの融解時刻・液相線通過時刻・冷却速度）。(b) は CA の exp が CFD の exp を `design.depends_on` で参照し、受け渡しの注意事項は `references/lib/thermal-coupling.md`。
 - **確率的**: 核生成（位置・過冷度）と結晶方位の乱数 → seed 間のばらつき（V3）、粒数が少ないと統計不足（V4）。
 - **QoI は組織の統計量**: 粒径・アスペクト比・柱状晶/等軸晶・集合組織。ばらつきを伴うので解析は統計（粒数・SE）が前提。
 - **物理は有効モデル**: 界面応答関数（V(ΔT) の多項式）と核生成分布（密度・平均過冷度・標準偏差）は合金ごとの有効パラメータ。固相変態・再結晶・液相流動は含まない。
@@ -22,5 +22,5 @@
 ## ガードレール・スクリプト・雛形
 - `guardrails.json`（`ca.thermal.*`）、`references/lib/thermal-coupling.md`（熱履歴 → 組織の注意事項の正本）。
 - `scripts/`: `ca_check.py`（V0/V1）, `ca_thermal.py`（G·R·CET、温度履歴 → ExaCA 形式、範囲チェック、CFL）, `ca_grains.py`（粒統計）, `ca_guard.py`（ガード判定）, `ca_common.py`, `ca_patterns.py`。
-- `templates/`: `exaca_input.jsonc`, `thermal_transfer.json`, `temperature_checklist.md`。
+- `templates/type/`: `exaca_input.jsonc`, `thermal_transfer.json`, `temperature_checklist.md`。
 - **ExaCA の JSON キー名・ファイル名・ログ文言・単位は version 依存**（2.1.0 でも旧キーが deprecated 扱いのものがある）。確認できていないものは「要確認」とし、公式（LLNL/ExaCA の `examples/`・`examples/README.md`・`src/`）で埋める。推測で埋めない。

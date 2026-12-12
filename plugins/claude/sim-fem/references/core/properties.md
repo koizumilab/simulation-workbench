@@ -26,11 +26,15 @@
 ## exp からの参照（`metadata.yaml: system`）
 | キー | 内容 |
 |---|---|
+| `properties_required` | 物性値が必要か（bool、既定 true）。`design-aim` がユーザーに確認して記録 |
+| `properties_waiver_reason` | `properties_required: false` の理由（必須。空は FAIL） |
 | `properties_file` | CSV のパス（ワークスペース相対または絶対） |
 | `property_refs` | `{パラメータ名: 行 id}`。参照先は `verified` |
 | `assumptions` | `{パラメータ名: 理由}`。CSV に無く仮定した値 |
 
 同じ property_name が複数あれば採用理由を判断ログに書く。行間の差は不確かさの候補。
 
+`properties_required: false`（DFT の収束試験など物性を使わない exp）は `collect-properties` 不要。`property_refs`・`assumptions` は空でよく、`simprops.py check` は PASS（n/a、要約に理由）を返す。true で両方空なら UNKNOWN（error）。
+
 ## 検査
-design ゲートの `core.system.property_traced`（`scripts/simprops.py check <exp_dir>`）: `property_refs` の全 id が CSV に存在し `verified`、`assumptions` の各項目に理由がある。語彙外の property_name は 2 行目以降に WARN 相当を出す（fail にしない。schema に `property_names` が無ければ省略）。
+design ゲートの `core.system.property_traced`（`scripts/simprops.py check <exp_dir>`）: `property_refs` の全 id が CSV に存在し `verified`、`assumptions` の各項目に理由がある。CSV の id 重複は FAIL（後勝ちにしない）。CSV は BOM 付き UTF-8 も読める。`define-system` が先に実行し、design ゲートで再検査される。語彙外の property_name は 2 行目以降に WARN 相当を出す（fail にしない。schema に `property_names` が無ければ省略）。

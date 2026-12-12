@@ -29,6 +29,7 @@ check からの戻りは `failure.action`（`failures.md`）で決まる。
 | check → input (fix) | input・スクリプト・資源の誤り。原因を `failure` / `diagnosis` に記録して新 run |
 | check → run (rerun) | 一過性の障害。input を変えず新 run |
 | check → design (redesign) | 離散化・系サイズ・設計の欠陥。比較の範囲内なら job 追加、対象が変わるなら新 exp |
+| design → system | 物性の追跡に失敗（`simprops.py check` が FAIL。CSV・`property_refs`・`assumptions` を直す） |
 | analyze → aim | 新しい問いは新 exp を作り `depends_on` で参照。既存 exp は変更しない |
 
 ## exp の kind

@@ -4,7 +4,7 @@ MD の exp 設計で必要な、力場・系の情報と検証用の参照物性
 
 | property_name | 標準単位 | 何に使うか | 温度・組成依存 | 主な出典の種類 | 必須/任意 |
 |---|---|---|---|---|---|
-| forcefield_source | — | `forcefield.source`。力場の出典（論文・版・ファイル） | — | 原論文・NIST IPR・OpenKIM | 必須 |
+| forcefield_source | — | `forcefield.source`。力場の出典（論文・version・ファイル） | — | 原論文・NIST IPR・OpenKIM | 必須 |
 | forcefield_valid_range | — | `forcefield.valid_range`。適用 T・P・相・組成 | — | 原論文 | 必須 |
 | atomic_mass | kg（慣用 g/mol・u） | 質量設定・密度換算 | 同位体組成 | IUPAC | 必須 |
 | lattice_constant | m | 初期構造・V6 の格子定数比較 | T 依存（熱膨張） | 実験（XRD）・文献 | 必須 |

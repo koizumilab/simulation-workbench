@@ -5,6 +5,8 @@ description: {{title}}シミュレーションに必要な物性値を文献か�
 
 # collect-properties（system）
 
+`system.properties_required: false` の exp では使わない（`define-system` へ直行）。
+
 ## 読むもの
 - `../../references/core/properties.md`, `../../references/core/units.md`, `../../references/core/conventions.md`
 - `../../references/type/properties.md`（この種別で必要な物性）, `../../references/type/schema.json`（`property_names` 語彙）

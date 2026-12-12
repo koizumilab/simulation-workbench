@@ -14,6 +14,7 @@ description: {{title}}シミュレーションの入口。experiments/exp_<id>/�
 |---|---|
 | `<workspace>/environment.yaml` が無い、`.simwb/hooks/VERSION` が無い（hook 未配置）、または `smoke_test.status` が passed でない | `setup-environment` |
 | exp なし / phase = aim | `design-aim` |
+| phase = system で、`system.properties_required` が false | `define-system` |
 | phase = system で、物性 CSV（`properties/<system>.csv`）が無い・必要物性の verified が不足 | `collect-properties` |
 | phase = system で、物性が verified で揃っている | `define-system` |
 | phase = design | `design-conditions` |

@@ -197,7 +197,7 @@ class ThresholdsSchemaTest(unittest.TestCase):
         sch = load_json(os.path.join(ROOT, "types", "md", "schema.json"))
         sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
         import simcheck
-        ok = {"forcefield": {"name": "OPLS-AA"}, "code": {"name": "LAMMPS"}, "ensemble": "NPT",
+        ok = {"forcefield": {"name": "OPLS-AA"}, "code": {"name": "LAMMPS", "version": "unknown"}, "ensemble": "NPT",
               "electrostatics": None, "composition": {"natoms": 1000}}
         self.assertEqual(simcheck.validate_schema(ok, sch["system"]), [])
         self.assertTrue(simcheck.validate_schema({"code": {"name": "LAMMPS"}}, sch["system"]))          # forcefield 欠落

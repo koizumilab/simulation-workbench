@@ -201,6 +201,12 @@
    },
    "sources": {
     "type": "array"
+   },
+   "properties_required": {
+    "type": "boolean"
+   },
+   "properties_waiver_reason": {
+    "type": "string"
    }
   }
  },

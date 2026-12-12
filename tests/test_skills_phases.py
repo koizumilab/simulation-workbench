@@ -43,6 +43,53 @@ class SkillPhases(unittest.TestCase):
             build.read = orig
         self.assertTrue(any("2 phase" in e for e in errs), errs)
 
+    def _lint_with(self, decl, dirs, common_override=None):
+        import shutil
+        import tempfile
+        tmp = tempfile.mkdtemp()
+        try:
+            for n in dirs:
+                os.makedirs(os.path.join(tmp, "zz", "skills", n))
+                with open(os.path.join(tmp, "zz", "skills", n, "SKILL.md"), "w") as f:
+                    f.write("---\nname: x\n---\n")
+            orig = build.TYPES
+            build.TYPES = tmp
+            try:
+                return build.lint_type_skills([{"type": "zz", "skills": decl}])
+            finally:
+                build.TYPES = orig
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_type_skills_ok(self):
+        self.assertEqual(self._lint_with({"tune-mesh": "input", "check-foo": "none"}, ["tune-mesh", "check-foo"]), [])
+        # 共通スキルの置き換えは phase 一致なら可
+        self.assertEqual(self._lint_with({"verify-results": "check"}, ["verify-results"]), [])
+
+    def test_type_skills_undeclared(self):
+        errs = self._lint_with({}, ["tune-mesh"])
+        self.assertTrue(any("未宣言" in e for e in errs), errs)
+
+    def test_type_skills_invalid_phase(self):
+        errs = self._lint_with({"tune-mesh": "bogus"}, ["tune-mesh"])
+        self.assertTrue(any("許容値" in e for e in errs), errs)
+
+    def test_type_skills_declared_without_file(self):
+        errs = self._lint_with({"tune-mesh": "input"}, [])
+        self.assertTrue(any("SKILL.md がない" in e for e in errs), errs)
+
+    def test_type_skills_override_phase_mismatch(self):
+        errs = self._lint_with({"verify-results": "analyze"}, ["verify-results"])
+        self.assertTrue(any("共通側" in e for e in errs), errs)
+
+    def test_check_ignores_pycache(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            for p in ("plugins/claude/sim-x/scripts/__pycache__/a.pyc", "plugins/claude/sim-x/scripts/a.py", "plugins/b.pyc"):
+                os.makedirs(os.path.dirname(os.path.join(d, p)), exist_ok=True)
+                open(os.path.join(d, p), "w").close()
+            self.assertEqual(build.tree(d), {"plugins/claude/sim-x/scripts/a.py"})
+
 
 if __name__ == "__main__":
     unittest.main()

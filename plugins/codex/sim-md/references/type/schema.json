@@ -9,6 +9,7 @@
       "properties_file": {"type": "string"},
       "property_refs": {"type": "object"},
       "assumptions": {"type": "object"},
+      "properties_required": {"type": "boolean"}, "properties_waiver_reason": {"type": "string"},
       "description": {
         "type": "string"
       },
@@ -156,17 +157,15 @@
       "code": {
         "type": "object",
         "required": [
-          "name"
+          "name",
+          "version"
         ],
         "properties": {
           "name": {
             "type": "string"
           },
           "version": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           }
         }
       },

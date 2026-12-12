@@ -29,7 +29,7 @@ def path_matches(prefix, path_env, limit=10):
 
 
 def env_info(environ, names=ENV_VARS):
-    """WM_PROJECT_VERSION だけは値（OpenFOAM の版）を出す。他は存在のみ。"""
+    """WM_PROJECT_VERSION だけは値（OpenFOAM の version）を出す。他は存在のみ。"""
     out = {n: ("set" if environ.get(n) else "unset") for n in names}
     if environ.get("WM_PROJECT_VERSION"):
         out["WM_PROJECT_VERSION"] = environ["WM_PROJECT_VERSION"]
@@ -43,5 +43,5 @@ def probe(info, args):
         "openfoam": {"simpleFoam": shutil.which("simpleFoam") or "not found", "interFoam": shutil.which("interFoam") or "not found"},
         "fluent": shutil.which("fluent") or "not found",
         "env": env_info(os.environ),
-        "note": "FLOW-3D の版・GPU ソルバー有無・ライセンスサーバは手で確認（要確認）。OpenFOAM は WM_PROJECT_VERSION（ESI/Foundation で意味が違う）",
+        "note": "FLOW-3D の version・GPU ソルバー有無・ライセンスサーバは手で確認（要確認）。OpenFOAM は WM_PROJECT_VERSION（ESI/Foundation で意味が違う）",
     }

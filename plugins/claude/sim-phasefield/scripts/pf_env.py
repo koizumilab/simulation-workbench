@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """simenv.py の Phase Field（MICRESS / MOOSE）固有 probe。直接実行はせず simenv.py が読み込む。読み取りのみ。
 
-MICRESS は商用でインストールしない。実行ファイル名・版・ライセンスの確認方法は不明のため、
+MICRESS は商用でインストールしない。実行ファイル名・version・ライセンスの確認方法は不明のため、
 PATH 上の候補名（名前に micress を含む）と環境変数の存在のみ記録し、残りは手で確認する。
 """
 import glob
@@ -41,5 +41,5 @@ def probe(info, args):
         "micress_candidates": path_contains("micress", pe) or "not found",
         "moose_apps": moose[:10] or "not found",
         "env": env_presence(os.environ),
-        "note": "MICRESS の版・ライセンス・MPI/OpenMP・GPU 有無は手で確認（要確認）",
+        "note": "MICRESS の version・ライセンス・MPI/OpenMP・GPU 有無は手で確認（要確認）",
     }

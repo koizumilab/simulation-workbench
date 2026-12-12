@@ -41,7 +41,7 @@ def newest(paths):
 
 def parse_sta(text):
     """.sta の増分行 → [{step, inc, att, iters, total_time, step_time, inc_time}]。
-    列配置は版により異なり得る（要確認）ため、小数表記の連続 3 値を (total, step, inc) 時間とみなす。"""
+    列配置はversion により異なり得る（要確認）ため、小数表記の連続 3 値を (total, step, inc) 時間とみなす。"""
     rows = []
     for line in text.splitlines():
         m = re.match(r"^\s*(\d+)\s+(\d+)\s+(\d+)[A-Za-z]*\s+(.*)$", line)
@@ -162,7 +162,7 @@ def classify_abaqus(files):
         return sc.Failure("numerical", "nonconvergence", "増分が収束せず打切り（接触・材料・座屈の不連続を確認）", ev)
     ev = hit(files, r"No such file|cannot open|could not open")
     if ev:
-        return sc.Failure("input", "missing_file", "入力ファイルが開けない（要確認: メッセージ書式は版依存）", ev)
+        return sc.Failure("input", "missing_file", "入力ファイルが開けない（要確認: メッセージ書式は version 依存）", ev)
     ev = hit(files, r"\*\*\*ERROR")
     return sc.Failure("unknown", "", "***ERROR あり。内容から入力不正か数値問題かを判断（要確認）", ev or "ログに完了マーカーなし")
 

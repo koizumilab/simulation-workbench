@@ -21,7 +21,7 @@
 GPU 無しで進めるのが既定。`resources` に `ngpus` を入れない。
 
 ## 動作確認（smoke test）
-- `templates/moose_static.i` / `calculix_static.inp` / `abaqus_static.inp`（使うコードのもの）の最小メッシュを `submit.sh` で 1 job 投入。正常終了、反力等の既知値（解析解）と一致、`resources_used` を記録。
+- `templates/type/moose_static.i` / `calculix_static.inp` / `abaqus_static.inp`（いずれも `templates/type/`）（使うコードのもの）の最小メッシュを `submit.sh` で 1 job 投入。正常終了、反力等の既知値（解析解）と一致、`resources_used` を記録。
 - 並列 1 と N で結果が一致するか確認。Abaqus はライセンス取得に失敗しないか（待ちになる場合は walltime に注意）。
 
 ## plan への引き継ぎ

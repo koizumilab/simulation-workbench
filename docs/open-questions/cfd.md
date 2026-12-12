@@ -23,7 +23,7 @@
 
 ## plan.md
 
-- `types/cfd/plan.md:36` **GPU 有無**: FLOW-3D の GPU ソルバーと CPU ソルバーは対応する物理モデル・数値手法が異なり得る（要確認）。バックエンドが異なる job を同じ exp で比較しない。バックエンドを変えたら V7 で QoI の一致を確認。
+- `types/cfd/plan.md:37` **GPU 有無**: FLOW-3D の GPU ソルバーと CPU ソルバーは対応する物理モデル・数値手法が異なり得る（要確認）。バックエンドが異なる job を同じ exp で比較しない。バックエンドを変えたら V7 で QoI の一致を確認。
 
 ## input.md
 
@@ -65,7 +65,7 @@
 - `types/cfd/scripts/cfd_check.py:338` v0_unk.append(f"{name}: FLOW-3D の正常終了マーカー未設定（--pattern complete=... で指定。要確認）")
 - `types/cfd/scripts/cfd_check.py:343` v0_fails.append(sc.Failure("unknown", "", "終了マーカーなし（途中終了/walltime 切れの疑い。要確認）", f"{name}: 末尾に終了マーカーなし"))
 - `types/cfd/scripts/cfd_check.py:359` v0_fails.append(sc.Failure("unknown", "", "終了マーカー 'End' なし（途中終了。要確認）", f"{name}: 'End' なし"))
-- `types/cfd/scripts/cfd_env.py:46` "note": "FLOW-3D の版・GPU ソルバー有無・ライセンスサーバは手で確認（要確認）。OpenFOAM は WM_PROJECT_VERSION（ESI/Foundation で意味が違う）",
+- `types/cfd/scripts/cfd_env.py:46` "note": "FLOW-3D の version・GPU ソルバー有無・ライセンスサーバは手で確認（要確認）。OpenFOAM は WM_PROJECT_VERSION（ESI/Foundation で意味が違う）",
 - `types/cfd/scripts/cfd_patterns.py:4` FLOW-3D: **全て要確認**（version・設定でファイル名・メッセージ文言が異なる）。実ファイルで確認して埋める。
 - `types/cfd/scripts/cfd_patterns.py:9` log_globs          run_dir 内の既定ログ名（glob）。要確認（TODO: 実際のメッセージ/サマリーファイル名）
 - `types/cfd/scripts/cfd_patterns.py:22` "log_globs": ["hd3msg*"],          # TODO 要確認
@@ -81,7 +81,7 @@
 
 - `types/cfd/templates/flow3d/prepin_record.md:6` 区分 / 項目 / 値 / prepin のキー名（要確認） / 単位 / [vary]
 - `types/cfd/templates/fluent/run.jou:2` ; TUI コマンドは Fluent のバージョンで異なる場合がある（要確認）。
-- `types/cfd/templates/openfoam/system/controlDict:3` functionObject の構文は OpenFOAM のバージョン（ESI/Foundation）で差がある。使用版のチュートリアルと照合（要確認）。
+- `types/cfd/templates/openfoam/system/controlDict:3` functionObject の構文は OpenFOAM のバージョン（ESI/Foundation）で差がある。使用 version のチュートリアルと照合（要確認）。
 - `types/cfd/templates/openfoam/system/controlDict:65` timeStart       <T_AVG_START>;   // ESI の指定。Foundation での指定方法は要確認
 
 ## thresholds.json
