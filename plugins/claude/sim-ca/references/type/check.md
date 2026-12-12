@@ -1,4 +1,4 @@
-# CA: check（P6）— 検証手法
+# CA: check— 検証手法
 
 スクリプト（プラグインルート基準）: `scripts/ca_check.py`（V0/V1）, `scripts/ca_thermal.py`（温度データ・CFL・Hunt）, `scripts/ca_grains.py`（V2/V3/V4 の QoI、`--check` で閾値判定）, `scripts/ca_guard.py`（ガードレール）。V2–V4 の水準比較は `scripts/simwb.py conv|gci|blockavg`。閾値は `thresholds.json` のキー。ガードレールは `guardrails.json`（`ca.thermal.*`）、熱履歴の注意事項は `references/lib/thermal-coupling.md`。
 
@@ -7,16 +7,16 @@
 uv run python scripts/ca_check.py runs/1 [--log log.exaca] [--patterns ca_patterns.json] \
   [--temperature tmtlcr.csv --dt-out S --freezing-range K] [--grains grains.csv --layout grid2d]
 ```
-- 判定できないレベルは `unknown`。ExaCA の終了マーカー・出力ファイル名は未設定が既定（要確認）→ `ca_patterns.py` / `--patterns` で埋めると V0 が厳密になる。
+- 判定できないレベルは `unknown`。ログ文言は ExaCA 2.1.0 で確認した値（run.md「標準出力・ログの文言」。**version 依存**。`system.code.version` が違うなら再確認）。出力ファイル名は入力の `OutputFile` で決まるため `--patterns` の `outputs` で設定する（ExaCA は出力を開けたか確認しない）。
 
 ## V0 正常終了・出力完全性
 | 確認 | 根拠 |
 |---|---|
-| 正常終了 | `Exit_status = 0`（PBS）、終了マーカー（設定時。文言は要確認） |
+| 正常終了 | `Exit_status = 0`（PBS）、終了マーカー `Total time = `（stdout、2.1.0 CAtimers.hpp。`ca_patterns.py` の既定） |
 | クラッシュ | segfault、`MPI_ABORT`、Kokkos/C++ 例外（`ca_patterns.py` の rules） |
-| 入力不備 | ファイルが開けない・JSON パースエラー（文言は要確認）→ input |
-| 出力 | 粒 ID・サマリ等が存在し空でない（`outputs`） |
-| 資源 | walltime（ExaCA は restart 不可の前提で `fix-resources`）、メモリ/GPU メモリ |
+| 入力不備 | `what(): Error: …`（2.1.0 の入力検証。既定 rule で input/parameter）、ファイルが開けない・JSON パースエラー（文言は要確認）→ input。`MPI_Abort` は使われず他 rank が止まり得る → timeout でもログ先頭の `Error:` を見る |
+| 出力 | 実行ログ `<OutputFile>.json`・VTK が存在し空でない（`outputs`。名前は run.md） |
+| 資源 | walltime（restart 記載なしのため `fix-resources`）、メモリ/GPU メモリ（ガード `ca.gpu.memory_fit`。GPU メモリ不足の文言は要確認） |
 
 ## V1 入力整合・全セル凝固（反復収束の代わり）
 CA は反復ソルバを持たない。V1 は次で定義する。
@@ -57,20 +57,21 @@ CA は反復ソルバを持たない。V1 は次で定義する。
 ## V6 検証（validation）
 - **解析モデル**: Hunt の CET（G·R·N0·ΔTn から G_c）を `ca_thermal.py rates` で計算し、CA の CET 位置（G, R の掃引）と比較。柱状先端過冷度 ΔTc=(aV)^(1/n) の a, n（KGT 等へのフィット）は合金ごとに文献で要確認。係数（0.617、φ 依存）は Hunt 1984 / Gäumann 2001 で要確認。KGT/Lipton–Glicksman–Kurz の界面応答関数と CA の V(ΔT) の整合。
 - **実験**: EBSD（粒径分布・アスペクト比・極点図/IPF）、溶融池断面、デンドライト間隔。同じ断面・同じ面積・同じ最小粒径で比較（EBSD の最小粒径・面積重み/個数重みを揃える）。核生成パラメータのキャリブレーション用データと検証用データを分ける（`V6.grain_size_rel_err` は目安。`aim.qoi.tolerance` を優先）。
-- **ベンチマーク**: ExaCA 公式の例題・論文結果との比較（要確認）。
+- **ベンチマーク**: ExaCA 公式の例題（`examples/`、2.1.0 に `Inp_DirSolidification.json` 等）で正常終了・出力形式を確認（smoke test）。論文結果との定量比較は要確認。
 
 ## V7 再現性
 - 同じ入力・同じ seed の再実行で一致（同一バックエンド・並列数）。
 - バックエンド（CPU/GPU）・MPI ランク数を変えると乱数列が変わり得る → 結果が V3 の SE 内（`V7.qoi_rel_diff_max`）で一致するか。ビット一致は要求しない（要確認）。
-- 版（git hash）・Kokkos バックエンド・入力・材料/方位/温度ファイルの sha256 を記録。
+- バックエンド・arch・version を `environment.yaml` の `code.build`（backend, kokkos_arch）・`code.version` と**一致**させて記録（CPU/GPU 比較は別 build 同士なので、各 job の実行ログ JSON の `ExaCAVersion`・`ExaCACommitHash`・`KokkosVersion`・`NumberMPIRanks` と `environment.yaml`・`system.code.version`/`system.backend`/`kokkos_arch` が一致することを確認）。不一致は比較不可（別 version・別 arch の混在）。
+- version（git hash）・Kokkos バックエンド・入力・材料/方位/温度ファイルの sha256 を記録。
 
 ## 失敗パターン
 | 症状 | 原因 | category / subcategory | action |
 |---|---|---|---|
 | ログが途中で切れ Exit 271 | walltime 超過 | resource / timeout | fix-resources（restart 不可前提。`--restartable` で extend） |
-| `bad_alloc`・GPU メモリ確保エラー | 領域/セル数がメモリ超過 | resource / memory（または software / other） | fix-resources（領域・ランク数） |
+| `bad_alloc`・GPU メモリ確保エラー（文言は要確認） | 領域/セル数がメモリ超過（`ca.gpu.memory_fit` で事前判定） | resource / memory（または software / other） | fix-resources（領域・ランク数） |
 | ファイルが開けない | 材料・方位・温度ファイルのパス | input / missing_file | fix-input |
-| JSON パース/キーのエラー | キー名・型の誤り（版差） | input / syntax / parameter | fix-input |
+| `what(): Error: …` / JSON パース・キーのエラー | キー名・型の誤り・非推奨キー（version 差。2.1.0: `MeanSize`→`MeanBaseplateGrainSize`、`PowderDensity`→`MeanPowderGrainSize`） | input / syntax / parameter | fix-input |
 | segfault・MPI_ABORT | 入力の範囲外（温度データの座標が領域外など）・バグ | software / crash・mpi_abort | report（先に最初に落ちた rank のログ） |
 | 未凝固セルが残る | 温度データが領域を覆わない・終了時刻不足 | input / parameter | fix-input |
 | 温度データに tm>=tl・cr<=0 | 変換ミス・サイクル選択・出力間隔 | input / parameter | fix-input |
@@ -84,4 +85,4 @@ CA は反復ソルバを持たない。V1 は次で定義する。
 ## 参考（文献・要確認含む）
 - Hunt, Mater. Sci. Eng. 65, 75 (1984); Gäumann et al., Acta Mater. 49, 1051 (2001)（CET 判定）
 - Kurz–Giovanola–Trivedi (KGT), Acta Metall. 34, 823 (1986)
-- ExaCA 公式リポジトリと論文（Rolchigo et al.）: 入力形式・出力は版ごとに要確認
+- ExaCA 公式リポジトリ LLNL/ExaCA（タグ 2.1.0: README.md, examples/README.md, bin/run.cpp, src/CAinputs.hpp, CAprint.hpp, CAtimers.hpp）と論文（Rolchigo et al.）: 入力形式・出力・ログ文言は version ごとに再確認

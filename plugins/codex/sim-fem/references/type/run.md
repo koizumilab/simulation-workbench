@@ -1,4 +1,4 @@
-# FEM: run（P5）
+# FEM: run
 
 ## 実行コマンド例
 ```bash
@@ -6,10 +6,11 @@ abaqus job=model input=model.inp cpus=$NCPUS mp_mode=mpi interactive
 mpirun -np <N> moose-opt -i input.i
 mpirun -np <N> python3 solve.py      # FEniCS
 ```
+- 実行ファイル・MOOSE のアプリ名・version・並列数・資源上限は `environment.yaml` から取り、exp 内で固定する。
 - ライセンス: トークン数を PBS 資源（`-l` のライセンスリソース）で確保できる場合は指定。
 - 直接法ソルバはメモリ律速 → `mem` を指定。大規模は反復法（AMG 前処理）。
 
-- CalculiX: `ccx -i <job名>`（拡張子なし）。`OMP_NUM_THREADS`/`CCX_NPROC_EQUATIONS` で並列（要確認: 版・ビルド依存）。
+- CalculiX: `ccx -i <job名>`（拡張子なし）。`OMP_NUM_THREADS`/`CCX_NPROC_EQUATIONS` で並列（要確認: version・ビルド依存）。
 - Gmsh メッシュ生成はヘッドノード/ジョブ前処理で実行し、生成メッシュを run ではなく job 直下に置いて全 run で共有。
 - 実行ごとに `runs/<n>/` へ作業ディレクトリを移し、Abaqus は `job=` を run 内で固定名にする（`.sta/.msg/.dat/.odb` が run に閉じる）。
 

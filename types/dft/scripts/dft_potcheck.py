@@ -60,7 +60,7 @@ def check_vasp(d, th, bad, ev):
         fail("parameter", "PP の生成汎関数が混在（%s）" % ", ".join(funcs), "POTCAR TITEL: " + ", ".join(funcs), bad, "functional")
     inc = C.parse_incar(C.read(os.path.join(d, "INCAR")))
     if "GGA" in inc or "METAGGA" in inc:
-        ev.append("INCAR に GGA/METAGGA 指定あり（PP の生成汎関数 %s と整合するか要確認）" % "/".join(funcs))
+        ev.append("INCAR に GGA/METAGGA 指定あり（PP の生成汎関数 %s と整合するか人が確認。VASP は PBE 用 PP を他の GGA・meta-GGA・hybrid にも使う）" % "/".join(funcs))
     enmax = [p["enmax"] for p in pots if p["enmax"]]
     if not enmax:
         ev.append("ENMAX を読めず ENCUT は判定しない")

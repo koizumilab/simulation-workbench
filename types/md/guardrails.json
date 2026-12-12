@@ -4,7 +4,7 @@
    "id": "md.potential.provenance",
    "gate": "design",
    "severity": "warn",
-   "summary": "力場・ポテンシャルの出典と版が system に記録されている（forcefield.name、version/source、sources のパス+sha256）",
+   "summary": "力場・ポテンシャルの出典と version が system に記録されている（forcefield.name、version/source、sources のパス+sha256）",
    "check": {
     "script": "md_guard.py",
     "args": [

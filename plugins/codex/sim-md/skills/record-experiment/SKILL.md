@@ -24,6 +24,7 @@ description: MD（分子動力学）シミュレーションの記録を作成�
 | README 同期 | 正本から概要・系と条件・検証・結果の表を更新 |
 | ack / waiver | `guardrails.acks` / `waivers` に追記（`guardrails.md`）。ユーザーが確認した項目のみ。追記後 `guard` を再実行 |
 | ゲート評価 | `simwb.py guard <exp_dir> --gate <gate>` |
+| 移行 | `validate` に「`migrate` で移行」の WARN が出たとき（旧構造の exp）。① `simwb.py migrate <exp_dir>`（dry-run。差分と手動項目を表示）→ ② 結果をユーザーに提示し承認を得る → ③ `migrate <exp_dir> --apply`（`metadata.yaml.pre-migrate` に退避、README 判断ログに追記）→ ④ 手動項目（`MANUAL` / `CONFLICT`）を 1 つずつ案内し判断を得て編集 → ⑤ `validate`。ユーザーに求めるのは承認と手動項目の判断のみ |
 | 検査・一覧 | `simwb.py validate [exp_dir]`（ERROR を解消）、`simwb.py index` |
 
 パスは `uv run python ../../scripts/` 配下。

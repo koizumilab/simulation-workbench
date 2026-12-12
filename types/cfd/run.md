@@ -1,4 +1,6 @@
-# CFD: run（P5）
+# CFD: run
+
+コマンド・module・バックエンド・資源の上限は `environment.yaml` と `setup.md` から取る（ここに値を埋め込まない）。GPU の有無で FLOW-3D の solver 起動・対応物理モデルが変わり得る（要確認）ため、同じ exp 内ではバックエンドを統一する。
 
 ジョブスクリプトは `submit.sh`（`#PBS` と実行コマンド。判定は入れない）。job では params の差分だけ。
 
@@ -38,5 +40,5 @@ fluent 3ddp -g -t<N> -mpi=intel -cnf=$PBS_NODEFILE -i run.jou > fluent.log 2>&1
 - FLOW-3D: 再開データから継続（TODO: 手順）。再開後の出力間隔・履歴ファイルの連結（`simwb.py concat`）を確認。
 
 ## 記録（run 要素）
-- `notes`: 実行段、平均開始時刻、Δt/CFL、restart 元、コード版。
+- `notes`: 実行段、平均開始時刻、Δt/CFL、restart 元、コードの version・バックエンド（CPU/GPU）。
 - walltime は 1 段が収まる長さで見積もり、チェックポイント（writeInterval / FLOW-3D の再開データ出力間隔）を walltime 内に複数回入れる。

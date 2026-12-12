@@ -1,4 +1,4 @@
-# DFT: check（P6）— 検証手法
+# DFT: check— 検証手法
 
 ## 自動判定（V0/V1）
 ```bash
@@ -32,25 +32,25 @@ uv run python scripts/simwb.py conv analysis/verification/encut.csv --x x --y en
 - **セル緩和**: 応力成分 < 0.5–1 kbar（`--pmax`）。収束後に同設定で再緩和し、体積変化が小さいこと（Pulay 応力・基底の再設定）。QE vc-relax は最終 scf（`Final scf calculation at the relaxed structure`）の応力で確認。
 - **選択的動力学・拘束**: 固定原子の力は 0 にならない。`dft_extract.py` の最大力・合力は全原子が対象のため、固定原子を除いて手で確認する。
 - **磁性**: 最終磁気モーメントが期待配置（FM/AFM）か。緩和中に消失・反転していないか（VASP OSZICAR の `mag=`、`dft_check.py` が初期→最終を evidence に出す。QE `total magnetization`/`absolute magnetization`）。
-- **SCF 速度の目安（`V1.scf_max_iter_ratio`）**: 最大 SCF 反復数/NELM が閾値以上なら evidence に要確認を付ける（verdict は変えない）。通常は 10–30 反復。
+- **SCF 速度の目安（`V1.scf_max_iter_ratio`）**: 最大 SCF 反復数/NELM が閾値以上なら evidence に要確認を付ける（verdict は変えない）。NELM の既定は VASP 60（VASP wiki `NELM`、2026-12-12 確認）、QE `electron_maxstep` 100（INPUT_PW、QE 7.5。version 依存の可能性あり）。「通常 10–30 反復」は経験則で公式の根拠なし（系・ALGO・混合で大きく変わる）。
 - **失敗パターン**（category/subcategory/action は `failures.md`。「自動」= dft_check.py が付与、「手動」= 人が判断）
   | 症状 | 原因 | 対処 | category/subcategory | action |
   |---|---|---|---|---|
   | `PBS: job killed: walltime ... exceeded limit` | walltime 不足 | walltime 増・CONTCAR/WAVECAR から継続 | resource/timeout（自動） | extend |
-  | `PBS: job killed: mem`、OOM、素の `Killed`（要確認） | メモリ不足 | 並列数・NCORE/KPAR・rank 数を調整、資源増 | resource/memory（自動） | fix-resources |
+  | `PBS: job killed: mem`、OOM、素の `Killed`（クラスタ・OS 依存の文言。VASP/QE に固定の文言なし。実機のログで確認） | メモリ不足（候補。断定しない） | 並列数・NCORE/KPAR・rank 数を調整、資源増 | resource/memory（自動） | fix-resources |
   | Exit_status<0、OUTCAR/pw 出力なし | 起動失敗 | 再投入 | scheduler/launch（自動） | rerun |
   | 入力（INCAR/POSCAR/POTCAR/KPOINTS、pw*.in）が無い | 入力の欠落 | 入力を配置 | input/missing_file（自動） | fix-input |
   | `command not found`、`error while loading shared libraries` | module/PATH 不備 | submit.sh の module load を確認 | software/missing_executable（自動） | fix-input |
-  | `forrtl:`、`Segmentation fault` | 異常終了（原因不明, 要確認） | ログ・ライブラリ・並列設定を確認 | software/crash（自動） | report |
+  | `forrtl:`、`Segmentation fault` | 異常終了（原因不明。VASP の公式分類なし、経験的な分類。QE は user guide 5.0.0.9 に節あり、7.5） | ログ・ライブラリ・並列設定を確認 | software/crash（自動） | report |
   | `MPI_ABORT` | 最初に落ちた rank のログを探す | 原因ログから再分類 | software/mpi_abort（自動） | report |
-  | `ERROR`（上記以外）、QE の他の `Error in routine` | 不明（要確認） | ログ確認 | software/other（自動） | report |
-  | `VERY BAD NEWS`/`internal error in subroutine`（`POSMAP` 等, 要確認） | 構造・対称性・入力値の不整合 | SYMPREC↑ か ISYM=0、構造の対称性を整える | input/parameter（自動） | fix-input |
-  | QE `S matrix not positive definite` / `cdiaghg`（要確認） | 原子が近すぎる・PP 不整合・ecut 不足 | 構造と ATOMIC_SPECIES 順を確認、diagonalization='cg' | input/parameter（自動） | fix-input |
-  | QE namelist 構文エラー（`read_namelists`, 要確認） | 入力の書式誤り | pw.in を修正 | input/syntax（自動） | fix-input |
+  | `ERROR`（上記以外）、QE の他の `Error in routine`（QE の `errore` は `Error in routine <名> (<コード>):` を出力。source develop 2026-12-12） | 原因不明（ログに原因の文字列が無い） | ログ確認 | software/other（自動） | report |
+  | `VERY BAD NEWS`/`internal error in subroutine`（`POSMAP` 等。VASP wiki に解説ページ無し、公式の原因・対処は要確認。下の対処は経験的） | 構造・対称性・入力値の不整合 | SYMPREC↑ か ISYM=0、構造の対称性を整える | input/parameter（自動） | fix-input |
+  | QE `S matrix not positive definite` / `cdiaghg`（`cdiaghg`/`rdiaghg` が出力。QE user guide 5.0.0.7、7.5・LAXlib `cdiaghg.f90` develop 2026-12-12） | 原子位置・構造の誤り、PP の不良（ゴースト・USPP の電荷密度が非正）、部分空間対角化の失敗（公式の分類）。ライブラリ起因もありうる（他アーキテクチャで再現しない/微小変更で消える場合） | 構造・PP を確認、diagonalization='cg' か 'paro'、必要なら BLAS/LAPACK を変えて再現確認 | input/parameter（自動） | fix-input |
+  | QE namelist 構文エラー（`Error in routine read_namelists`、`bad line in namelist &<名>: "<行>" (error could be in the previous line)`。source `Modules/read_namelists.f90` develop 2026-12-12） | 入力の書式誤り | pw.in を修正 | input/syntax（自動） | fix-input |
   | `ZBRENT: fatal error` | 線探索の失敗 | CONTCAR から再開、IBRION=1/3、POTIM↓ | numerical/nonconvergence（自動） | fix-input |
   | `EDDDAV`/`Sub-Space-Matrix` | 対角化不安定 | ALGO=Normal/Fast 切替、NBANDS 増、PREC=Accurate | numerical/instability（自動） | fix-input |
   | QE `too many bands are not converged` | 対角化の閾値が粗い | diago_thr_init↓、diagonalization='david' → 'cg' | numerical/nonconvergence（自動） | fix-input |
-  | `BRMIX: very serious problems`（要確認） | 電荷密度の混合破綻（初期構造不良・格子の対称性） | 構造・POSCAR 再点検、ISYM=0、ICHARG/ISTART 見直し | numerical/divergence（自動） | fix-input |
+  | `BRMIX: very serious problems`（VASP wiki に解説ページ無し、公式の原因・対処は要確認。VASP forum 事例は ISTART=1・IMIX=1・k 点増・Γ 中心など様々で非公式。下の原因・対処は経験的） | 電荷密度の混合破綻（初期構造不良・格子の対称性） | 構造・POSCAR 再点検、ISYM=0、ICHARG/ISTART 見直し | numerical/divergence（自動） | fix-input |
   | SCF が振動・NELM 到達（`EDIFF was not reached`、QE `convergence NOT achieved`） | 混合不安定（磁性・金属表面・大セル） | VASP: ALGO=All/Damped、AMIX↓・BMIX↓、AMIX_MAG/BMIX_MAG、ISMEAR/σ 見直し、NELMDL。QE: mixing_beta↓（0.1–0.3）、mixing_mode='local-TF'、electron_maxstep↑、smearing 追加 | numerical/nonconvergence（自動） | fix-input |
   | イオン緩和が NSW/nstep 到達 | 緩和ステップ不足・力の許容が厳しい | NSW↑、CONTCAR から継続、POTIM・EDIFFG 見直し | numerical/nonconvergence（自動） | fix-input |
   | 最大力 > `V1.fmax`、応力 > `V1.pmax` | 緩和が未収束 | 継続・POTIM↓・Pulay 応力対策で再緩和 | numerical/nonconvergence（自動） | fix-input |
@@ -115,7 +115,8 @@ uv run python scripts/simwb.py conv analysis/verification/encut.csv --x x --y en
 
 ## V7 再現性
 - 同 input の再実行でエネルギー差 < `V7.energy_rerun_diff`（並列数変更時は `V7.energy_rerun_diff_parallel`）。目安（thresholds.json、スクリプト未実装）であり、QoI の許容差が支配する。
-- コード版・PP（POTCAR の `TITEL`/`VRHFIN` 行、UPF の md5。パス + ハッシュで参照）・コンパイラ・MPI 並列数（KPAR/NCORE/`-nk`）を system に記録。
+- コード version（`system.code.version`）・PP（POTCAR の `TITEL`/`VRHFIN` 行、UPF の md5。パス + ハッシュで参照）・コンパイラ・MPI 並列数（KPAR/NCORE/`-nk`）を system に記録。
+- 別ビルド（CPU/GPU）・別 version での再実行はエネルギーがずれ得るので、`V7.energy_rerun_diff_parallel` 内か、QoI（差）で許容差内かで判定する。version が違えば別 exp。
 - ISTART/ICHARG（WAVECAR 再利用の有無）で最終エネルギーが変わらないこと。多重局所解（磁性・+U）は初期値を変えて最低エネルギー解を確認（V1 の磁性と併記）。
 - 乱数: AIMD の seed。
 

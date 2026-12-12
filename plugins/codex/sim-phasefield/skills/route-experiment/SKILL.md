@@ -1,6 +1,6 @@
 ---
 name: route-experiment
-description: Phase Field（フェーズフィールド法）シミュレーションの入口。experiments/exp_<id>/（1つの比較）の現在の phase を判定し、plan-experiment・prepare-inputs・verify-inputs・run-jobs・verify-results・discuss-results・record-experiment のどれを使うかを決める。Phase Field（フェーズフィールド法）の計算を始めるとき、続きを再開するとき、次に何をすべきか分からないときに使う。対応コード: MICRESS, MOOSE, PRISMS-PF, OpenPhase, 自作コード, その他。
+description: Phase Field（フェーズフィールド法）シミュレーションの入口。experiments/exp_<id>/（1つの比較）の現在の phase を判定し、design-aim・collect-properties・define-system・design-conditions・prepare-inputs・verify-inputs・run-jobs・verify-results・discuss-results・record-experiment のどれを使うかを決める。Phase Field（フェーズフィールド法）の計算を始めるとき、続きを再開するとき、次に何をすべきか分からないときに使う。対応コード: MICRESS, MOOSE, PRISMS-PF, OpenPhase, 自作コード, その他。
 ---
 
 # route-experiment（Phase Field（フェーズフィールド法）のルーター）
@@ -8,13 +8,18 @@ description: Phase Field（フェーズフィールド法）シミュレーシ�
 > 相対パスはこの SKILL.md のあるディレクトリ基準。コマンド実行時は絶対パスに直す。
 
 ## 手順
-1. 対象 exp を特定する。指定が無ければ `uv run python ../../scripts/simwb.py status --no-qstat` で `phase != done` を確認。無ければ `plan-experiment`。
+1. 対象 exp を特定する。指定が無ければ `uv run python ../../scripts/simwb.py status --no-qstat` で `phase != done` を確認。無ければ `design-aim`。
 2. `status` の `guard:` 表示で、phase が越えたゲートが ok でなければ先にそのゲートを通す（担当スキルの「ゲート」節）。
 3. `phase` と各 job の `status` から次のスキルを選ぶ。
 
 | 状態 | 次 |
 |---|---|
-| exp なし / phase = aim, system, design | `plan-experiment` |
+| `<workspace>/environment.yaml` が無い、`.simwb/hooks/VERSION` が無い（hook 未配置）、または `smoke_test.status` が passed でない | `setup-environment` |
+| exp なし / phase = aim | `design-aim` |
+| phase = system で、`system.properties_required` が false | `define-system` |
+| phase = system で、物性 CSV（`properties/<system>.csv`）が無い・必要物性の verified が不足 | `collect-properties` |
+| phase = system で、物性が verified で揃っている | `define-system` |
+| phase = design | `design-conditions` |
 | phase = input、または planned の job あり | `prepare-inputs` |
 | prepared の job あり | `verify-inputs` |
 | ready / submitted / running の job あり | `run-jobs` |

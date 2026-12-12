@@ -1,4 +1,4 @@
-# P5 段 2–4 共通（NVT 平衡化 / NPT 平衡化 / production / NVE ドリフト試験）。段の差は -v で与える（下表）。
+# run 段 2–4 共通（NVT 平衡化 / NPT 平衡化 / production / NVE ドリフト試験）。段の差は -v で与える（下表）。
 #   lmp -in in.run.lmp -v rst_in min.rst -v tag nvt  -v ensemble nvt -v velinit yes -v nsteps 100000 -v seed <seed> -log log.nvt.lammps
 #   lmp -in in.run.lmp -v rst_in nvt.rst -v tag npt  -v ensemble npt -v nsteps 500000                              -log log.npt.lammps
 #   lmp -in in.run.lmp -v rst_in npt.rst -v tag prod -v ensemble npt -v nsteps 5000000 -v dump yes                -log log.prod.lammps
@@ -30,7 +30,7 @@ else "fix int all nvt temp ${temp} ${temp} ${tdamp}"
 
 compute         mom all momentum        # V5: 全運動量（≈0）
 thermo          1000
-# econserve = etotal + 熱浴/圧力浴の累積エネルギー（保存量）。使用版で未対応なら削除（要確認）
+# econserve = etotal + 熱浴/圧力浴の累積エネルギー（保存量）。使用 version で未対応なら削除（要確認）
 thermo_style    custom step time temp press pe ke etotal econserve vol density c_mom[1] c_mom[2] c_mom[3]
 thermo_modify   flush yes
 if "${dump} == yes" then "dump d all custom 10000 ${tag}.lammpstrj id type xu yu zu"

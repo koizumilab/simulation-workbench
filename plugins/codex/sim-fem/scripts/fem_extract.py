@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QoI 抽出（P7）: CSV（MOOSE Postprocessor, Abaqus 履歴の CSV 化等）から統計・初期剛性・ピークを取り出す。
+"""QoI 抽出（analyze）: CSV（MOOSE Postprocessor, Abaqus 履歴の CSV 化等）から統計・初期剛性・ピークを取り出す。
 
   uv run python scripts/fem_extract.py out.csv --col max_vm reaction --stat last max
   uv run python scripts/fem_extract.py lc.csv --x disp --y force --stiffness 0.1 --peak

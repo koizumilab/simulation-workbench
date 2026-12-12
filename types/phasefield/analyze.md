@@ -1,4 +1,6 @@
-# Phase Field: analyze（P7）
+# Phase Field: analyze
+
+解釈では `design.hypothesis`（vary が QoI をどう動かすか）と結果を照合し、外れた場合は原因（物性・モデル・格子・version）を結論に書く。結果の比較は `system.code.version` が同じ exp 内のみ。
 
 ## QoI 抽出
 - Exodus/VTK → meshio, ParaView(pvpython), yt。界面は φ = 0.5 等値線/面で抽出。
@@ -8,7 +10,7 @@
 - 構造因子・特徴波長: S(k) = |FFT(c − c̄)|² を球面/円環平均 → ⟨k⟩ = ΣkS/ΣS、L(t) = 2π/⟨k⟩。
 - 粒子ラベリング: 閾値 φ > 0.5 の連結成分（周期境界をまたぐ連結に注意）→ 個数・面積分布。
 
-- **MICRESS**: 表形式出力（相分率・温度・時刻）→ `pf_scheil.py --export-csv` で CSV 化。場の出力形式・ビューアは版で要確認（チェックリスト 8 節に記録）。再開した run は連結して時刻重複を除く（`simwb.py concat`）。
+- **MICRESS**: 表形式出力（相分率・温度・時刻）→ `pf_scheil.py --export-csv` で CSV 化。場の出力形式・ビューアは version で要確認（チェックリスト 8 節に記録）。再開した run は連結して時刻重複を除く（`simwb.py concat`）。
 
 ## 典型的な QoI
 | QoI | 手法 | 注意 |

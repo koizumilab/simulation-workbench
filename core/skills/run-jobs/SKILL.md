@@ -1,9 +1,9 @@
 ---
 name: run-jobs
-description: {{title}}シミュレーションの job を OpenPBS（qsub）で投入し、状態を監視し、job.yaml の runs[] に記録する（P5）。投入、依存ジョブ・配列ジョブ、再投入（fix/extend/restart）、qstat での確認、walltime 切れへの対応に使う。
+description: {{title}}シミュレーションの job を OpenPBS（qsub）で投入し、状態を監視し、job.yaml の runs[] に記録する（run）。投入、依存ジョブ・配列ジョブ、再投入（fix/extend/restart）、qstat での確認、walltime 切れへの対応に使う。
 ---
 
-# run-jobs（P5）
+# run-jobs（run）
 
 ## 読むもの
 - `../../references/core/reporting.md`, `../../references/core/pbs.md`, `../../references/core/conventions.md`, `../../references/core/units.md`

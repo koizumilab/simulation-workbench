@@ -6,6 +6,10 @@
       "code"
     ],
     "properties": {
+      "properties_file": {"type": "string"},
+      "property_refs": {"type": "object"},
+      "assumptions": {"type": "object"},
+      "properties_required": {"type": "boolean"}, "properties_waiver_reason": {"type": "string"},
       "description": {
         "type": "string"
       },
@@ -153,17 +157,15 @@
       "code": {
         "type": "object",
         "required": [
-          "name"
+          "name",
+          "version"
         ],
         "properties": {
           "name": {
             "type": "string"
           },
           "version": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           }
         }
       },
@@ -213,6 +215,7 @@
       }
     }
   },
+  "property_names": ["forcefield_source", "forcefield_valid_range", "atomic_mass", "lattice_constant", "reference_density", "melting_temperature", "cohesive_energy", "bulk_modulus", "elastic_constants", "thermal_expansion_coefficient", "diffusion_coefficient", "viscosity", "surface_tension", "heat_of_vaporization", "rdf_peak_position", "partial_charge"],
   "qoi_names": [
     "density",
     "potential_energy",

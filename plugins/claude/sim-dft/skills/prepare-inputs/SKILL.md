@@ -1,9 +1,9 @@
 ---
 name: prepare-inputs
-description: DFT（第一原理計算）シミュレーションの input ファイルと OpenPBS ジョブスクリプト（submit.sh）を、metadata.yaml と job.yaml の設計から job ごとに作成・出力する（P4 前半）。input を書く、構造/メッシュ/初期配置を作る、パラメータを反映する、生成スクリプトを作るときに使う。作成後の点検は verify-inputs。
+description: DFT（第一原理計算）シミュレーションの input ファイルと OpenPBS ジョブスクリプト（submit.sh）を、metadata.yaml と job.yaml の設計から job ごとに作成・出力する（input（作成））。input を書く、構造/メッシュ/初期配置を作る、パラメータを反映する、生成スクリプトを作るときに使う。作成後の点検は verify-inputs。
 ---
 
-# prepare-inputs（P4 前半: 作成）
+# prepare-inputs（input）
 
 > 相対パスはこの SKILL.md のあるディレクトリ基準。コマンド実行時は絶対パスに直す。
 

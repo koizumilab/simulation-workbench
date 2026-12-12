@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OpenFOAM の checkMesh / yPlus ログを閾値と照合する（P4 dry-check: V2 格子品質、事後の y+: V5）。
+"""OpenFOAM の checkMesh / yPlus ログを閾値と照合する（input dry-check: V2 格子品質、事後の y+: V5）。
 
   uv run python scripts/cfd_mesh.py log.checkMesh [--threshold V2.mesh_nonorth_max=65]
   uv run python scripts/cfd_mesh.py log.yPlus --wall wallfn         # V5.yplus_wallfn_min/max（壁関数）

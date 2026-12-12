@@ -38,10 +38,10 @@ phase: {phase}
 aim:
   question: q
   qoi: [{{name: E, unit: eV, tolerance: 0.001, plausible_range: [-10, 0], plausible_source: lit}}]
-  hypothesis: h
   decision: d
 system: {{code: vasp}}
 design:
+  hypothesis: h
   vary: {{encut: [400]}}
   fixed: {{}}
   jobs: [j01-a]
@@ -332,6 +332,21 @@ class GateIntegrationTest(unittest.TestCase):
             r = hook()
             self.assertEqual(r.returncode, 2)
             self.assertIn("stale", r.stderr)
+
+
+class HookChecksArgTest(unittest.TestCase):
+    PAYLOAD = json.dumps({"tool_name": "Bash", "cwd": "/", "tool_input": {"command": "ls"}})
+
+    def test_invalid_checks_are_config_errors(self):
+        for args in (["--checks", ""], ["--checks="], ["--checks", "submit,"], ["--checks", "bogus"],
+                     ["--checks", "submit,bogus"], ["--checks"], ["--checks", ","]):
+            r = sh([HOOK, *args], stdin=self.PAYLOAD)
+            self.assertEqual(r.returncode, 2, args)  # fail-closed
+            self.assertIn("設定エラー", r.stderr, args)
+
+    def test_valid_checks(self):
+        for args in ([], ["--checks", "submit"], ["--checks=delete"], ["--checks", "submit,delete"]):
+            self.assertEqual(sh([HOOK, *args], stdin=self.PAYLOAD).returncode, 0, args)
 
 
 class PhysTest(unittest.TestCase):

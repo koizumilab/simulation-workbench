@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import ROOT, run_type_script  # noqa: E402
+from helpers import ROOT, load_json, read_text, run_type_script, write_text  # noqa: E402
 
 FX = os.path.join(ROOT, "tests", "fixtures", "cfd")
 F3 = ["--code", "flow3d",
@@ -24,13 +24,13 @@ def make_run(root, exit_status=None, pbs=None, metadata=None, files=None):
     rd = os.path.join(root, "jobs", "j", "runs", "1")
     os.makedirs(rd)
     if exit_status is not None:
-        open(os.path.join(root, "jobs", "j", "job.yaml"), "w").write(f"runs:\n  - run: 1\n    exit_status: {exit_status}\n")
+        write_text(os.path.join(root, "jobs", "j", "job.yaml"), f"runs:\n  - run: 1\n    exit_status: {exit_status}\n")
     if pbs:
-        open(os.path.join(rd, "pbs.log"), "w").write(pbs)
+        write_text(os.path.join(rd, "pbs.log"), pbs)
     if metadata:
-        open(os.path.join(root, "metadata.yaml"), "w").write(metadata)
+        write_text(os.path.join(root, "metadata.yaml"), metadata)
     for n, txt in (files or {}).items():
-        open(os.path.join(rd, n), "w").write(txt)
+        write_text(os.path.join(rd, n), txt)
     return rd
 
 
@@ -46,8 +46,8 @@ class CheckTest(unittest.TestCase):
 
     def test_decline_threshold_override_and_failure(self):
         with tempfile.TemporaryDirectory() as d:
-            src = open(os.path.join(FX, "run_ok", "log.simpleFoam")).read()
-            open(os.path.join(d, "log.simpleFoam"), "w").write(src.replace("SIMPLE solution converged in 5 iterations", ""))
+            src = read_text(os.path.join(FX, "run_ok", "log.simpleFoam"))
+            write_text(os.path.join(d, "log.simpleFoam"), src.replace("SIMPLE solution converged in 5 iterations", ""))
             self.assertEqual(run("cfd_check.py", d).returncode, 0)
             r = run("cfd_check.py", d, "--threshold", "V1.residual_decline_min=4", "--threshold", "V1.residual_final_max=1e-6")
             self.assertEqual(r.returncode, 1)
@@ -58,7 +58,7 @@ class CheckTest(unittest.TestCase):
 
     def test_metadata_threshold_override(self):
         with tempfile.TemporaryDirectory() as d:
-            src = open(os.path.join(FX, "run_ok", "log.simpleFoam")).read().replace("SIMPLE solution converged in 5 iterations", "")
+            src = read_text(os.path.join(FX, "run_ok", "log.simpleFoam")).replace("SIMPLE solution converged in 5 iterations", "")
             rd = make_run(d, files={"log.simpleFoam": src},
                           metadata="verification:\n  thresholds:\n    V1.residual_decline_min: 4\n    V1.residual_final_max: 1.0e-6\n")
             r = run("cfd_check.py", rd)
@@ -81,7 +81,7 @@ class CheckTest(unittest.TestCase):
 
     def test_pbs_timeout_takes_priority(self):
         with tempfile.TemporaryDirectory() as d:
-            src = open(os.path.join(FX, "run_ok", "log.simpleFoam")).read()
+            src = read_text(os.path.join(FX, "run_ok", "log.simpleFoam"))
             rd = make_run(d, 271, "PBS: job killed: walltime 3612 exceeded limit 3600\n", files={"log.simpleFoam": src})
             r = run("cfd_check.py", rd)
             self.assertEqual(r.returncode, 1, r.stdout)
@@ -91,7 +91,7 @@ class CheckTest(unittest.TestCase):
 
     def test_v1_unknown_without_solver_log(self):
         with tempfile.TemporaryDirectory() as d:
-            open(os.path.join(d, "log.blockMesh"), "w").write("Create time\n\nEnd\n")
+            write_text(os.path.join(d, "log.blockMesh"), "Create time\n\nEnd\n")
             r = run("cfd_check.py", d)
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn("V0: {verdict: pass", r.stdout)
@@ -125,8 +125,8 @@ class Flow3dCheckTest(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as d:
             pf = os.path.join(d, "p.json")
-            json.dump({"flow3d": {"step_line": r"STEP cycle=(?P<cycle>\d+) t=(?P<time>\S+) dt=(?P<dt>\S+)",
-                                  "complete": ["SYNTH run complete"], "pressure_nonconv": ["not converged"]}}, open(pf, "w"))
+            write_text(pf, json.dumps({"flow3d": {"step_line": r"STEP cycle=(?P<cycle>\d+) t=(?P<time>\S+) dt=(?P<dt>\S+)",
+                                  "complete": ["SYNTH run complete"], "pressure_nonconv": ["not converged"]}}))
             args = [os.path.join(FX, "run_flow3d"), "--log", self.LOG, "--code", "flow3d", "--patterns-file", pf]
             self.assertEqual(run("cfd_check.py", *args).returncode, 0)     # 2/20 = 10% は上限ちょうど
             r = run("cfd_check.py", *args, "--threshold", "V1.pressure_nonconv_frac=0.05")
@@ -137,7 +137,7 @@ class Flow3dCheckTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             rows = [f"STEP cycle={i} t={i * 1e-3:.6e} dt={1e-3 * (0.5 ** i):.6e}" for i in range(1, 15)]
             p = os.path.join(d, "hd3msg.x")
-            open(p, "w").write("\n".join(rows) + "\nSYNTH run complete\n")
+            write_text(p, "\n".join(rows) + "\nSYNTH run complete\n")
             r = run("cfd_check.py", d, "--log", p, *F3)
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("dt 崩壊", r.stdout)
@@ -146,14 +146,14 @@ class Flow3dCheckTest(unittest.TestCase):
     def test_missing_complete_and_fatal_and_nan(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "hd3msg.x")
-            open(p, "w").write("STEP cycle=1 t=1e-3 dt=1e-3\n")
+            write_text(p, "STEP cycle=1 t=1e-3 dt=1e-3\n")
             r = run("cfd_check.py", d, "--log", p, *F3)
             self.assertEqual(r.returncode, 1)
             self.assertIn("V0: {verdict: fail", r.stdout)
-            open(p, "w").write("STEP cycle=1 t=1e-3 dt=1e-3\nFatal error: something\n")
+            write_text(p, "STEP cycle=1 t=1e-3 dt=1e-3\nFatal error: something\n")
             r = run("cfd_check.py", d, "--log", p, *F3)
             self.assertIn("category: software", r.stdout)
-            open(p, "w").write("STEP cycle=1 t=1e-3 dt=1e-3\nT = NaN\n")
+            write_text(p, "STEP cycle=1 t=1e-3 dt=1e-3\nT = NaN\n")
             r = run("cfd_check.py", d, "--log", p, *F3)
             self.assertIn("subcategory: nan", r.stdout)
 
@@ -229,7 +229,7 @@ class SeriesTest(unittest.TestCase):
         # x_i = 2 + 0.01 i, 末尾 20% (i=80..99): p2p=0.19, drift=0.19
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "m.dat")
-            open(p, "w").write("# Time v\n" + "".join(f"{i} {2 + 0.01 * i}\n" for i in range(100)))
+            write_text(p, "# Time v\n" + "".join(f"{i} {2 + 0.01 * i}\n" for i in range(100)))
             r = run("cfd_steady.py", p, "--col", "v", "--tol", "1.0")      # limit 0.1 < 0.19
             self.assertEqual(r.returncode, 1)
             self.assertIn("p2p=0.19", r.stdout)
@@ -245,7 +245,7 @@ class SeriesTest(unittest.TestCase):
     def test_strouhal(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "cl.dat")
-            open(p, "w").write("# Time Cl\n" + "".join(
+            write_text(p, "# Time Cl\n" + "".join(
                 f"{i * 0.01:g} {math.sin(2 * math.pi * 2.0 * i * 0.01)}\n" for i in range(2000)))
             r = run("cfd_strouhal.py", p, "--col", "Cl", "--L", "1", "--U", "10")
             self.assertEqual(r.returncode, 0, r.stderr)
@@ -329,7 +329,7 @@ class ThermalTest(unittest.TestCase):
             for xyz in (("0", "0", "0"), ("1e-5", "0", "0")):
                 run("cfd_thermal.py", "history", p, "--col", "T", "--liquidus", "1700", "--solidus", "1600",
                     "--xyz", *xyz, "--exaca-out", o)
-            rows = open(o).read().strip().splitlines()
+            rows = read_text(o).strip().splitlines()
             self.assertEqual(rows[0], "x,y,z,tm,tl,cr")
             self.assertEqual(len(rows), 3)
             self.assertTrue(rows[1].startswith("0,0,0,2.8"))
@@ -449,7 +449,7 @@ class GuardTest(unittest.TestCase):
 
     def test_yplus_auto(self):
         with open(os.path.join(self.rd, "log.yPlus"), "w") as f:
-            f.write(open(os.path.join(FX, "mesh", "log.yPlus")).read())
+            f.write(read_text(os.path.join(FX, "mesh", "log.yPlus")))
         r = run("cfd_mesh.py", os.path.join(self.rd, "log.yPlus"), "--wall", "auto")   # low-Re → y+<=1 は超過
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertEqual(run("cfd_mesh.py", os.path.join(FX, "mesh", "log.yPlus"), "--wall", "auto").returncode, 2)
@@ -458,8 +458,8 @@ class GuardTest(unittest.TestCase):
 class GuardrailsFileTest(unittest.TestCase):
     def test_rules_well_formed(self):
         import json
-        g = json.load(open(os.path.join(ROOT, "types", "cfd", "guardrails.json")))
-        th = json.load(open(os.path.join(ROOT, "types", "cfd", "thresholds.json")))
+        g = load_json(os.path.join(ROOT, "types", "cfd", "guardrails.json"))
+        th = load_json(os.path.join(ROOT, "types", "cfd", "thresholds.json"))
         ids = [r["id"] for r in g["rules"]]
         self.assertEqual(len(ids), len(set(ids)))
         for r in g["rules"]:
@@ -487,15 +487,16 @@ class DataFilesTest(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
         import simcheck
         d = os.path.join(ROOT, "types", "cfd")
-        th = json.load(open(os.path.join(d, "thresholds.json")))
+        th = load_json(os.path.join(d, "thresholds.json"))
         for k in th:
             if not k.startswith("_"):
                 self.assertRegex(k, r"^V[0-7]\.[a-z0-9_]+$")
                 self.assertIn("source", th[k])
-        sch = json.load(open(os.path.join(d, "schema.json")))
-        ok = {"code": "flow3d", "physics": {"energy": True, "phase_change": True}}
+        sch = load_json(os.path.join(d, "schema.json"))
+        ok = {"code": {"name": "flow3d", "version": "2024R1"}, "physics": {"energy": True, "phase_change": True}}
         self.assertEqual(simcheck.validate_schema(ok, sch["system"]), [])
-        self.assertTrue(simcheck.validate_schema({"code": "ansys"}, sch["system"]))
+        self.assertTrue(simcheck.validate_schema({"code": {"name": "ansys", "version": "1"}}, sch["system"]))
+        self.assertTrue(simcheck.validate_schema({"code": "flow3d"}, sch["system"]))   # 旧形式（文字列）は不適合
         self.assertEqual(simcheck.validate_schema({"laser_power": 200, "scan_speed": 1.0}, sch["params"]), [])
         self.assertTrue(simcheck.validate_schema({"laser_power": -1}, sch["params"]))
         self.assertIn("T_peak", sch["qoi_names"])

@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import run_type_script
+from helpers import load_json, read_text, run_type_script, write_text
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FX = os.path.join(ROOT, "tests", "fixtures", "ca")
@@ -22,13 +22,24 @@ def fx(*p):
 
 
 class DefinitionTest(unittest.TestCase):
+    def test_system_schema(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "core", "scripts"))
+        import simcheck
+        sch = load_json(os.path.join(TYPE, "schema.json"))["system"]
+        ok = {"code": {"name": "ExaCA", "version": "2.1.0"}, "problem_type": "spot"}
+        self.assertEqual(simcheck.validate_schema(ok, sch), [])
+        for pt in ("directional", "from_file", "single_grain", "from_finch", "other"):
+            self.assertEqual(simcheck.validate_schema({**ok, "problem_type": pt}, sch), [])
+        self.assertTrue(simcheck.validate_schema({**ok, "problem_type": "single_melt_pool"}, sch))
+        self.assertTrue(simcheck.validate_schema({**ok, "code": "ExaCA"}, sch))
+
     def test_json_files(self):
         for f in ("type.json", "thresholds.json", "schema.json", "guardrails.json"):
             with open(os.path.join(TYPE, f)) as fh:
                 json.load(fh)
         with open(os.path.join(TYPE, "guardrails.json")) as fh:
             rules = json.load(fh)["rules"]
-        th_keys = json.load(open(os.path.join(TYPE, "thresholds.json")))
+        th_keys = load_json(os.path.join(TYPE, "thresholds.json"))
         ids = [r["id"] for r in rules]
         self.assertEqual(len(ids), len(set(ids)))
         for r in rules:
@@ -103,6 +114,14 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(run("ca_check.py", fx("job1", "runs", "1"), "--patterns", pat).returncode, 0)
             self.assertEqual(run("ca_check.py", fx("job1", "runs", "4"), "--patterns", pat).returncode, 1)
 
+    def test_exaca_input_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_text(os.path.join(d, "log.exaca"), 
+                "terminate called after throwing an instance of 'std::runtime_error'\n  what():  Error: Conflicting substrate input parameters detected.\n")
+            r = run("ca_check.py", d)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("category: input", r.stdout)
+
     def test_bad_input(self):
         self.assertEqual(run("ca_check.py", fx("nonexistent")).returncode, 2)
 
@@ -128,14 +147,14 @@ class ThermalTest(unittest.TestCase):
             r = run("ca_thermal.py", "convert", "--csv", fx("hist.csv"), "--tliq", "1700", "--tsol", "1500",
                     "--freezing-range", "2000", "--record", rec, "--out", out)
             self.assertEqual(r.returncode, 0, r.stderr)
-            rows = open(out).read().strip().splitlines()
+            rows = read_text(out).strip().splitlines()
             self.assertEqual(rows[0], "x,y,z,tm,tl,cr")
             self.assertEqual(len(rows), 2)  # 2 点目は液相線に達しない
             x, y, z, tm, tl, cr = map(float, rows[1].split(","))
             self.assertAlmostEqual(tm, 1400 / 1700, places=6)
             self.assertAlmostEqual(tl, 2.5)
             self.assertAlmostEqual(cr, 200.0)  # 一定冷却 200 K/s（secant と一致）
-            m = json.load(open(rec))["measured"]
+            m = load_json(rec)["measured"]
             self.assertEqual((m["points"], m["converted"], m["unmelted"]), (2, 1, 1))
             self.assertAlmostEqual(m["cr_max"], 200.0)
 
@@ -166,7 +185,7 @@ class ThermalTest(unittest.TestCase):
     def test_sha256(self):
         r = run("ca_thermal.py", "sha256", fx("grains_a.txt"))
         import hashlib
-        self.assertEqual(r.stdout.strip(), hashlib.sha256(open(fx("grains_a.txt"), "rb").read()).hexdigest())
+        self.assertEqual(r.stdout.strip(), hashlib.sha256(read_text(fx("grains_a.txt"), "rb")).hexdigest())
 
 
 class GrainsTest(unittest.TestCase):
@@ -225,27 +244,27 @@ class PhysGuardTest(unittest.TestCase):
             f = os.path.join(d, "cet.json")
             prm = {"n0": 1e15, "dtn": 0, "dtc": 10}  # G_eq = 6.17e5, G_col ~ 2.88e6
             pts = [{"G": 5e6, "R": 0.01, "observed": "columnar"}, {"G": 1e5, "R": 0.01, "observed": "equiaxed"}]
-            json.dump({"params": prm, "points": pts}, open(f, "w"))
+            write_text(f, json.dumps({"params": prm, "points": pts}))
             self.assertEqual(self.g("cet", f).returncode, 0)
             pts[1]["observed"] = "columnar"  # G が小さいのに柱状 → 正反対
-            json.dump({"params": prm, "points": pts}, open(f, "w"))
+            write_text(f, json.dumps({"params": prm, "points": pts}))
             self.assertEqual(self.g("cet", f).returncode, 1)
 
     def test_orientation(self):
         with tempfile.TemporaryDirectory() as d:
             f = os.path.join(d, "o.txt")
-            open(f, "w").write("\n".join(str(i % 10) for i in range(100)))
+            write_text(f, "\n".join(str(i % 10) for i in range(100)))
             self.assertEqual(self.g("orientation", f).returncode, 0)
-            open(f, "w").write("\n".join("1" for _ in range(100)))
+            write_text(f, "\n".join("1" for _ in range(100)))
             self.assertEqual(self.g("orientation", f).returncode, 1)
 
     def test_epitaxy(self):
         with tempfile.TemporaryDirectory() as d:
             init, fin = os.path.join(d, "i.txt"), os.path.join(d, "f.txt")
-            open(init, "w").write("1 1 2 2\n1 1 2 2\n0 0 0 0\n0 0 0 0\n")   # 行 0-1 が基板
-            open(fin, "w").write("1 1 2 2\n1 1 2 2\n1 1 2 2\n1 1 2 2\n")    # 行 2 は基板を継承
+            write_text(init, "1 1 2 2\n1 1 2 2\n0 0 0 0\n0 0 0 0\n")   # 行 0-1 が基板
+            write_text(fin, "1 1 2 2\n1 1 2 2\n1 1 2 2\n1 1 2 2\n")    # 行 2 は基板を継承
             self.assertEqual(self.g("epitaxy", fin, "--initial", init, "--interface-row", "2").returncode, 0)
-            open(fin, "w").write("1 1 2 2\n1 1 2 2\n7 7 8 8\n7 7 8 8\n")    # 新しい粒
+            write_text(fin, "1 1 2 2\n1 1 2 2\n7 7 8 8\n7 7 8 8\n")    # 新しい粒
             r = self.g("epitaxy", fin, "--initial", init, "--interface-row", "2")
             self.assertEqual(r.returncode, 1)
             self.assertTrue(r.stdout.strip())
@@ -254,7 +273,7 @@ class PhysGuardTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = os.path.join(d, "s.csv")
             self.assertEqual(run("ca_grains.py", fx("grains_a.txt"), "--csv", f).returncode, 0)
-            head = open(f).readline().strip().split(",")
+            head = read_text(f).splitlines()[0].strip().split(",")
             self.assertIn("mean_diameter_cells", head)
             self.assertIn("mean_aspect_ratio", head)
 
@@ -267,7 +286,7 @@ class GuardTest(unittest.TestCase):
         os.makedirs(self.job)
         os.makedirs(os.path.join(self.exp, "shared"))
         self.src = os.path.join(self.exp, "shared", "up.csv")
-        open(self.src, "w").write("a,b\n1,2\n")
+        write_text(self.src, "a,b\n1,2\n")
         h = run("ca_thermal.py", "sha256", self.src).stdout.strip()
         self.rec = {"source": {"depends_on_exp": "exp_cfd", "path": self.src, "sha256": h},
                     "frame": {"origin": "0,0,0", "axes": "x=scan", "length_unit": "m", "time_unit": "s", "time_origin": "t0"},
@@ -312,7 +331,7 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(self.g("remelt").returncode, 0)
 
     def test_provenance_hash_mismatch(self):
-        open(self.src, "a").write("3,4\n")
+        write_text(self.src, read_text(self.src) + "3,4\n")
         r = self.g("provenance")
         self.assertEqual(r.returncode, 1)
         self.assertIn("不一致", r.stdout)
@@ -330,12 +349,50 @@ class GuardTest(unittest.TestCase):
 
     def test_depends(self):
         md = os.path.join(self.exp, "metadata.yaml")
-        open(md, "w").write("design:\n  depends_on: []\nsystem:\n  temperature_source:\n    type: external\n    depends_on_exp: null\n")
+        write_text(md, "design:\n  depends_on: []\nsystem:\n  temperature_source:\n    type: external\n    depends_on_exp: null\n")
         self.assertEqual(self.g("depends", self.exp).returncode, 1)
-        open(md, "w").write("design:\n  depends_on: [exp_cfd]\nsystem:\n  temperature_source:\n    type: external\n    depends_on_exp: exp_cfd\n")
+        write_text(md, "design:\n  depends_on: [exp_cfd]\nsystem:\n  temperature_source:\n    type: external\n    depends_on_exp: exp_cfd\n")
         self.assertEqual(self.g("depends", self.exp).returncode, 0)
-        open(md, "w").write("system:\n  temperature_source:\n    type: analytic\n")
+        write_text(md, "system:\n  temperature_source:\n    type: analytic\n")
         self.assertEqual(self.g("depends", self.exp).returncode, 0)
+
+
+class MemfitTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ws = self.tmp.name
+        self.job = os.path.join(self.ws, "experiments", "exp_a", "jobs", "j01")
+        os.makedirs(self.job)
+        write_text(os.path.join(self.job, "job.yaml"), "params:\n  domain_cells: [100, 100, 100]\n  ranks: 1\n")
+        self.env("hardware:\n  gpu:\n    model: X\n    memory_gb: 1\ncode:\n  build:\n    backend: cuda\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def env(self, text):
+        write_text(os.path.join(self.ws, "environment.yaml"), text)
+
+    def g(self, *extra):
+        return run("ca_guard.py", "memfit", self.job, "--workspace", self.ws, *extra)
+
+    def test_pass_fail(self):
+        self.assertEqual(self.g("--threshold", "V0.bytes_per_cell=100").returncode, 0)  # 1e6 cells * 100 B < 1 GiB
+        r = self.g("--threshold", "V0.bytes_per_cell=2000")  # 2e9 B > 1 GiB
+        self.assertEqual(r.returncode, 1)
+        self.assertTrue(r.stdout.startswith("FAIL"))
+
+    def test_unknown(self):
+        r = self.g()  # bytes_per_cell は既定 null
+        self.assertEqual(r.returncode, 2)
+        self.assertTrue(r.stdout.startswith("UNKNOWN"))
+        os.remove(os.path.join(self.ws, "environment.yaml"))
+        self.assertEqual(self.g("--threshold", "V0.bytes_per_cell=100").returncode, 2)
+
+    def test_no_gpu_is_na(self):
+        self.env("hardware:\n  gpu: none\n")
+        r = self.g()
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("対象外", r.stdout)
 
 
 if __name__ == "__main__":

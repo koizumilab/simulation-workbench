@@ -1,6 +1,6 @@
 /*--------------------------------*- C++ -*----------------------------------*\
   controlDict 雛形（外部流の力係数・残差・y+・時間平均）。<...> を埋める。
-  functionObject の構文は OpenFOAM のバージョン（ESI/Foundation）で差がある。使用版のチュートリアルと照合（要確認）。
+  functionObject の構文は OpenFOAM のバージョン（ESI/Foundation）で差がある。使用 version のチュートリアルと照合（要確認）。
 \*---------------------------------------------------------------------------*/
 FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
 
