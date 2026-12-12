@@ -5,19 +5,37 @@
    "code"
   ],
   "properties": {
+   "properties_file": {
+    "type": "string"
+   },
+   "property_refs": {
+    "type": "object"
+   },
+   "assumptions": {
+    "type": "object"
+   },
    "description": {
     "type": "string"
    },
    "code": {
-    "type": "string",
-    "enum": [
-     "flow3d",
-     "openfoam",
-     "fluent"
-    ]
-   },
-   "code_version": {
-    "type": "string"
+    "type": "object",
+    "required": [
+     "name",
+     "version"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "enum": [
+       "flow3d",
+       "openfoam",
+       "fluent"
+      ]
+     },
+     "version": {
+      "type": "string"
+     }
+    }
    },
    "geometry": {
     "type": "object",
@@ -73,9 +91,6 @@
      "latent_heat": {
       "type": "number",
       "minimum": 0
-     },
-     "properties_ref": {
-      "type": "string"
      },
      "boiling_point": {
       "type": "number",
@@ -269,6 +284,26 @@
    }
   }
  },
+ "property_names": [
+  "density_liquid",
+  "density_solid",
+  "viscosity",
+  "surface_tension",
+  "surface_tension_temperature_coefficient",
+  "thermal_conductivity",
+  "specific_heat",
+  "latent_heat_fusion",
+  "solidus_temperature",
+  "liquidus_temperature",
+  "boiling_temperature",
+  "thermal_expansion_coefficient",
+  "emissivity",
+  "absorptivity",
+  "vapor_pressure_coefficients",
+  "convective_heat_transfer_coefficient",
+  "reference_melt_pool_depth",
+  "reference_melt_pool_width"
+ ],
  "qoi_names": [
   "Cd",
   "Cl",

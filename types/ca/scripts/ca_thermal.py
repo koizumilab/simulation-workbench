@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""ExaCA 向け温度データの準備・範囲チェック（形式は要確認: 列名・単位・ファイル構成は引数で指定）。
+"""ExaCA 向け温度データの準備・範囲チェック。出力形式は ExaCA 2.1.0 の FromFile 形式（version 依存。examples/README.md）:
+CSV 1 行目ヘッダ `x,y,z,tm,tl,cr`、x,y,z=セル座標 [m]、tm=液相線を上回った時刻 [s]、tl=液相線を下回った時刻 [s]、cr=液相線での冷却速度（2.1.0 の換算式から K/s と推定。公式文書には明記なし）。
+再溶融点は複数行、行順は不問、倍精度。最大 z を平坦な上面とみなす。バイナリ `.catemp`（ヘッダ・区切りなし、リトルエンディアン倍精度、x,y,z,tm,tl,cr 順）への変換は未実装。
+本スクリプトは入力の単位のまま出力するので、ExaCA に渡す前に m・s にそろえる（--cols の列は m・s の履歴を与える）。
 純粋計算（交差・冷却速度・Hunt CET）は lib/thermal の simthermal.py。ここは ExaCA 形式への変換と検査。
 
   rates   --G 5e5 (--R 0.01 | --cr 5000) [--n0 N --dtn K (--dtc K | --a A --n N)]   G·R, G/R, Hunt CET
   convert --csv hist.csv --tliq K [--tsol K] [--cols x y z t T] [--cycle first|last] [--out f.csv]
-          点ごとの温度履歴 → 融解時刻 tm・液相線通過時刻 tl・冷却速度 cr（列順 x,y,z,tm,tl,cr。ExaCA の要求列は要確認）
+          点ごとの温度履歴 → 融解時刻 tm・液相線通過時刻 tl・冷却速度 cr（列順 x,y,z,tm,tl,cr = ExaCA 2.1.0 の列）
   convert/check は出力間隔×冷却速度 / 凝固温度範囲（V1.sampling_ratio_max）と再溶融サイクル数も報告
   check   --file f.csv [--cols x y z tm tl cr] [--no-header] [--bbox x0 x1 y0 y1 z0 z1]   範囲・順序・有限性
   sha256  FILE   depends_on の成果物ハッシュ用

@@ -2,7 +2,9 @@
 """guardrails.json の script ルール用判定。熱履歴 → 組織予測の受け渡し記録（thermal_transfer.json）を検査する。
 
   uv run python scripts/ca_guard.py <rule> <dir> [--record FILE] [--workspace DIR] [--threshold K=V]
-rule: interval | crossing | remelt | provenance | frame | interpolation | depends
+rule: interval | crossing | remelt | provenance | frame | interpolation | depends | memfit
+  memfit: 領域セル数 × V0.bytes_per_cell ≤ GPU メモリ（<workspace>/environment.yaml hardware.gpu.memory_gb）。--workspace 必須。
+          バイト数 null・environment.yaml なし・領域不明は UNKNOWN、GPU 無し/CPU バックエンドは対象外（PASS）。
   dir: job_dir（depends は exp_dir）。記録は <job_dir>/thermal_transfer.json。
   （exp_dir = job_dir/../..）。ca_thermal.py convert --record が measured を書き、source/frame/interpolation/remelt は人が記入。
 終了コード（guardrails の規約）: 0 pass / 1 fail / 2 判定不能（記録なし・未記入）。stdout に根拠を 1 行以上。
@@ -34,6 +36,47 @@ def find_record(d, explicit):
 
 def blank(v):
     return v in (None, "", [], {})
+
+
+def _dig(d, *keys):
+    for k in keys:
+        d = d.get(k) if isinstance(d, dict) else None
+    return d
+
+
+def memfit(a, th):
+    """job_dir で GPU メモリに領域が収まるか。推測値は使わない（bytes_per_cell が null なら UNKNOWN）。"""
+    if not a.workspace:
+        return sc.guard_result(None, "--workspace が必要（environment.yaml の場所）")
+    env_path = os.path.join(a.workspace, "environment.yaml")
+    if not os.path.isfile(env_path):
+        return sc.guard_result(None, f"{env_path} がない（setup-environment で作成）")
+    env = sc.load_yaml(env_path) or {}
+    gpu = _dig(env, "hardware", "gpu")
+    backend = str(_dig(env, "code", "build", "backend") or "").lower()
+    if gpu in (None, "none", "", [], {}) or backend in ("serial", "openmp", "threads"):
+        return sc.guard_result(True, f"GPU なし/CPU バックエンド（hardware.gpu={gpu!r}, backend={backend or 'unknown'}）: 対象外")
+    entries = gpu if isinstance(gpu, list) else [gpu]
+    mems = [e.get("memory_gb") for e in entries if isinstance(e, dict)]
+    mems = [m for m in mems if isinstance(m, (int, float)) and not isinstance(m, bool) and m > 0]
+    if not mems:
+        return sc.guard_result(None, f"{env_path}: hardware.gpu.memory_gb が数値で記録されていない")
+    bpc = th.get("V0.bytes_per_cell")
+    if not isinstance(bpc, (int, float)) or isinstance(bpc, bool) or bpc <= 0:
+        return sc.guard_result(None, "V0.bytes_per_cell が未設定（null）。ExaCA の version 依存。smoke test の実測から metadata.yaml verification.thresholds に設定")
+    exp_dir = os.path.normpath(os.path.join(a.dir, "..", ".."))
+    job = sc.load_yaml(os.path.join(a.dir, "job.yaml")) if os.path.isfile(os.path.join(a.dir, "job.yaml")) else {}
+    meta = sc.load_yaml(os.path.join(exp_dir, "metadata.yaml")) if os.path.isfile(os.path.join(exp_dir, "metadata.yaml")) else {}
+    dom = _dig(job, "params", "domain_cells") or _dig(meta, "design", "fixed", "domain_cells") or _dig(meta, "system", "domain_cells")
+    if not (isinstance(dom, list) and len(dom) == 3 and all(isinstance(v, int) and v > 0 for v in dom)):
+        return sc.guard_result(None, f"domain_cells（[nx, ny, nz]）が job.yaml params / metadata にない（{dom!r}）")
+    ranks = _dig(job, "params", "ranks") or 1
+    cells = dom[0] * dom[1] * dom[2]
+    per_dev = cells / ranks  # 1 rank = 1 GPU で Y 方向に均等分割と仮定（ghost・温度データは bytes_per_cell に含める）
+    need, cap = per_dev * bpc, min(mems) * 1024 ** 3
+    return sc.guard_result(need <= cap,
+               f"1 GPU あたり {per_dev:.3g} セル × {bpc:g} B = {need / 1024 ** 3:.3g} GiB / GPU {min(mems):g} GiB（最小の型番、ranks={ranks}）"
+               f"（{th.fmt('V0.bytes_per_cell')}）。1 rank = 1 GPU は要確認")
 
 
 def file_rule(a, th):
@@ -100,7 +143,7 @@ def file_rule(a, th):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("rule", choices=["interval", "crossing", "remelt", "provenance", "frame", "interpolation", "depends",
-                                       "solidified", "cet", "orientation", "epitaxy"])
+                                       "solidified", "cet", "orientation", "epitaxy", "memfit"])
     p.add_argument("dir")
     p.add_argument("--record")
     p.add_argument("--workspace")
@@ -121,6 +164,8 @@ def main(argv=None):
     th = sc.load_thresholds(sc.locate(__file__, "thresholds.json"), None, a.threshold)
     if a.rule in file_rules:
         return file_rule(a, th)
+    if a.rule == "memfit":
+        return memfit(a, th)
     if a.rule == "depends":
         md = os.path.join(a.dir, "metadata.yaml")
         if not os.path.isfile(md):

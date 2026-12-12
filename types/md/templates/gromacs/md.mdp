@@ -1,4 +1,4 @@
-; P5 段 2–4 共通の基準 mdp（NVT 平衡化 / NPT 平衡化 / production / NVE ドリフト試験）。段ごとの差は下表の行だけ変えて
+; run 段 2–4 共通の基準 mdp（NVT 平衡化 / NPT 平衡化 / production / NVE ドリフト試験）。段ごとの差は下表の行だけ変えて
 ; nvt.mdp 等として生成する。
 ;   段        nsteps   continuation  gen-vel(+gen-temp,gen-seed)  tcoupl                    pcoupl
 ;   nvt       50000    no            yes（gen-seed は整数で固定）   V-rescale                 no

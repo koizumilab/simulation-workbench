@@ -1,4 +1,4 @@
-# Phase Field: check（P6）— 検証手法
+# Phase Field: check— 検証手法
 
 スクリプト（プラグインルート基準）: `scripts/pf_check.py`（V0/V1/V5 の自動判定。MOOSE・MICRESS）, `scripts/pf_scheil.py`（V5 相分率の Scheil/てこ比較・表の CSV 化）, `scripts/pf_fit.py`（tanh フィット・粗大化指数）, `scripts/pf_params.py`（換算・Δt 上限・界面点数/Δt 余裕の判定）, `scripts/pf_common.py`/`pf_patterns.py`（共通・ログ文言パターン）。V2–V4 の水準比較は `scripts/simwb.py conv|gci|blockavg|concat`。閾値は `references/type/thresholds.json` のキー名（`V5.mass_rel` 等）で参照し、`--threshold KEY=VALUE` か metadata.yaml `verification.thresholds` で上書き。判定は結果確認時に実行（`submit.sh` に入れない）。
 
@@ -132,7 +132,7 @@ uv run python scripts/pf_scheil.py runs/1 --csv runs/1/table.csv --T-col T --fs-
 | 弾性連成 | 力の釣合い（div σ ≈ 0）、固有ひずみの整合 | 手動 |
 - F 単調性が成り立たない条件（判定対象外にして理由を記録）: 熱ノイズ・核生成、外部仕事（弾性境界の荷重・流れ連成）、温度が時間変化（等温でない）、非勾配流の定式化。
 - AC は非保存型で φ 総量は保存しない（組成場 c を別に持つモデルでは c の総量を見る）。
-- 保存則の確認は「何を保存するか」を P2 に書いてから: φ（CH）、溶質総量（KKS/WBM）、体積分率。
+- 保存則の確認は「何を保存するか」を system に書いてから: φ（CH）、溶質総量（KKS/WBM）、体積分率。
 
 ### MICRESS: 固相率と状態図（Scheil/てこ）— `pf_scheil.py`
 - 線形化状態図で fs(T) を計算: Scheil `fs = 1 − ((Tm−T)/(Tm−TL))^(1/(k−1))`（TL = Tm + ml·c0）、てこ `fs = (TL−T)/((1−k)(Tm−T))`。同じ温度で fs_Scheil ≤ fs_sim ≤ fs_てこ（後方拡散・有限拡散は両者の間）。共晶（`--te`）以下は一次相の fs を打切り。
@@ -155,7 +155,7 @@ uv run python scripts/pf_scheil.py runs/1 --csv runs/1/table.csv --T-col T --fs-
 ## V7 再現性
 - 決定論的部分は再実行で一致（並列直接法は丸め差のみ）。反復法・並列数・コンパイラで丸め差が出る → 差が V3 の SE 内か確認。
 - ノイズ・ランダム IC は seed を job.yaml に記録し、並列数を変えて同一結果になるか確認（MOOSE の `RandomIC` の並列依存性は要確認）。
-- コード版（git hash / MOOSE のコミット）・入力ファイル・TDB の hash を記録。
+- コードの version（`system.code.version`、git hash / MOOSE のコミット）・バックエンド・入力ファイル・TDB の hash を記録。
 
 ## 失敗パターン
 failure は `failures.md` の category/subcategory/action（`pf_check.py` が出す既定。人が確認して確定）。
@@ -183,7 +183,7 @@ failure は `failures.md` の category/subcategory/action（`pf_check.py` が出
 
 ## 参考
 - PFHub: https://pages.nist.gov/pfhub/
-- MICRESS: ACCESS e.V. 提供のマニュアル・サポート資料（版ごとの .dri キーワード・出力・推奨界面幅は要確認）、Steinbach et al., Physica D 94, 135 (1996)（多相場）
+- MICRESS: ACCESS e.V. 提供のマニュアル・サポート資料（version ごとの .dri キーワード・出力・推奨界面幅は要確認）、Steinbach et al., Physica D 94, 135 (1996)（多相場）
 - Karma & Rappel, PRE 57, 4323 (1998); Karma, PRL 87, 115701 (2001)
 - Provatas & Elder, *Phase-Field Methods in Materials Science and Engineering* (2010)
 - Jokisaari et al., Comput. Mater. Sci. 126, 139 (2017)（PFHub ベンチマーク）

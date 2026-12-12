@@ -40,7 +40,8 @@ class LammpsTest(unittest.TestCase):
         self.assertTrue(info["blocks"])
         secs = simlammps.parse_lammps_thermo(os.path.join(FX, "md", "lammps_ok", "log.lammps"))
         self.assertEqual(secs[0]["header"][0], "Step")
-        scan = simlammps.lammps_scan(open(os.path.join(FX, "md", "lammps_bad", "log.lammps")).read())
+        with open(os.path.join(FX, "md", "lammps_bad", "log.lammps")) as f:
+            scan = simlammps.lammps_scan(f.read())
         self.assertTrue(scan["errors"] or scan["nan"] or not scan["finished"])
 
     def test_err_rules(self):

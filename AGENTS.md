@@ -8,11 +8,11 @@
 | `core/skills/<phase>/SKILL.md` | スキルのテンプレート（`{{type}}`, `{{title}}`, `{{codes}}` を置換） | ✓ |
 | `core/references/` | 共通規約: phase・exp/job/run・検証 V0–V7・失敗の型（`failures.md`）・ガードレール（`guardrails.md`）・物理的妥当性（`physical-validity.md`）・OpenPBS・比較 | ✓ |
 | `core/guardrails.json` | 全種別共通の組み込みガードレール（`core.` 接頭辞）→ プラグインの `references/core/guardrails.json` | ✓ |
-| `core/templates/` | metadata.yaml / README.md（exp 記録）/ job.yaml / submit.sh / ワークスペース用 AGENTS.md | ✓ |
-| `core/scripts/` | `simwb.py`（記録: new-exp/new-job/status/validate/index/guard/render、検証: conv/gci/blockavg/concat）, `simguard.py`（ガードレール実行器）, `pbs_guard.py`（hook）, `simcheck.py`（種別 `*_check.py` と simwb の共通判定モジュール。YAML 読み込み `load_yaml`・表読み込み `read_table`・物理的妥当性 `phys_*`） | ✓ |
-| `core/agents/`, `core/hooks/` | サブエージェント、hook（Claude 用 / Codex 用） | ✓ |
+| `core/templates/` | environment.yaml（実行環境の正本）/ metadata.yaml / README.md（exp 記録）/ job.yaml / submit.sh / ワークスペース用 AGENTS.md | ✓ |
+| `core/scripts/` | `simwb.py`（記録: new-exp/new-job/status/validate/index/guard/render、検証: conv/gci/blockavg/concat）, `simguard.py`（ガードレール実行器）, `pbs_guard.py`（hook）, `simsetup.py`（setup: hook 配置 `hooks`・`init-env`・`run`。変更系は既定 dry-run、`--apply` で実行。種別固有の手順は `types/<type>/scripts/<prefix>_setup.py` の `steps(info, args)`）, `simenv.py`（実行環境の調査。種別固有は `types/<type>/scripts/<prefix>_env.py` の `probe(info, args)`）, `simcheck.py`（種別 `*_check.py` と simwb の共通判定モジュール。YAML 読み込み `load_yaml`・表読み込み `read_table`・物理的妥当性 `phys_*`） | ✓ |
+| `core/agents/` | サブエージェント（Claude 版のみ） | ✓ |
 | `lib/<name>/` | 複数種別で共有するライブラリ（`*.py` → プラグインの `scripts/`、`*.md`・`*.json` → `references/lib/`）。`types/<type>/type.json` の `"libs": ["<name>"]` を書いた種別にだけ同梱（現在: `lammps` = md・dem、`thermal` = cfd・ca・phasefield） | ✓ |
-| `types/<type>/` | `type.json` と種別固有の `overview/plan/input/run/check/analyze.md` | ✓ |
+| `types/<type>/` | `type.json` と種別固有の `overview/plan/input/run/check/analyze.md`、任意で `setup.md`（setup-environment が読む環境整備）、`skills/<name>/SKILL.md`（種別固有スキル） | ✓ |
 | `types/<type>/guardrails.json` | 種別のガードレール（id は種別 prefix）→ プラグインの `references/type/guardrails.json` | ✓ |
 | `types/<type>/thresholds.json` | 判定の閾値の既定 → プラグインの `references/type/thresholds.json` | ✓ |
 | `types/<type>/schema.json` | metadata.yaml `system`・job.yaml `params`・推奨 QoI 名の schema → `references/type/schema.json` | ✓ |
@@ -23,7 +23,7 @@
 | `plugins/{claude,codex}/sim-<type>/` のその他 | 生成物 | ✗ |
 | `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json` | 生成物 | ✗ |
 | `docs/phase-transitions.md` | 種別間の phase 遷移の比較（自動化スクリプト・ガードレール件数を含む） | ✓ |
-| `docs/open-questions.md` | 「要確認」を集めた、実ファイルで確認する項目の一覧（コード別） | ✓ |
+| `docs/open-questions/` | 種別ごとの未確定事項（「要確認」の一覧。`scripts/open_questions.py` で生成） | ✓ |
 
 exp / job / run の分け方の規約は `core/references/units.md`。
 
@@ -33,12 +33,14 @@ exp / job / run の分け方の規約は `core/references/units.md`。
 1. `core/` または `types/<type>/` を編集。
 2. `uv run python scripts/build.py` で生成 → `uv run python -m unittest discover -s tests`（Python 3.14 以上、実行は uv。CI も同じ）。
 3. 影響を受けるプラグインの manifest の `version` を上げて再 build。Claude 版と Codex 版の version は独立（片方だけの変更なら片方だけ上げる）。`core/` を変更した場合は両プラットフォームの全プラグインが対象。
-4. main に merge すると、release workflow が未作成のタグ `claude-sim-<type>-v<version>` / `codex-sim-<type>-v<version>` と GitHub Release を作る。
+4. 「要確認」を増減したら `uv run python scripts/open_questions.py` で再生成。
+5. main に merge すると、release workflow が未作成のタグ `claude-sim-<type>-v<version>` / `codex-sim-<type>-v<version>` と GitHub Release を作る。
 
 ## 規約
-- プラットフォーム差は `core/` のテンプレート内で `{{#claude}}…{{/claude}}` / `{{#codex}}…{{/codex}}` で書き分ける。Claude 版のみ: `agents/`（サブエージェント）, `hooks/hooks.json`。Codex 版のみ: ルートの `hooks.json`。
-- スキル名は `<verb>-<object>`（例 `plan-experiment`, `verify-inputs`, `discuss-results`）。種別名は入れない。複数プラグインを同時に入れた場合はプラグイン名の名前空間（`sim-dft:plan-experiment`）で区別され、description に種別名を入れて選択を助ける。
-- 全プラグインで同じスキル一式を持つ（種別差は references/type/ と scripts/・templates/type/ に置く）。
+- プラットフォーム差は `core/` のテンプレート内で `{{#claude}}…{{/claude}}` / `{{#codex}}…{{/codex}}` で書き分ける。Claude 版のみ: `agents/`（サブエージェント）。**hook はプラグインに同梱しない**（build の lint が `plugins/` の `hooks.json` を検出して失敗）。プロジェクトごとに `simsetup.py hooks` が `.simwb/hooks/` と `.claude/settings.json` / `.codex/hooks.json` に配置する（Codex は `/hooks` で review・trust が必要。プラグイン更新時は再配置）。
+- スキル名は `<verb>-<object>`（例 `design-aim`, `verify-inputs`, `discuss-results`）。種別名は入れない。複数プラグインを同時に入れた場合はプラグイン名の名前空間（`sim-dft:design-aim`）で区別され、description に種別名を入れて選択を助ける。
+- **skill は高々 1 phase に属する**（phase に複数 skill は可）。phase なしは `route-experiment`・`record-experiment` のみ（`setup-environment` は setup）。`scripts/build.py` の `SKILLS` と `core/references/phases.md` の表を一致させる（build の lint が検査）。
+- スキルは「共通一式（`core/skills/`、全プラグインに入る）＋種別固有（`types/<type>/skills/<name>/SKILL.md`、任意）」。共通の枠組み・ゲートは core に置き、種別固有の中身は `references/type/`（`types/<type>/*.md`）と scripts/・templates/type/ に置く。種別ごとに手順そのものが違うスキルは、同名の `types/<type>/skills/<name>/SKILL.md` で共通版を置き換えるか、固有名の新スキルとして追加する。README と lint は両方を扱う。
 - version は semver。破壊的変更（metadata.yaml / job.yaml のスキーマ・ディレクトリ規約の変更）は minor 以上（0.x の間は minor）。
 - スキル本文は手順とゲートに絞り、知識は `references/` に置く。SKILL.md からの参照は `../../references/...` の相対パス。
 - 設計方針: ユーザーの操作は最低限（求めるのは判断と承認だけ）、agent は適したツールを使い分ける。スクリプトの実行は `uv run python`、負値の引数は `--opt=-1` 形式で書く（usage・md とも）。

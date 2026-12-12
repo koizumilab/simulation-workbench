@@ -1,4 +1,4 @@
-# DFT: run（P5）
+# DFT: run
 
 ## 実行コマンド例
 ```bash
@@ -18,8 +18,9 @@ mpirun -np <N> pw.x -nk <npool> -in pw.in > pw.out 2>&1
 ## 推奨セットアップ
 - 雛形: `templates/type/submit.sh.run-example`（core の submit.sh の実行コマンド部分）。job ごとの差は params（資源・ENCUT 等）だけ。1 job = 1 計算ディレクトリ。
 - 実行後に `uv run python scripts/dft_check.py jobs/<job>/runs/<n>`（verify-results で判定する前の一次確認。run-jobs の完了確認でも使える）。
-- 資源の目安: VASP は NCORE=ノード内コア数の約数（例 4–8）、KPAR は k 点数の約数（メモリ増）。QE は `-nk` を k 点数の約数に、`-nd` は大きな系のみ。ハイブリッド（OMP）は QE/VASP のビルド依存（要確認）。
-- 試験実行で 1 SCF 反復の時間とメモリ（`grep -i 'maximum memory' OUTCAR` は機種・版依存、QE は `Estimated max dynamical RAM per process`）を測る。
+- バックエンド（CPU/GPU）・並列数・資源の上限は `environment.yaml` から取る。GPU ビルドは CPU ビルドと全エネルギーが小さくずれ得る（`plan.md`「version 依存」）ので、同じ exp 内で混在させない。extend/rerun も同じビルド・同じ version で行う。
+- 資源の目安（VASP wiki `Optimizing the parallelization`・`NPAR`、2026-12-12 確認）: NCORE はノード内コア数の約数（ノード間の FFT 通信を避ける。小さなバルクでは NCORE=1・KPAR=k 点数が最適とされる。ベンチマークの出発点の例は NCORE=8・KPAR=4）、KPAR は k 点数の約数（追加メモリが必要。k 点数が素数なら IBZKPT をコピーしゼロ重みの k 点を追加）。NPAR は旧タグで NPAR×NCORE=利用可能 rank 数、NCORE の使用を推奨、両方指定すると NPAR が優先。OpenMP スレッド・GPU 版では NCORE を設定できない（スレッド数で制御。`OMP_PROC_BIND=true|close`・`OMP_PLACES=cores` で NUMA をまたがない）。QE（PWscf user guide 4.4・4.5.2、7.5）: `-nk` は k 点数の約数（k 点数がプール数の倍数なら線形に近いスケール）、線形代数並列（`-nd`）は行列が数百以上のときのみ有効、`-ntg`（task group。`-nt` ではない）は FFT 並列のスケールが悪いときに 4 か 8 を試す、OpenMP は FFT 等を高速化する。ハイブリッド（OMP）はビルド（`--enable-openmp` 等）依存で、使うビルドの対応は `setup.md` で確認すること（version・ビルド別の挙動は未確認）。
+- 試験実行で 1 SCF 反復の時間とメモリ（`grep -i 'maximum memory' OUTCAR` は機種・version 依存、QE は `Estimated max dynamical RAM per process`）を測る。
 
 ## 失敗の分類（run のとり方）
 | 状況 | 対処 |

@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: qsub / qdel を規約に照らして検査する（Claude Code / Codex 共通）。
+"""PreToolUse hook: qsub / qdel を規約に照らして検査する。
 
-stdin: hook の JSON（tool_input.command を探す）。
+プラグインには同梱しない。`simsetup.py hooks` がプロジェクトの `.simwb/hooks/` に配置し、
+Claude は `.claude/settings.json`、Codex は `.codex/hooks.json` の PreToolUse（matcher `Bash`。
+Codex ではシェル実行も `Bash` として照合される）から呼ぶ。
+
+    pbs_guard.py [--checks submit,delete]   既定は両方
+      submit = qsub の規約・input ゲート検査、delete = 一括 qdel の禁止
+
+stdin: hook の JSON（`cwd` と `tool_input.command` を探す）。
 exit 0 = 許可、exit 2 = 拒否（理由を stderr に出す）。
 qsub は exp の `.guard/input.json` が合格・非 stale であることも要求する（references/core/guardrails.md）。
 """
@@ -98,7 +105,7 @@ def check_qsub(cmd, base):
         job_dir = os.path.dirname(path)
         exp_dir = os.path.dirname(os.path.dirname(job_dir))
         if not os.path.isfile(os.path.join(exp_dir, "metadata.yaml")):
-            deny(f"{exp_dir}/metadata.yaml がありません。plan-experiment で exp を作成してください。")
+            deny(f"{exp_dir}/metadata.yaml がありません。design-aim で exp を作成してください。")
         if not os.path.isfile(os.path.join(job_dir, "job.yaml")):
             deny(f"{job_dir}/job.yaml がありません。record-experiment で job を登録してください。")
         msg = simguard.qsub_gate_problem(exp_dir, job_dir)
@@ -107,15 +114,25 @@ def check_qsub(cmd, base):
 
 
 def main():
+    checks = {"submit", "delete"}
+    argv = sys.argv[1:]
+    for i, a in enumerate(argv):
+        if a == "--checks" and i + 1 < len(argv):
+            checks = {c.strip() for c in argv[i + 1].split(",") if c.strip()}
+        elif a.startswith("--checks="):
+            checks = {c.strip() for c in a.split("=", 1)[1].split(",") if c.strip()}
+    if not checks <= {"submit", "delete"}:
+        print("[sim pbs_guard] --checks は submit,delete のみ", file=sys.stderr)
+        sys.exit(2)
     try:
         data = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):
         sys.exit(0)
     base = data.get("cwd") or os.getcwd()
     for cmd in find_commands(data.get("tool_input", data)):
-        if "qdel" in cmd:
+        if "delete" in checks and "qdel" in cmd:
             check_qdel(cmd)
-        if "qsub" in cmd:
+        if "submit" in checks and "qsub" in cmd:
             check_qsub(cmd, base)
     sys.exit(0)
 

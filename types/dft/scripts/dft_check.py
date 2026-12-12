@@ -33,8 +33,8 @@ QE_RULES = [
     (r"command not found|error while loading shared libraries", "software", "missing_executable", "実行ファイル/共有ライブラリが見つからない", "", True),
     (r"Maximum CPU time exceeded", "resource", "timeout", "QE の max_seconds/walltime 到達", "extend", False),
     (r"too many bands are not converged|c_bands: .*eigenvalues not converged", "numerical", "nonconvergence", "対角化が収束しない", "", True),
-    (r"S matrix not positive definite", "input", "parameter", "S 行列が正定値でない（原子間距離・PP・ecut を確認）", "", False),
-    (r"read_namelists|bad line in namelist", "input", "syntax", "入力 namelist の構文エラー", "", False),
+    (r"S matrix not positive definite", "input", "parameter", "S 行列が正定値でない（QE user guide 5.0.0.7: 構造の誤り・PP 不良・対角化の失敗。原子位置と PP を確認、diagonalization='cg'）", "", True),
+    (r"read_namelists|bad line in namelist", "input", "syntax", "入力 namelist の構文エラー（QE read_namelists の bad line in namelist）", "", True),
     (r"No such file|cannot open|file .* not found|error opening", "input", "missing_file", "ファイルが開けない", "", False),
     (r"[Ss]egmentation fault", "software", "crash", "segfault", "", True),
     (r"MPI_ABORT|mpirun noticed that process rank", "software", "mpi_abort", "MPI abort（最初に落ちた rank のログを確認）", "", True),
@@ -73,15 +73,15 @@ def check_vasp(d, run_dir, th, pbs):
         if fail:
             ev.append("%s/%s: %s" % (fail.category, fail.subcategory, fail.evidence))
     if not d["finished"]:
-        ev.append("OUTCAR に 'General timing and accounting' なし（未完了/異常終了）")
+        ev.append("OUTCAR に 'General timing and accounting' なし（未完了/異常終了。このマーカーは VASP wiki に記載なし、出力末尾の慣習的な目印）")
         if fail is None:
-            fail = sc.Failure("unknown", "", "終了マーカーが無いが原因のログ文字列なし（要確認: walltime・手動停止・ファイルシステム）",
+            fail = sc.Failure("unknown", "", "終了マーカーが無い。原因不明（ログに原因の文字列が無い。qstat -xf・pbs.log で確認）",
                               "OUTCAR: 'General timing and accounting' なし", "report")
     vx = C.read(os.path.join(run_dir, "vasprun.xml"))
     if vx is not None and "</modeling>" not in vx:
         ev.append("vasprun.xml が閉じていない")
         if fail is None:
-            fail = sc.Failure("unknown", "", "vasprun.xml が途中で切れている（要確認）", "vasprun.xml に </modeling> なし", "report")
+            fail = sc.Failure("unknown", "", "vasprun.xml が途中で切れている。原因不明（ログに原因の文字列が無い）", "vasprun.xml に </modeling> なし", "report")
     v0_ok = fail is None and d["finished"]
     if v0_ok:
         ev.append("OUTCAR: 'General timing and accounting' あり、エラー文字列なし")
@@ -91,7 +91,7 @@ def check_vasp(d, run_dir, th, pbs):
     # ---- V1
     ev, bad = [], []
     it = d["scf_iters"]
-    nelm = d["nelm"] or 60
+    nelm = d["nelm"] or 60  # NELM 既定 60（VASP wiki NELM、2026-12-12 確認）
     if d["n_ionic"] == 0:
         bad.append(("SCF 反復が OUTCAR に無い", ""))
     elif d["elec_unconv"] > 0:
@@ -101,7 +101,7 @@ def check_vasp(d, run_dir, th, pbs):
     else:
         ev.append("全 %d イオンステップで EDIFF=%s 達成（SCF 反復 最大 %d / NELM=%d）" % (d["n_ionic"], d["ediff"], max(it), nelm))
         if "V1.scf_max_iter_ratio" in th and max(it) >= th["V1.scf_max_iter_ratio"] * nelm:
-            ev.append("SCF 反復が NELM 近傍（%d/%d, %s）。混合設定を要確認" % (max(it), nelm, th.fmt("V1.scf_max_iter_ratio")))
+            ev.append("SCF 反復が NELM 近傍（%d/%d, %s）。混合設定を確認すること" % (max(it), nelm, th.fmt("V1.scf_max_iter_ratio")))
     relax = d["nsw"] not in (None, 0) and d["ibrion"] in (1, 2, 3)
     cell = relax and (d["isif"] or 0) >= 3
     if relax:
@@ -114,7 +114,7 @@ def check_vasp(d, run_dir, th, pbs):
     if d["ispin"] == 2 and mh:
         ev.append("mag 初期→最終 %.3f→%.3f" % (mh[0], mh[-1]))
         if abs(mh[0]) > th.get("V1.mag_lost_initial_abs", 0.5) and abs(mh[-1]) < th.get("V1.mag_lost_final_abs", 0.05):
-            ev.append("磁気モーメント消失の疑い（要確認, %s）" % th.fmt("V1.mag_lost_initial_abs", "V1.mag_lost_final_abs"))
+            ev.append("磁気モーメント消失の疑い（人が確認, %s）" % th.fmt("V1.mag_lost_initial_abs", "V1.mag_lost_final_abs"))
     v1, f1 = C.v1_result(ev, bad, "許容値・混合・NSW・初期構造の見直し")
     return v0, v1, (fail if not v0_ok else None), warns, f1
 
@@ -140,7 +140,7 @@ def check_qe(d, run_dir, th, pbs):
     if not d["finished"]:
         ev.append("'JOB DONE.' なし")
         if fail is None:
-            fail = sc.Failure("unknown", "", "JOB DONE が無いが原因のログ文字列なし（要確認: walltime・手動停止）",
+            fail = sc.Failure("unknown", "", "JOB DONE が無い。原因不明（ログに原因の文字列が無い。qstat -xf・pbs.log で確認）",
                               "%s: 'JOB DONE.' なし" % os.path.basename(out), "report")
     v0_ok = fail is None and d["finished"]
     if v0_ok:

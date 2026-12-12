@@ -1,6 +1,6 @@
 {
   "name": "sim-ca",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "CA（セルオートマトン法による凝固組織）の exp 計画・input 作成・OpenPBS 実行・格子/統計収束検証・解析",
   "author": {
     "name": "koizumilab",

@@ -2,7 +2,7 @@
 # ∂c/∂t = ∇·(M ∇ w),  w = dF/dc - κ ∇²c,  F = m c²(1-c)²（dw01, 平衡組成 0 と 1）
 # 換算・スピノーダル解析: python3 scripts/pf_params.py --kappa 1 --m 1 --M 1 --c0 0.5 --dx 0.5 --dim 2
 #   線形理論: f''(c0)<0 で ω(k)=M k²(|f''|-κk²)、最速波長 λ_max = 2π/sqrt(|f''|/(2κ))
-# 名称は MOOSE 2023 年末以降（expression / coupled_variables / property_name）。古い版は function / args / f_name（要確認）
+# 名称は MOOSE 2023 年末以降（expression / coupled_variables / property_name）。古い version は function / args / f_name（要確認）
 
 M_val = 1
 kappa_val = 1
@@ -86,7 +86,7 @@ mbar = 1
 
 [AuxKernels]
   [F_density]
-    type = TotalFreeEnergy      # f_loc + κ/2|∇c|²（要確認: 版により引数名が異なる）
+    type = TotalFreeEnergy      # f_loc + κ/2|∇c|²（要確認: version により引数名が異なる）
     variable = F_density
     f_name = F
     kappa_names = 'kappa'

@@ -5,10 +5,10 @@
 - `ncpus = mpiprocs × ompthreads`。`OMP_NUM_THREADS` を明示。module はバージョン固定。
 - walltime は見積もり × 1.3。長時間は restart 前提で分割し `-W depend=afterok:` で連鎖。
 - 判定（V0–V7）・種別スクリプトをジョブに入れない（`verification.md`「判定の実行タイミング」）。
-- hook `pbs_guard.py` が qsub 前に規約（`-N`・`select`・`walltime`・パス・`metadata.yaml`/`job.yaml` の存在・input ゲート合格）を検査する。
+- hook `pbs_guard.py`（プラグインに同梱せず、setup が `.simwb/hooks/` とプロジェクトの設定に配置。未配置なら `setup-environment`）が qsub 前に規約（`-N`・`select`・`walltime`・パス・`metadata.yaml`/`job.yaml` の存在・input ゲート合格）を検査する。
 
 ## 操作
-投入 `qsub`（依存 `-W depend=afterok:`、配列 `-J`）、状態 `qstat -u`/`qstat -xf`、停止 `qdel <id>`（個別のみ。一括削除は hook が止める）、保持/解放 `qhold`/`qrls`、ノード `pbsnodes`。
+投入 `qsub`（依存 `-W depend=afterok:`、配列 `-J`）、状態 `qstat -u`/`qstat -xf`、停止 `qdel <id>`（個別のみ。一括削除は配置済みの hook が止める）、保持/解放 `qhold`/`qrls`、ノード `pbsnodes`。
 
 ## Exit_status
 

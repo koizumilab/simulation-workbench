@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 import simcheck  # noqa: E402
 import simguard  # noqa: E402
-from helpers import run_type_script  # noqa: E402
+from helpers import read_text, run_type_script, write_text  # noqa: E402
 SIMWB = os.path.join(ROOT, "core", "scripts", "simwb.py")
 GUARD = os.path.join(ROOT, "core", "scripts", "pbs_guard.py")
 
@@ -68,9 +68,9 @@ phase: {phase}
 aim:
   question: q
   qoi: [{{name: E, unit: eV, tolerance: 0.001}}]
-  hypothesis: h
   decision: d
 design:
+  hypothesis: h
   vary: {{a: [1]}}
   fixed: {{}}
   jobs: [j01-a]
@@ -223,8 +223,8 @@ class GuardTest(unittest.TestCase):
             exp = os.path.join(d, "experiments", "exp_20261208-a")
             job = os.path.join(exp, "jobs", "j01")
             os.makedirs(job)
-            open(os.path.join(exp, "metadata.yaml"), "w").close()
-            open(os.path.join(job, "job.yaml"), "w").close()
+            write_text(os.path.join(exp, "metadata.yaml"), "")
+            write_text(os.path.join(job, "job.yaml"), "")
             ok = "#!/bin/bash\n#PBS -N a\n#PBS -l select=1:ncpus=4\n#PBS -l walltime=01:00:00\n"
             with open(os.path.join(job, "submit.sh"), "w") as f:
                 f.write(ok)

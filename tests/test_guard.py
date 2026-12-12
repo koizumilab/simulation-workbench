@@ -38,10 +38,10 @@ phase: {phase}
 aim:
   question: q
   qoi: [{{name: E, unit: eV, tolerance: 0.001, plausible_range: [-10, 0], plausible_source: lit}}]
-  hypothesis: h
   decision: d
 system: {{code: vasp}}
 design:
+  hypothesis: h
   vary: {{encut: [400]}}
   fixed: {{}}
   jobs: [j01-a]

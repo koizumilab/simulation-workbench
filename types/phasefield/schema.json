@@ -6,6 +6,9 @@
       "model"
     ],
     "properties": {
+      "properties_file": {"type": "string"},
+      "property_refs": {"type": "object"},
+      "assumptions": {"type": "object"},
       "description": {
         "type": "string"
       },
@@ -600,6 +603,7 @@
       }
     }
   },
+  "property_names": ["liquidus_temperature", "solidus_temperature", "eutectic_temperature", "liquidus_slope", "partition_coefficient", "interface_energy", "interface_energy_anisotropy", "gibbs_thomson_coefficient", "interface_mobility", "kinetic_coefficient", "diffusion_coefficient_liquid", "diffusion_coefficient_solid", "diffusion_prefactor", "diffusion_activation_energy", "latent_heat", "thermodynamic_database_source", "nucleation_undercooling", "nucleation_density", "initial_composition", "molar_volume"],
   "qoi_names": [
     "growth_velocity",
     "tip_radius",

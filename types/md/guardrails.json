@@ -4,7 +4,7 @@
    "id": "md.potential.provenance",
    "gate": "design",
    "severity": "warn",
-   "summary": "力場・ポテンシャルの出典と版が system に記録されている（forcefield.name、version/source、sources のパス+sha256）",
+   "summary": "力場・ポテンシャルの出典と version が system に記録されている（forcefield.name、version/source、sources のパス+sha256）",
    "check": {
     "script": "md_guard.py",
     "args": [
@@ -324,6 +324,17 @@
     "manual": "md_msd.py の log-log 傾きと前半/後半の D 差を確認した（拡散係数を報告しなければ該当なし）"
    },
    "ref": "check.md#V3 統計収束（中心）"
+  },
+  {
+   "id": "md.code.version_fixed",
+   "gate": "design",
+   "severity": "warn",
+   "scope": "exp",
+   "summary": "exp 内で LAMMPS/GROMACS の version・バックエンド（CPU/GPU/KOKKOS）・精度が統一され system.code.version に記録されている",
+   "check": {
+    "manual": "system.code.version と environment.yaml のバックエンド・精度が全 job で同じで、version 依存のコマンド・キー名を確認した"
+   },
+   "ref": "plan.md#version 依存（結果を変え得る点）"
   }
  ]
 }
