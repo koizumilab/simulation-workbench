@@ -92,6 +92,15 @@ experiments/
 
 負値の引数は `--opt=-1` の形で書く。
 
+### 既存 exp の移行
+旧構造の `metadata.yaml`（`aim.hypothesis`、`system.code_version` など）は `validate` が WARN を出す。`record-experiment` の移行手順に従い、agent が次を行う。
+
+1. `simwb.py migrate <exp_dir>`（dry-run: 差分と手動項目を表示。何も書かない）
+2. 承認後 `migrate <exp_dir> --apply`（`metadata.yaml.pre-migrate` に退避。コメント・並びは保つ。README 判断ログに 1 行追記）
+3. 自動化しない項目（`problem_type: single_melt_pool` の対応、`fluid.properties_ref` の統合、物性 CSV、hook 配置 `simsetup.py hooks --apply`）は表示のみ。ユーザーは判断だけ行う。
+
+物性 CSV を急がない過去 exp は、`core.system.property_traced`（UNKNOWN）を waiver で免除できる。
+
 ## 7. 規約の置き場所
 - 概念（phase・exp/job/run・検証 V0–V7・失敗の型・ガードレール・OpenPBS）: プラグインの `references/core/`
 - 種別固有（計画・input・実行・検証・解析）: `references/type/`
