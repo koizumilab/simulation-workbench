@@ -368,6 +368,29 @@ class PhysTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 simcheck.read_table(os.path.join(d, "none.csv"))
 
+    def test_parquet_roundtrip_or_hint(self):
+        try:
+            import duckdb, pyarrow  # noqa: F401
+        except ImportError:
+            duckdb = None
+        with tempfile.TemporaryDirectory() as d:
+            csv = self.table(d, "t.csv", "t,x\n0,1\n1,2\n2,3\n")
+            pq = os.path.join(d, "t.parquet")
+            if duckdb is None:
+                Path(pq).write_bytes(b"PAR1")
+                with self.assertRaises(ValueError) as cm:
+                    simcheck.read_table(pq)
+                self.assertIn("uv add duckdb", str(cm.exception))
+                return
+            r = subprocess.run([sys.executable, os.path.join(ROOT, "core/scripts/simwb.py"), "parquet", csv],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            t = simcheck.read_table(pq, ["x"])
+            self.assertEqual(t["x"], [1.0, 2.0, 3.0])
+            self.assertEqual(simcheck.read_parquet(pq, ["t"], where="x >= 2")["t"], [1.0, 2.0])
+            with self.assertRaises(ValueError):
+                simcheck.read_table(pq, ["nosuch"])
+
     def test_pure_functions(self):
         c = lambda **k: {n: v for n, v in k.items()}
         self.assertTrue(simcheck.phys_finite(c(a=[1, 2]))[0])
