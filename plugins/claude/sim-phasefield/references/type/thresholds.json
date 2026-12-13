@@ -21,7 +21,7 @@
   "V2.interface_cells_min": {
     "value": 4,
     "unit": "points",
-    "source": "経験則・要調整（10–90 幅内に 4–5 点以上。採用値は V2 の収束で決める）。MICRESS の「数値界面幅（格子点数）」の推奨値は版・マニュアルで要確認",
+    "source": "経験則・要調整（10–90 幅内に 4–5 点以上。採用値は V2 の収束で決める）。MICRESS の「数値界面幅（格子点数）」の推奨値はversion・マニュアルで要確認",
     "note": "pf_params.py の 10-90 幅/Δx の判定。MICRESS では .dri の界面幅（格子点数）に読み替える"
   },
   "V5.energy_increase_rel": {

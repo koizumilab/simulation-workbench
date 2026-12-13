@@ -1,4 +1,4 @@
-# DEM: check（P6）— 検証手法
+# DEM: check— 検証手法
 
 自動化: `uv run python scripts/dem_check.py runs/<n>`（V0/V1 を判定し job.yaml `verification` 用 YAML を出力、fail で終了コード 1）。他は各節のスクリプトを参照。`dem_*.py` は LIGGGHTS ログ形式（LAMMPS 系 thermo）前提。YADE は自作 recorder の CSV を `dem_seeds.py`/`dem_triaxial.py` で処理し、V0/V1 は手動判定。
 
@@ -14,7 +14,7 @@
 
 ## V1 時間積分・接触の解像度
 - **Δt / Δt_R ≤ 0.2–0.3**（Rayleigh）かつ衝突時間を 20 ステップ以上で解像。事前計算: `uv run python scripts/dem_timestep.py --E .. --nu .. --rho .. --rmin .. --v <最大衝突速度> --dt <Δt>`。
-- 実行中の比: `fix check/timestep/gran` を thermo に出す（`templates/type/in.packing.liggghts`）。`dem_check.py` が最大値を閾値（既定 0.3、`--max-rayleigh/--max-hertz`）と比較。列の並びと Hertz 比の定義は使用バージョンの manual で確認（要確認）。
+- 実行中の比: `fix check/timestep/gran` を thermo に出す（`templates/type/in.packing.liggghts`）。`dem_check.py` が最大値を閾値（既定 0.3、`--max-rayleigh/--max-hertz`）と比較。列の並びと Hertz 比の定義は使用 versionの manual で確認（要確認）。
 - Δt_R は**最小粒子半径**で評価（多分散は粒径分布の下端）。剛性スケーリング後の E で評価。
 - **最大/平均重なり**: 平均 < 0.5%・最大 < 1–2%（接触する小さい方の粒径比）。`uv run python scripts/dem_packing.py <dump>` で集計。Hertz の予測 δmax は `dem_timestep.py` の `δmax/d_min` と比較し、実測がこれを大きく超える場合は Δt 不足か準静的でない。
 - **サーボ・制御の収束**: 目標応力（拘束圧）に対し誤差 < `V1.servo_error_rel`、サーボゲインで振動していない。
@@ -56,7 +56,7 @@
 - 実験の誤差範囲内か。キャリブレーションに使った量と検証に使う量を分ける（同じ量で合わせて同じ量で検証しない）。キャリブレーションの非一意性（μ_s と μ_r が相補的）に注意。
 
 ## V7 再現性
-- 並列分割が変わると軌道が分岐するのは正常。統計量が SE 内で一致することを確認。seed・分割数・コード/コンパイルバージョンを記録。
+- 並列分割が変わると軌道が分岐するのは正常。統計量が SE 内で一致することを確認。seed・分割数・コード・コンパイルの versionを記録。
 - 同一設定・同一並列数の再実行（バイナリ一致を期待できるかは実装依存・要確認）。
 - 充填段を restart で共有する場合、その restart のハッシュ/出典 run を記録。
 
@@ -68,7 +68,7 @@
 | walltime 超過（`PBS: job killed: walltime`、ログ途中切れ） | 載荷・堆積ステップ数が資源見積りを超過 | resource / timeout | extend | restart から継続。`restart N` を定期保存 |
 | メモリ超過・OOM | 粒子数・近接リスト膨張 | resource / memory | fix-resources | mem 増、粒子数・skin 見直し |
 | 入力ファイル/メッシュが開けない（`Cannot open`） | パス・STL・restart の誤り | input / missing_file | fix-input | パス・ハッシュ確認 |
-| `Unrecognized ...`、`Illegal ... command` | 構文エラー・バージョン差（LAMMPS/LIGGGHTS 取り違え） | input / syntax | fix-input | 構文差対応表（input.md）、`lmp -h` のパッケージ |
+| `Unrecognized ...`、`Illegal ... command` | 構文エラー・version 差（LAMMPS/LIGGGHTS 取り違え） | input / syntax | fix-input | 構文差対応表（input.md）、`lmp -h` のパッケージ |
 | その他 `ERROR`（値域・組合せ・未定義の type） | 接触パラメータ・type 数の不整合 | input / parameter | fix-input | `dem.contact.all_pairs` の確認 |
 | `Lost atoms` で停止 | 粒子が箱外へ飛散（壁すり抜け・Δt 過大） | numerical / instability | fix-input | 壁・メッシュ確認、Δt↓、箱を広げる |
 | thermo に `nan`/`inf` | 発散（Δt 過大・初期重なり過大） | numerical / nan | fix-input | Δt↓、充填をゆっくり、`overlapcheck`（LIGGGHTS）/ `overlap`（`create_atoms`） |

@@ -8,6 +8,7 @@
 プラグインでは simcheck.py が同居するが、リポジトリ内では別ディレクトリのため。
 unittest discover -s tests から実行されるので `from helpers import ...` で import できる。
 """
+import json
 import os
 import subprocess
 import sys
@@ -27,3 +28,18 @@ def run_type_script(type_name, script, args=(), stdin=None, cwd=None, env=None):
     e["PYTHONPATH"] = SCRIPT_PATH + (os.pathsep + e["PYTHONPATH"] if e.get("PYTHONPATH") else "")
     return subprocess.run([sys.executable, type_script(type_name, script), *map(str, args)],
                           input=stdin, capture_output=True, text=True, cwd=cwd, env=e)
+
+
+def read_text(path, mode="r"):
+    with open(path, mode) as f:
+        return f.read()
+
+
+def write_text(path, text):
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def load_json(path):
+    with open(path) as f:
+        return json.load(f)

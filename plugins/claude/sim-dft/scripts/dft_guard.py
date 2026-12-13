@@ -137,7 +137,7 @@ def hard_encut(d, th):
         print("unknown: %s を含むが ENCUT 未指定で POTCAR も無い" % "/".join(hard))
         return sc.EXIT_BAD_INPUT
     mn, enc = raw["hard"]["min_encut_eV"], C.num(inc["ENCUT"].split()[0])
-    return say(enc >= mn, "%s を含む。ENCUT=%g eV（下限の目安 %g eV。elements.json hard。要確認）" % ("/".join(hard), enc, mn))
+    return say(enc >= mn, "%s を含む。ENCUT=%g eV（下限の目安 %g eV。elements.json hard: VASP wiki の標準 PBE PP の ENMAX 400 eV）" % ("/".join(hard), enc, mn))
 
 
 def semicore(d, th):
@@ -334,7 +334,7 @@ def electron_count(d, th):
         exp, act = sum(z * c for z, c in zip(zs, counts)), float(m.group(1))
         inc = C.parse_incar(C.read(os.path.join(d, "INCAR")))
         if "NELECT" in inc:
-            return say(True, "INCAR NELECT=%s で荷電系を明示（NELECT=%g、中性の電子数 %g）。補正の記録を要確認" % (inc["NELECT"], act, exp))
+            return say(True, "INCAR NELECT=%s で荷電系を明示（NELECT=%g、中性の電子数 %g）。VASP wiki NELECT: 荷電系は一様背景電荷、点電荷補正の記録が必要・荷電スラブは補正不可" % (inc["NELECT"], act, exp))
         return say(abs(exp - act) <= tol, "OUTCAR NELECT=%g, Σ ZVAL x N=%g（中性。荷電系なら INCAR NELECT で明示）" % (act, exp))
     inp = sorted(glob.glob(os.path.join(d, "pw*.in")))[0]
     text = C.read(inp)

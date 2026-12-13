@@ -3,7 +3,7 @@
 # 換算: python3 scripts/pf_params.py --sigma <σ> --width <W> --width-def tanh --dx <dx> --L <L>
 #   例 σ=1, W(tanh)=1 -> kappa=3, mbar=6。10-90 幅 = 2.197、dx=0.25 で約 8.8 点
 # 解析解 (2D 円): R(t)² = R0² - 2 L κ t （3D 球は 4 L κ t）。ただし熱力学的な厚い界面補正は O(W²/R)
-# 名称は MOOSE 2023 年末以降（expression / coupled_variables / property_name）。古い版は function / args / f_name（要確認）
+# 名称は MOOSE 2023 年末以降（expression / coupled_variables / property_name）。古い version は function / args / f_name（要確認）
 
 L = 1
 kappa_val = 3
@@ -80,7 +80,7 @@ R0 = 10
 
 [AuxKernels]
   [F_density]
-    type = TotalFreeEnergy      # f_loc + κ/2|∇η|²（要確認: 版により引数名が異なる）
+    type = TotalFreeEnergy      # f_loc + κ/2|∇η|²（要確認: version により引数名が異なる）
     variable = F_density
     f_name = F
     kappa_names = 'kappa'
@@ -124,6 +124,6 @@ R0 = 10
 [Outputs]
   csv = true             # <入力名>_out.csv: time,total_F,area_eta,eta_min,eta_max
   exodus = true
-  checkpoint = true      # 再開: --recover（P5 extend）
+  checkpoint = true      # 再開: --recover（run extend）
   print_linear_residuals = false
 []

@@ -96,6 +96,15 @@ def lammps_scan(text):
     return out
 
 
+def parse_lammps_help(text, want=()):
+    """`lmp -h` の出力 → version・Installed packages・want に挙げたパッケージの有無（simenv の probe 用）。"""
+    ver = re.search(r"Large-scale Atomic/Molecular Massively Parallel Simulator - (.+)", text)
+    m = re.search(r"Installed packages:\s*\n(.*?)\n\s*\n", text, re.S)
+    pk = sorted(m.group(1).split()) if m else []
+    return {"version": ver.group(1).strip() if ver else "unknown", "packages": pk or "unknown",
+            "has": {k: (k in pk) if pk else "unknown" for k in want}}
+
+
 def find_log(run_dir, explicit=None):
     """ログの場所。explicit（絶対/存在するパス、または run_dir 相対）> 既定名。pbs.log は除く。"""
     if explicit:

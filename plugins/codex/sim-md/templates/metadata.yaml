@@ -10,7 +10,6 @@ tags: []
 
 aim:
   question: ""            # 何を検証するか（1文）
-  hypothesis: ""          # 期待する結果と根拠
   qoi:                    # 目的量（複数可）
     - name: ""
       unit: ""
@@ -21,10 +20,16 @@ aim:
 
 system:                   # 種別ごとのキーは references/type/plan.md
   description: ""
-  code: {name: "", version: ""}
+  code: {name: "", version: ""}   # name・version 必須。未確認は version: "unknown"（null 不可）。比較は version が同じ exp 内のみ
+  properties_required: true   # 物性値が必要か。false なら properties_waiver_reason（理由）が必須（properties.md）
+  properties_waiver_reason: ""
   sources: []             # 出典（外部ファイルはパス + sha256）
+  properties_file: ""     # 物性値 CSV（<workspace>/properties/<system>.csv。references/core/properties.md）
+  property_refs: {}       # {パラメータ名: CSV の行 id}（status=verified の行）
+  assumptions: {}         # {パラメータ名: 理由}（CSV に無く仮定した値）
 
 design:
+  hypothesis: ""          # 期待する結果と根拠（vary がどの QoI をどう動かすか）
   vary: {}                # {param: [v1, v2, ...]}
   fixed: {}               # {param: value}
   depends_on: []          # 前提 exp id（収束試験など）

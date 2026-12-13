@@ -8,6 +8,7 @@
   validate [exp_dir ...] [--schema FILE]  metadata.yaml / job.yaml / README.md の必須項目・failure・schema（system, params）を検査
   index [--root experiments]            experiments/README.md（exp 一覧）を生成
   guard <exp_dir> --gate design|input|check|analyze [--job J] [--json]  ガードレール評価 → <exp_dir>/.guard/<gate>.json
+  migrate <exp_dir> [--apply]           旧構造の metadata.yaml を新構造へ移行（既定 dry-run。行ベース編集、手動項目は表示のみ）
   render <template> <job_dir> [-o out]  基準 input の {{param}} を job.yaml params・seed と design.fixed で差し込む
 検証:
   conv <csv> --x X --y Y --tol T        逐次細分化の相対変化（V2/V4）
@@ -360,8 +361,6 @@ def validate_exp(d, schema_path=None, guard=True):
         for q in aim.get("qoi") or []:
             if not q.get("name") or q.get("tolerance") in (None, ""):
                 errs.append(f"aim.qoi に name/tolerance が空のものがある: {q}")
-        if not aim.get("hypothesis"):
-            errs.append("aim.hypothesis が空（期待する結果と根拠）")
         if not aim.get("decision"):
             errs.append("aim.decision が空")
         for q in aim.get("qoi") or []:
@@ -375,6 +374,23 @@ def validate_exp(d, schema_path=None, guard=True):
         if ad not in (None, "") and not isinstance(ad, dict):
             errs.append(f"conclusion.adopted は {{param: value}} の mapping: {ad}")
     design = m.get("design") or {}
+    if not design.get("hypothesis"):
+        if pi > PHASES.index("design"):
+            errs.append("design.hypothesis が空（期待する結果と根拠）")
+        elif pi > PHASES.index("aim"):
+            warns.append("design.hypothesis が空（design-conditions で期待する結果と根拠を書く）")
+        if aim.get("hypothesis"):
+            warns.append("aim.hypothesis は design.hypothesis へ移行（design.hypothesis に移して aim.hypothesis を削除。`simwb.py migrate <exp_dir>` で移行）")
+    sysd = m.get("system") or {}
+    if "code_version" in sysd:
+        warns.append("system.code_version は system.code.version へ移行（system.code: {name, version}。`simwb.py migrate <exp_dir>` で移行）")
+    if "version" in sysd:
+        warns.append("system.version は system.code.version へ移行（system.code: {name, version}。`simwb.py migrate <exp_dir>` で移行）")
+    if isinstance(sysd.get("code"), str) and sysd["code"]:
+        warns.append("system.code は {name, version} の mapping へ移行（system.code.version。`simwb.py migrate <exp_dir>` で移行）")
+    pfile = str(sysd.get("properties_file") or "").strip()
+    if pfile and not os.path.isfile(pfile if os.path.isabs(pfile) else os.path.join(os.path.dirname(os.path.dirname(d)), pfile)):
+        warns.append(f"system.properties_file が実在しない: {pfile}（ワークスペース相対）")
     listed = list(design.get("jobs") or [])
     if pi > PHASES.index("design"):
         if not design.get("vary"):
@@ -464,6 +480,272 @@ def cmd_validate(a):
 
 
 # ---------- guard ----------
+# ---------- migrate ----------
+def _indent(line):
+    return len(line) - len(line.lstrip(" "))
+
+
+def _is_skip(line):
+    t = line.strip()
+    return not t or t.startswith("#")
+
+
+def _raw_value(rest):
+    """`key:` の後ろの文字列からコメントを除いた値（引用符は保持）。"""
+    rest = rest.strip()
+    if rest[:1] in ("'", '"'):
+        q = rest[0]
+        i = rest.find(q, 1)
+        return rest[:i + 1] if i > 0 else rest
+    m = re.search(r"\s#", rest)
+    return (rest[:m.start()] if m else rest).strip()
+
+
+def _empty_raw(raw):
+    return raw in ("", '""', "''", "null", "~")
+
+
+def _top_blocks(lines):
+    """トップレベルキー → (key 行, ブロック終端)。重複キーは None（編集不可）。"""
+    heads = [(i, m.group(1)) for i, l in enumerate(lines) if (m := re.match(r"^([A-Za-z_][\w-]*):", l))]
+    out = {}
+    for n, (i, k) in enumerate(heads):
+        end = heads[n + 1][0] if n + 1 < len(heads) else len(lines)
+        while end > i + 1 and (not lines[end - 1].strip() or lines[end - 1].startswith("#")):
+            end -= 1
+        out[k] = None if k in out else (i, end)
+    return out
+
+
+def _children(lines, start, end):
+    """ブロック直下の子キー {key: (行, entry 終端)} と子インデント（無ければ 2）。"""
+    ci = next((_indent(lines[i]) for i in range(start + 1, end) if not _is_skip(lines[i])), 2)
+    kids = {}
+    for i in range(start + 1, end):
+        m = re.match(rf"^ {{{ci}}}([A-Za-z_][\w-]*):(.*)$", lines[i])
+        if not m:
+            continue
+        e = i + 1
+        while e < end and (not lines[e].strip() or _indent(lines[e]) > ci):
+            e += 1
+        while e > i + 1 and not lines[e - 1].strip():
+            e -= 1
+        kids[m.group(1)] = (i, e, m.group(2))
+    return kids, ci
+
+
+def _block_flow(lines, head):
+    return bool(_raw_value(re.sub(r"^[^:]+:", "", lines[head], count=1)))
+
+
+def _plain(s):
+    return s if re.fullmatch(r"[A-Za-z0-9_.+\-]+", s) else json.dumps(s, ensure_ascii=False)
+
+
+def migrate_plan(text, m, mtype):
+    """(edits, auto, manual, conflicts)。edits = [(start, end, new_lines)]（元の行番号）。"""
+    lines = text.split("\n")
+    blocks = _top_blocks(lines)
+    edits, auto, manual, conflicts = [], [], [], []
+    aim, design, sysd = (m.get(k) if isinstance(m.get(k), dict) else {} for k in ("aim", "design", "system"))
+
+    # 1. aim.hypothesis -> design.hypothesis
+    if "hypothesis" in aim:
+        ah, dh = aim.get("hypothesis"), design.get("hypothesis")
+        ab, db = blocks.get("aim"), blocks.get("design")
+        if ah and dh:
+            conflicts.append("aim.hypothesis と design.hypothesis が両方ある（どちらを残すか判断し、手で aim.hypothesis を削除）")
+        elif not ab or _block_flow(lines, ab[0]):
+            manual.append("aim.hypothesis -> design.hypothesis: aim がフロー形式または重複キーで行編集できない。手で移す")
+        else:
+            kids, _ = _children(lines, *ab)
+            i, e, rest = kids["hypothesis"]
+            raw = _raw_value(rest)
+            if _empty_raw(raw) and e == i + 1:
+                # 空の aim.hypothesis は削除のみ（design の値は触らない: 非空の値を失わない）
+                edits.append((i, e, []))
+                auto.append("aim.hypothesis（空）を削除")
+            elif "design" in m and (not db or _block_flow(lines, db[0])):
+                manual.append("aim.hypothesis -> design.hypothesis: design がフロー形式または重複キーで行編集できない。手で移す")
+            elif raw[:1] in "{[&*!" and raw:
+                manual.append("aim.hypothesis: 値がフロー/アンカー形式で行編集できない。手で design.hypothesis へ移す")
+            elif dh:
+                conflicts.append("aim.hypothesis と design.hypothesis が両方ある（どちらを残すか判断し、手で aim.hypothesis を削除）")
+            else:
+                old_ci = _indent(lines[i])
+                dkids, dci = _children(lines, *db) if db else ({}, 2)
+                moved = [" " * dci + lines[i][old_ci:]] + [(" " * dci + l[old_ci:]) if l.strip() else "" for l in lines[i + 1:e]]
+                edits.append((i, e, []))
+                if "hypothesis" in dkids:
+                    edits.append((dkids["hypothesis"][0], dkids["hypothesis"][1], moved))
+                elif db:
+                    edits.append((db[0] + 1, db[0] + 1, moved))
+                else:
+                    at = len(lines) - 1 if lines and lines[-1] == "" else len(lines)  # 末尾の改行を保つ
+                    edits.append((at, at, ["", "design:"] + moved))
+                auto.append("aim.hypothesis を design.hypothesis へ移動")
+
+    # 2. system.code / code_version / version -> system.code: {name, version}
+    code = sysd.get("code")
+    need = ("code_version" in sysd or "version" in sysd or (isinstance(code, str) and code))
+    if need and not (isinstance(code, dict) and code.get("version")):
+        sb = blocks.get("system")
+        if isinstance(code, dict):
+            manual.append("system.code が mapping で version が空: system.code_version / system.version の値を system.code.version に手で移す")
+        elif not sb or _block_flow(lines, sb[0]):
+            manual.append("system がフロー形式または重複キーで行編集できない。system.code: {name, version} へ手で移す")
+        else:
+            kids, ci = _children(lines, *sb)
+            ent = {k: kids[k] for k in ("code", "code_version", "version") if k in kids}
+            raws = {k: _raw_value(v[2]) for k, v in ent.items()}
+            if any(v[1] != v[0] + 1 or raws[k][:1] in "{[&*!|>" and raws[k] for k, v in ent.items()):
+                manual.append("system.code / code_version / version が複数行・フロー形式で行編集できない。system.code: {name, version} へ手で移す")
+            else:
+                name = raws.get("code", "")
+                ver = raws.get("code_version") or raws.get("version") or ""
+                if _empty_raw(name):
+                    name = "unknown"
+                if _empty_raw(ver):
+                    ver = "unknown"
+                new = [f"{' ' * ci}code: {{name: {name}, version: {ver}}}"]
+                first = min(v[0] for v in ent.values())
+                for k, (i, e, _) in ent.items():
+                    edits.append((i, e, new if i == first else []))
+                auto.append(f"system.code を {{name: {name}, version: {ver}}} へ（旧 code_version / version は削除）")
+
+    # 手動項目
+    pi = PHASES.index(m.get("phase")) if m.get("phase") in PHASES else 0
+    if mtype == "ca" and sysd.get("problem_type") == "single_melt_pool":
+        manual.append("system.problem_type: single_melt_pool: spot か from_file かは input による。2.1.0 の SimulationType との対応は references/type/plan.md")
+    fluid = sysd.get("fluid")
+    if mtype == "cfd" and isinstance(fluid, dict) and "properties_ref" in fluid:
+        manual.append("system.fluid.properties_ref: system.properties_file に統合（sha256 は熱履歴 meta.yaml の properties_ref）")
+    if pi > PHASES.index("aim") and not any(sysd.get(k) for k in ("properties_file", "property_refs", "assumptions")):
+        manual.append("物性 CSV が未設定（system.properties_file / property_refs / assumptions が空）: collect-properties と define-system で作成。"
+                      "検査 core.system.property_traced は UNKNOWN になる。急がない過去 exp は waiver 可")
+    return edits, auto, manual, conflicts
+
+
+def _load_masked(text):
+    """text を読む。簡易パーサが未対応のブロックスカラー（|, >）は本文を "<block>" に置換して読む（判定専用）。失敗は None。"""
+    import tempfile
+    out, lines, i = [], text.split("\n"), 0
+    while i < len(lines):
+        l = lines[i]
+        mm = re.match(r"^(\s*(?:- )?[\w-]+:)\s*[|>][+-]?\d*\s*(#.*)?$", l)
+        if mm:
+            ind = _indent(l)
+            out.append(f'{mm.group(1)} "<block>"')
+            i += 1
+            while i < len(lines) and (not lines[i].strip() or _indent(lines[i]) > ind):
+                i += 1
+            continue
+        out.append(l)
+        i += 1
+    with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False) as t:
+        t.write("\n".join(out))
+    try:
+        return simcheck.load_yaml(t.name)
+    except (ValueError, OSError):
+        return None
+    finally:
+        os.unlink(t.name)
+
+
+def _apply_edits(text, edits):
+    lines = text.split("\n")
+    for s, e, new in sorted(edits, key=lambda x: (x[0], x[1]), reverse=True):
+        lines[s:e] = new
+    return "\n".join(lines)
+
+
+def _backup_path(my):
+    b = my + ".pre-migrate"
+    n = 0
+    while os.path.exists(b):
+        n += 1
+        b = f"{my}.pre-migrate.{n}"
+    return b
+
+
+def _log_readme(rd, phase, summary):
+    """判断ログ節の末尾に 1 行追記。節が無ければ False。"""
+    with open(rd, newline="") as f:
+        raw = f.read()
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.replace("\r\n", "\n").split("\n")
+    try:
+        h = next(i for i, l in enumerate(lines) if l.strip() == "## 判断ログ")
+    except StopIteration:
+        return False
+    end = next((i for i in range(h + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    while end > h + 1 and not lines[end - 1].strip():
+        end -= 1
+    lines.insert(end, f"- {today()} [{phase}] migrate: {summary}")
+    with open(rd, "w", newline="") as f:
+        f.write(nl.join(lines))
+    return True
+
+
+def cmd_migrate(a):
+    import difflib
+    d = a.exp_dir.rstrip("/")
+    my, rd = os.path.join(d, "metadata.yaml"), os.path.join(d, "README.md")
+    try:
+        with open(my, newline="") as f:
+            orig = f.read()
+    except OSError as e:
+        print(f"ERROR: metadata.yaml を読めない: {e}")
+        sys.exit(2)
+    crlf = "\r\n" in orig
+    text = orig.replace("\r\n", "\n")  # 処理は LF、書き込み時に元の改行へ戻す
+    m = _load_masked(text)
+    if m is None:
+        print("ERROR: metadata.yaml が YAML として読めない（構文エラーまたは未対応構文）。手で直してから再実行")
+        sys.exit(2)
+    edits, auto, manual, conflicts = migrate_plan(text, m, m.get("type"))
+    new = _apply_edits(text, edits) if edits else text
+    if edits:
+        if new != text and _load_masked(new) is None:
+            print("ERROR: 移行後の YAML が読めない（行編集の想定外）。手動で移行すること")
+            sys.exit(2)
+    head = "[apply]" if a.apply else "[dry-run]"
+    print(f"{head} {my}")
+    if new != text:
+        sys.stdout.writelines(difflib.unified_diff(text.splitlines(True), new.splitlines(True), "metadata.yaml", "metadata.yaml (migrated)"))
+        print()
+    else:
+        print("  変更なし（自動移行の対象なし）")
+    for x in auto:
+        print(f"  AUTO    {x}")
+    for x in conflicts:
+        print(f"  CONFLICT {x}")
+    for x in manual:
+        print(f"  MANUAL  {x}")
+    if os.path.isfile(rd) and re.search(r"plan-experiment", open(rd).read()):
+        print("  MANUAL  README の判断ログに plan-experiment への言及（履歴のため書き換えない。現行は design-aim / design-conditions など phase 別）")
+    ws = os.path.dirname(os.path.dirname(os.path.abspath(d)))
+    if not os.path.isdir(os.path.join(ws, ".simwb", "hooks")):
+        print(f"  MANUAL  hook 未配置（{ws}/.simwb/hooks がない）: simsetup.py hooks --apply")
+    if new == text:
+        return
+    if not a.apply:
+        print("  --apply で書き込む")
+        return
+    try:
+        b = _backup_path(my)
+        with open(b, "w", newline="") as f:
+            f.write(orig)
+        with open(my, "w", newline="") as f:
+            f.write(new.replace("\n", "\r\n") if crlf else new)
+    except OSError as e:
+        print(f"ERROR: 書き込めない: {e}")
+        sys.exit(2)
+    print(f"  バックアップ: {b}")
+    if os.path.isfile(rd) and _log_readme(rd, m.get("phase") or "aim", "; ".join(auto) + f"（バックアップ {os.path.basename(b)}）"):
+        print("  README 判断ログに追記")
+
+
 def cmd_guard(a):
     d = a.exp_dir
     if not os.path.isfile(os.path.join(d, "metadata.yaml")):
@@ -777,6 +1059,11 @@ def main():
     s.add_argument("--type-rules", help="種別の guardrails.json（既定: 同梱）")
     s.add_argument("--scripts-dir", action="append", default=[], help="判定スクリプトの追加探索先（繰り返し可）")
     s.set_defaults(f=cmd_guard)
+
+    s = sp.add_parser("migrate", help="旧構造の metadata.yaml を新構造へ移行（既定 dry-run、--apply で書き込み。手動項目は表示のみ）")
+    s.add_argument("exp_dir")
+    s.add_argument("--apply", action="store_true")
+    s.set_defaults(f=cmd_migrate)
 
     s = sp.add_parser("render", help="基準 input の {{param}} に job.yaml params・seed と design.fixed を差し込む")
     s.add_argument("template")

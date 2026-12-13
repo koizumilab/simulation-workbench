@@ -1,4 +1,4 @@
-# CFD: input（P4）
+# CFD: input
 
 job は params の差分だけ（`plan.md`「DRY」）。
 
@@ -21,18 +21,18 @@ job は params の差分だけ（`plan.md`「DRY」）。
 | 無次元数・δ_T 目安・拡散数 | `uv run python scripts/cfd_thermal.py numbers --rho --cp --k --mu --U --L --beta --dT --dsigma_dT --Lf --dx --dt` |
 | 格子水準の h と r | `uv run python scripts/cfd_grid.py --cells N1 N2 N3 --dim 3` |
 | checkMesh の判定 | `checkMesh > log.checkMesh; uv run python scripts/cfd_mesh.py log.checkMesh` |
-- 雛形の `<...>` を埋める。OpenFOAM の functionObject 構文は版（ESI/Foundation）で異なる（要確認）。
+- 雛形の `<...>` を埋める。OpenFOAM の functionObject 構文は version（ESI/Foundation）で異なる（要確認）。
 
-## FLOW-3D の input（**全項目で実ファイル・版のマニュアルと照合する。以下は構成の整理であり、キー名・構文は書かない**）
+## FLOW-3D の input（**全項目で実ファイル・version のマニュアルと照合する。以下は構成の整理であり、キー名・構文は書かない**）
 | 区分 | 決めること | 備考 / 実ファイルで確認（TODO） |
 |---|---|---|
 | prepin | 入力ファイルの名前・編集手段（GUI で作って prepin を保存 / 手編集 / 生成スクリプト） | TODO: ファイル名の規約。生成スクリプトで作る |
-| メッシュブロック | ブロック数・範囲・セルサイズ・ブロック間の格子比 | 熱源・溶融池域を細かく。セルの縦横比を大きくしない（TODO: 推奨値は版のマニュアル） |
+| メッシュブロック | ブロック数・範囲・セルサイズ・ブロック間の格子比 | 熱源・溶融池域を細かく。セルの縦横比を大きくしない（TODO: 推奨値は version のマニュアル） |
 | FAVOR | 形状（STL 等）の取り込みと格子への当てはめ（セル内の開口率・体積率で表す方式） | 形状はセルサイズに対して解像されているか FAVOR 表示で確認 |
 | 自由表面 | VOF / TruVOF による界面追跡の有無 | 溶融池・キーホールで必須 |
 | 物理モデル | 熱伝達（エネルギー方程式）、共役伝熱（固体）、凝固/融解、表面張力と Marangoni、蒸発・反跳圧、放射、重力・浮力、粘性/乱流 | 各モデルの有効化の手順・入力項目は TODO |
-| 熱源 | レーザー/入熱の分布・出力・ビーム半径・吸収率・走査経路 | 入力方式（組込モデルか入熱 user 関数か）は TODO。吸収率は P2 で出典 |
-| 物性 | 流体物性（温度依存表）、固相線・液相線・潜熱 | 出典と `properties_ref`。下流の組織計算と同一 |
+| 熱源 | レーザー/入熱の分布・出力・ビーム半径・吸収率・走査経路 | 入力方式（組込モデルか入熱 user 関数か）は TODO。吸収率は system で出典 |
+| 物性 | 流体物性（温度依存表）、固相線・液相線・潜熱 | `system.property_refs` の CSV 行から。CSV（`system.properties_file`）は下流の組織計算と同一 |
 | 境界条件 | 各面（壁・対称・圧力・流出入・温度/熱流束） | |
 | 初期条件 | 初期温度・流体領域・速度 | |
 | 数値設定 | 時間刻みの初期/最小/最大、自動制御の有無、圧力反復の許容値・最大反復数、移流スキーム、陽的/陰的の選択 | TODO: 項目名と既定値。熱的な刻み制約は `check.md` |
@@ -58,4 +58,4 @@ job は params の差分だけ（`plan.md`「DRY」）。
 | 領域 | 上流/下流/側方距離、基板の厚さ・幅（熱が基板で閉じ込められないか） |
 | 初期条件 | 発散しやすい場合は 1 次/粗格子/小さい Δt で初期化 |
 | 閉領域 | 圧力基準（OpenFOAM `pRefCell`）。FLOW-3D は TODO |
-| 版・環境 | コードの版・精度・ライセンスを job.yaml/README に記録（V7） |
+| version・環境 | `system.code.version`（version 依存の入力キー・既定は version を併記）、精度、バックエンド（CPU/GPU ソルバー）、ライセンスを job.yaml/README に記録（V7）。値は `environment.yaml` から |

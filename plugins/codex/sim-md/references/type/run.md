@@ -1,4 +1,4 @@
-# MD: run（P5）
+# MD: run
 
 ## 実行コマンド例
 ```bash
@@ -21,7 +21,7 @@ gmx grompp -f nvt.mdp -c em.gro -r em.gro -p topol.top -o nvt.tpr && gmx mdrun -
 gmx grompp -f npt.mdp -c nvt.gro -t nvt.cpt -p topol.top -o npt.tpr && gmx mdrun -deffnm npt
 ```
 - 時間制限: GROMACS `mdrun -maxh <walltime の 0.95 倍程度>`（終了時に checkpoint を書く）、LAMMPS `timer timeout HH:MM:SS every 1000`（雛形に設定済み。時間は `submit.sh` の walltime に合わせる。打切り後に `write_restart` が走る）。打切りでも正常終了マーカーが出るので、最終ステップが目標に達したかを check で確認。
-- GPU/MPI/OpenMP 構成は run ごとに記録（性能と V7）。GROMACS は `-ntomp` と MPI ランク数の積 = ncpus。
+- バックエンド（CPU/GPU/KOKKOS）・精度・資源の上限は `environment.yaml` から取り、GPU/MPI/OpenMP 構成は run ごとに記録（性能と V7）。バックエンド・並列数で軌跡が分岐するので、同じ exp 内で混在させず、extend/rerun も同じ version・バックエンドで行う。GROMACS は `-ntomp` と MPI ランク数の積 = ncpus。
 
 ## 監視
 - thermo: 温度・圧力・ポテンシャルエネルギー・密度/体積の推移、NaN、`Lost atoms`、`Out of range atoms`、ステップ速度（ns/day）。

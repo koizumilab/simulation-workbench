@@ -1,4 +1,4 @@
-# MD: analyze（P7）
+# MD: analyze
 
 ## QoI 抽出
 - LAMMPS log: `lammps-logfile`/pandas、トラジェクトリ: MDAnalysis, OVITO, MDTraj。GROMACS: `gmx energy`, `gmx msd`, `gmx rdf`。
@@ -17,13 +17,16 @@
 | 応力–ひずみ | 非平衡 MD | ひずみ速度・温度・seed 依存 |
 | 自由エネルギー | TI / FEP（MBAR）/ umbrella（WHAM/MBAR）/ metadynamics | bootstrap、窓数・時間の収束 |
 
+## 記録
+- code name・version・バックエンド・精度・力場ファイルの version（`system`・`environment.yaml`）を報告に書く。比較は同じ構成の job 間のみ。
+
 ## 不確かさ
 - u_stat: ブロック平均 SE または seed 間 SE（大きい方）。
 - u_size: 1/L 外挿・補正量。
 - u_disc: Δt 比較の差（通常小）。
 
 ## 注意
-- 平均化に使う区間は P6 で決めた t0 以降のみ。解析中に t0 を動かして SE を小さくしない。
+- 平均化に使う区間は check で決めた t0 以降のみ。解析中に t0 を動かして SE を小さくしない。
 - 粘度・熱伝導率の Green–Kubo は ACF 積分のプラトー（打切り時間）を図示して根拠にする。プラトーが無ければ報告しない。
 - 比較は差 > 2√(SE_a² + SE_b²)。SE は g 補正または seed 間（大きい方）。
 - 結果表・図は `analysis/` に置き、README へはパスと数値の要点のみ。

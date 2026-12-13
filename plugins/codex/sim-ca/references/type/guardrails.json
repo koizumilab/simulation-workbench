@@ -145,6 +145,23 @@
    "ref": "check.md#v1"
   },
   {
+   "id": "ca.gpu.memory_fit",
+   "gate": "input",
+   "severity": "error",
+   "scope": "job",
+   "summary": "GPU: 領域セル数 × セルあたりバイト（V0.bytes_per_cell）が 1 GPU のメモリ以下（environment.yaml hardware.gpu.memory_gb。値が無ければ判定不能）",
+   "check": {
+    "script": "ca_guard.py",
+    "args": [
+     "memfit",
+     "{job_dir}",
+     "--workspace",
+     "{workspace}"
+    ]
+   },
+   "ref": "run.md#ビルド・バックエンド"
+  },
+  {
    "id": "ca.thermal.melt_pool_match",
    "gate": "check",
    "severity": "warn",

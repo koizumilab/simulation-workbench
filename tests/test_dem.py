@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import ROOT, run_type_script  # noqa: E402
+from helpers import ROOT, read_text, run_type_script  # noqa: E402
 
 FX = os.path.join(ROOT, "tests", "fixtures", "dem")
 
@@ -344,21 +344,21 @@ verification:
         out = os.path.join(d, "thermo.csv")
         r = run("dem_check.py", d, "--dt-rayleigh", "1e-4", "--ke-col", "KinEng", "--e-ref", "1", "--export-csv", out)
         self.assertEqual(r.returncode, 0, r.stderr)
-        rows = open(out).read().splitlines()
+        rows = read_text(out).splitlines()
         self.assertEqual(rows[0].split(",")[-1], "ke_ratio")
         self.assertAlmostEqual(float(rows[-1].split(",")[-1]), 3e-5)
         pk = os.path.join(d, "packing.csv")
         run("dem_packing.py", os.path.join(FX, "dump.packing"), "--frame", "0", "--csv", pk)
-        hdr, vals = open(pk).read().splitlines()
+        hdr, vals = read_text(pk).splitlines()
         self.assertIn("phi", hdr.split(","))
         self.assertAlmostEqual(float(vals.split(",")[hdr.split(",").index("phi")]), math.pi / 6, places=4)
         ic = os.path.join(d, "inertial.csv")
         run("dem_numbers.py", "inertial", "--rate", "10", "--d", "1e-3", "--rho", "2500", "--p", "1e4", "--csv", ic)
-        self.assertAlmostEqual(float(open(ic).read().splitlines()[1].split(",")[1]), 5e-3)
+        self.assertAlmostEqual(float(read_text(ic).splitlines()[1].split(",")[1]), 5e-3)
         qc = os.path.join(d, "qoi.csv")
         run("dem_triaxial.py", os.path.join(FX, "triaxial.csv"), "--eps", "eps_a", "--s1", "sigma_1", "--s3", "sigma_3",
             "--epsv", "eps_v", "--smooth", "1", "--out-csv", qc)
-        self.assertIn("peak_friction_angle", open(qc).read().splitlines()[0])
+        self.assertIn("peak_friction_angle", read_text(qc).splitlines()[0])
 
     def test_guardrails_json_consistent(self):
         with open(os.path.join(ROOT, "types", "dem", "guardrails.json")) as f:
@@ -390,7 +390,7 @@ class SchemaTest(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
         import simcheck as sc
         schema = sc.load_schema(os.path.join(ROOT, "types", "dem", "schema.json"))
-        ok = {"code": {"name": "lammps"}, "contact_model": "hertz-mindlin", "particles": {"shape": "sphere", "rmin": 1e-3}}
+        ok = {"code": {"name": "lammps", "version": "unknown"}, "contact_model": "hertz-mindlin", "particles": {"shape": "sphere", "rmin": 1e-3}}
         self.assertEqual(sc.validate_schema(ok, schema["system"]), [])
         bad = dict(ok, code={"name": "foo"})
         self.assertTrue(sc.validate_schema(bad, schema["system"]))

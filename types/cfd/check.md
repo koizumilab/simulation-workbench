@@ -1,9 +1,9 @@
-# CFD: check（P6）— 検証手法
+# CFD: check— 検証手法
 
 自動化: `scripts/cfd_check.py`（V0/V1）、`cfd_steady.py`（V1 モニタ定常）、`cfd_grid.py`＋`simwb.py gci`（V2）、`cfd_mesh.py`（V2 格子品質・V5 y+）、`cfd_extract.py`＋`simwb.py blockavg`（V3）、`cfd_strouhal.py`（V3 St）、`cfd_balance.py --kind mass|energy`（V5）、`cfd_thermal.py`（熱）、`cfd_guard.py`（`guardrails.json` のゲート規則）。
 - 全スクリプトは simcheck 規約: stdout は job.yaml に貼れる `verification:` YAML（fail 時は `failure:` ブロック）、exit 0=fail なし / 1=fail / 2=入力不正。判定は結果確認時に逐次実行（ジョブには入れない）。
 - 閾値は `references/type/thresholds.json` のキー（`V1.residual_decline_min` など）。上書き: `--threshold KEY=VALUE` > metadata.yaml `verification.thresholds` > 既定。evidence に使った閾値と由来が出る。
-- `cfd_check.py` の FLOW-3D は `--code flow3d --log <メッセージファイル> [--pattern KEY=REGEX]`。パターンの既定は `cfd_patterns.py`（**全て要確認・未設定の項目は unknown**）。
+- `cfd_check.py` の FLOW-3D は `--code flow3d --log <メッセージファイル> [--pattern KEY=REGEX]`。パターンの既定は `cfd_patterns.py`（**全て要確認・未設定の項目は unknown**）。ログ文言・ファイル名は FLOW-3D の version 依存。実ログで確認したパターンには version を併記して登録する。
 
 ## V0 正常終了
 ```bash
@@ -11,7 +11,7 @@ uv run python scripts/cfd_check.py jobs/<job>/runs/<n>     # log.* / *.log を�
 ```
 - OpenFOAM: log 末尾 `End`（その後に `Finalising parallel run` が続くことがある）、`--> FOAM FATAL ERROR` / `--> FOAM FATAL IO ERROR`、`Floating point exception`（sigFpe 有効時の FPE。`sigFpe : Enabling floating point exception trapping` は起動時の通知で**エラーではない**）、`Segmentation fault`、Open MPI の `MPI_ABORT was invoked` / `mpirun detected that one or more processes exited with non-zero status`。
 - FLOW-3D: **要確認**。V0 は (1) 正常終了マーカー（`complete` パターン）、(2) 致命エラー（`fatal`）、(3) NaN/Inf（`nan`）。`complete` が未設定なら V0 は `unknown`（pass にしない）。TODO: 実ログで正常終了時に出る行・異常終了時の行・ライセンス失敗の文面を確認し、`cfd_patterns.py` か `--patterns-file` に登録。
-- Fluent: `Error:`, `Divergence detected in AMG solver: <変数>`, `floating point exception`。終了マーカーは版・journal 依存のため V0 は「エラーなし＋要求反復/時刻到達」で判断（要確認）。
+- Fluent: `Error:`, `Divergence detected in AMG solver: <変数>`, `floating point exception`。終了マーカーは version・journal 依存のため V0 は「エラーなし＋要求反復/時刻到達」で判断（要確認）。
 - walltime 切れ: PBS の Exit_status と stderr（`pbs.md`）。ログが `End` なしで途切れていれば途中終了。
 - endTime（定常は最大反復）に到達、最終時刻ディレクトリの存在、`reconstructPar` 完了、出力（postProcessing の `.dat`）が末尾まで書かれている。
 
@@ -118,7 +118,7 @@ uv run python scripts/cfd_strouhal.py <coefficient.dat> --col Cl --L <L> --U <U>
 | V3 | 溶融池が準定常に達した後の寸法の時間変動（`cfd_steady.py`）。乱流（RANS/LES）を使う場合のみ時間平均の SE |
 | V5 | **エネルギー収支: 入熱（ηP）= 蓄熱（顕熱 + 潜熱）+ 放熱（対流・放射）+ 蒸発損失（+ 基板への伝導が領域外に出る分）**。`cfd_balance.py --kind energy`（閾値 `V5.energy_balance_rel`）。FLOW-3D の収支ログ項目は TODO（実ファイルで確認）。温度が物理範囲内（固相線以下で凝固、沸点を大きく超えない） |
 | V6 | ベンチマーク（下）、実験の溶融池断面寸法・熱電対 |
-| V7 | 並列数・版で最高温度・溶融池寸法が許容内で一致 |
+| V7 | 並列数・version・バックエンド（CPU/GPU）で最高温度・溶融池寸法が許容内で一致 |
 ### ベンチマーク（文献値は原典で確認してから使う）
 - **差温キャビティの自然対流**（de Vahl Davis 1983, Int. J. Numer. Methods Fluids 3, 249）: 正方形、Pr=0.71、Ra=10³–10⁶。平均 Nu の参照: 1.118 (10³), 2.243 (10⁴), 4.519 (10⁵), 8.800 (10⁶)。最大速度などは原典で確認。
 - **Stefan 問題（1 相融解、Neumann 解）**: 初期 T_m の半無限固体、壁を T_w>T_m に固定。界面位置 `s(t) = 2λ√(αt)`（α は液相）、`λ e^{λ²} erf(λ) = Ste/√π`、`Ste = cp(T_w−T_m)/L_f`。潜熱・界面位置の検証。
@@ -126,7 +126,7 @@ uv run python scripts/cfd_strouhal.py <coefficient.dat> --col Cl --L <L> --U <U>
 
 ## V7 再現性
 - 並列分割数の違いによる差（反復法の収束許容差内）。非定常乱流は軌道が分岐するので平均量で比較（統計誤差の範囲内か）。
-- 同じ入力で再実行（定常は許容差内で一致）。コード版・コンパイラ・MPI 版を job.yaml に記録（`foamVersion`/`WM_PROJECT_VERSION`、Fluent の版）。
+- 同じ入力で再実行（定常は許容差内で一致）。コードの version（`system.code.version`）・コンパイラ・MPI の version を job.yaml に記録（`WM_PROJECT_VERSION`、Fluent の release、FLOW-3D の solver version）。GPU ソルバーと CPU ソルバーの差は結果に出得る（要確認）。
 
 ## 失敗パターン（failure の分類。層と action の定義は `core/references/failures.md`）
 | 症状 | 原因 | category / subcategory | action | 対処 |

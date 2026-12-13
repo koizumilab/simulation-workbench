@@ -5,7 +5,8 @@
       [--exclude 0] [--min-cells 1] [--drop-border [xyz]] [--equiaxed-ar 2.0] [--check] [--json]
 複数 FILE（seed 違い・水準違い）は各ファイルの値に加え、平均径の平均 ± 95% 区間を出す（V3）。
 --check: 閾値 V2.min_cells_per_diameter / V3.rel_se_max / V4.grains_min を判定し、満たさなければ exit 1。
-粒 ID の出力形式（ExaCA の VTK/CSV の列・順序）は要確認。ここでは単純なテキスト配列のみ読む（変換は利用者側）。
+ここでは単純なテキスト配列のみ読む（変換は利用者側）。ExaCA 2.1.0 の GrainID（README）: 正の整数＝基板/粉末層のエピタキシャル粒、LayerID は未溶融セル -1、VTK は GrainID・LayerID を最低限含む。
+核生成粒の ID の符号・方位との対応（基板ファイル経由）・VTK/CSV の列順は公式 README で未確認（要確認）。既定 --exclude 0 の意味（未凝固/基板）も要確認。
 等価径: 2D 2√(A/π)、3D (6V/π)^(1/3)。アスペクト比: セル共分散の固有値比の平方根（回転不変）。
 equiaxed_fraction はセル数重みで AR < --equiaxed-ar の粒が占める割合（定義は経験則。値は QoI 定義として記録）。
 """

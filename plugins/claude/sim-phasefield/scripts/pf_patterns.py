@@ -1,7 +1,7 @@
 """pf_check.py が使うログ文言パターンの既定（コード別）。標準ライブラリのみ。
 
 パターンはコードではなくデータ。上書きは `pf_check.py --patterns FILE.json`（FILE は下のキーを持つ JSON。
-`rules` は丸ごと置換、`rules_extra` は追加）。コード版でログ文言が変わったときもここ/JSON だけ直す。
+`rules` は丸ごと置換、`rules_extra` は追加）。コードの version でログ文言が変わったときもここ/JSON だけ直す。
 
 キー:
   finished  : 正常終了マーカーの正規表現のリスト（1 つでも一致で終了とみなす。空 = 未設定）

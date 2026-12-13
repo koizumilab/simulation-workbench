@@ -13,6 +13,11 @@ simulation-workbench（sim-* プラグイン）の規約で運用する。詳細
 - agent は作業ごとに適したツール（種別スクリプト・`simwb.py`・解析ライブラリ・サブエージェント）を使い分け、既存スクリプトで足りる処理を自前実装しない。実行は `uv run`。
 - 判断は README の判断ログに残す。
 
+## hook
+- hook（`pbs_guard.py`）はプラグインに同梱せず、setup が `.simwb/hooks/` に配置し、{{#claude}}`.claude/settings.json`{{/claude}}{{#codex}}`.codex/hooks.json`{{/codex}} の PreToolUse から呼ぶ（`simsetup.py hooks`）。
+- プラグインを更新したら `uv run python <plugin>/scripts/simsetup.py hooks --workspace . --platform <p> --apply` で再配置する（配置済み version は `.simwb/hooks/VERSION`）。外すときは `--remove`。
+{{#codex}}- Codex は `/hooks` で新規・変更された hook を review・trust するまで実行されない。再配置のたびに再 review。
+{{/codex}}
 `route-experiment` がルーター、記録は `record-experiment`。
 
 ## このワークスペース固有の設定

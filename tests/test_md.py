@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import ROOT, run_type_script  # noqa: E402
+from helpers import ROOT, load_json, read_text, run_type_script, write_text  # noqa: E402
 
 FIX = os.path.join(ROOT, "tests", "fixtures", "md")
 SIMWB = os.path.join(ROOT, "core", "scripts", "simwb.py")
@@ -188,16 +188,16 @@ class CheckTest(unittest.TestCase):
 
 class ThresholdsSchemaTest(unittest.TestCase):
     def test_files(self):
-        th = json.load(open(os.path.join(ROOT, "types", "md", "thresholds.json")))
+        th = load_json(os.path.join(ROOT, "types", "md", "thresholds.json"))
         keys = [k for k in th if not k.startswith("_")]
         self.assertTrue(keys)
         for k in keys:
             self.assertRegex(k, r"^V[0-7]\.[a-z0-9_]+$")
             self.assertTrue(th[k].get("source"), k)
-        sch = json.load(open(os.path.join(ROOT, "types", "md", "schema.json")))
+        sch = load_json(os.path.join(ROOT, "types", "md", "schema.json"))
         sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
         import simcheck
-        ok = {"forcefield": {"name": "OPLS-AA"}, "code": {"name": "LAMMPS"}, "ensemble": "NPT",
+        ok = {"forcefield": {"name": "OPLS-AA"}, "code": {"name": "LAMMPS", "version": "unknown"}, "ensemble": "NPT",
               "electrostatics": None, "composition": {"natoms": 1000}}
         self.assertEqual(simcheck.validate_schema(ok, sch["system"]), [])
         self.assertTrue(simcheck.validate_schema({"code": {"name": "LAMMPS"}}, sch["system"]))          # forcefield 欠落
@@ -442,8 +442,8 @@ class GuardTest(unittest.TestCase):
 
 class GuardrailsDefTest(unittest.TestCase):
     def test_definitions(self):
-        g = json.load(open(os.path.join(ROOT, "types", "md", "guardrails.json")))
-        th = json.load(open(os.path.join(ROOT, "types", "md", "thresholds.json")))
+        g = load_json(os.path.join(ROOT, "types", "md", "guardrails.json"))
+        th = load_json(os.path.join(ROOT, "types", "md", "thresholds.json"))
         ids = [r["id"] for r in g["rules"]]
         self.assertEqual(len(ids), len(set(ids)))
         subs = {"ff-provenance", "ff-range", "pair-coverage", "element-map", "topology", "net-charge", "h-timestep", "berendsen",
@@ -480,7 +480,7 @@ class ExtractTest(unittest.TestCase):
             out = os.path.join(d, "t.csv")
             r = run("md_extract.py", os.path.join(FIX, "lammps_ok", "log.lammps"), "-o", out, "--cols", "Step,Temp")
             self.assertEqual(r.returncode, 0, r.stderr)
-            lines = open(out).read().split()
+            lines = read_text(out).split()
             self.assertEqual(lines[0], "Step,Temp")
             self.assertEqual(len(lines), 4)
             r = run("md_extract.py", os.path.join(FIX, "energy.xvg"))
@@ -493,7 +493,7 @@ class ExtractTest(unittest.TestCase):
             r = subprocess.run([sys.executable, SIMWB, "concat", out, os.path.join(FIX, "run1.csv"), os.path.join(FIX, "run2.csv")],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            rows = open(out).read().split()[1:]
+            rows = read_text(out).split()[1:]
             self.assertEqual([x.split(",")[0] for x in rows], ["0", "100", "200", "300", "400"])
             self.assertEqual(rows[2], "200,299.5")
 

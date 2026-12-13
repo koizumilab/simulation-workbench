@@ -1,9 +1,9 @@
 ---
 name: run-jobs
-description: DFT（第一原理計算）シミュレーションの job を OpenPBS（qsub）で投入し、状態を監視し、job.yaml の runs[] に記録する（P5）。投入、依存ジョブ・配列ジョブ、再投入（fix/extend/restart）、qstat での確認、walltime 切れへの対応に使う。
+description: DFT（第一原理計算）シミュレーションの job を OpenPBS（qsub）で投入し、状態を監視し、job.yaml の runs[] に記録する（run）。投入、依存ジョブ・配列ジョブ、再投入（fix/extend/restart）、qstat での確認、walltime 切れへの対応に使う。
 ---
 
-# run-jobs（P5）
+# run-jobs（run）
 
 > 相対パスはこの SKILL.md のあるディレクトリ基準。コマンド実行時は絶対パスに直す。
 

@@ -14,13 +14,13 @@
 - 合金成分の違い（溶質分配・状態図の傾き）は界面応答関数の係数に入る。係数の出典・適用温度範囲を記録。
 
 ## 3. 多重の溶融・再溶融
-- 多パス・多層では同一点が複数回溶融する。`ca_thermal.py convert` は点ごとの溶融-凝固サイクル数を報告（`--cycle first|last`）。採用サイクル、前の組織を基板として引き継ぐか（エピタキシャル成長）を `thermal_transfer.json: remelt` に記録（`ca.thermal.remelt_policy`）。「最後の凝固だけ」で良いかは再溶融深さと基板引き継ぎの扱い次第（ExaCA の多層入力の仕様は要確認）。
+- 多パス・多層では同一点が複数回溶融する。`ca_thermal.py convert` は点ごとの溶融-凝固サイクル数を報告（`--cycle first|last`）。採用サイクル、前の組織を基板として引き継ぐか（エピタキシャル成長）を `thermal_transfer.json: remelt` に記録（`ca.thermal.remelt_policy`）。「最後の凝固だけ」で良いかは再溶融深さと基板引き継ぎの扱い次第（ExaCA 2.1.0 の多層入力: `TemperatureFiles` に層ごとのファイルを並べ、`NumberOfLayers` より短ければ繰り返す。上面が層オフセットを含むなら `LayerOffset` を 0。version 依存。再溶融点の採用サイクルの扱いは要確認）。
 - **対象外**: 固相変態・再結晶・粒成長・析出・熱履歴による再加熱での組織変化は CA/PF（凝固）の対象外。結論に明記（`ca.thermal.solid_state_scope`）。
 
 ## 4. G・R・冷却速度の定義と算出
 - **G**: 液相線通過時（または液相線等温面上）の温度勾配の大きさ [K/m]。**R**: 凝固前面速度 [m/s] = 冷却速度 / G（冷却速度 = −dT/dt の液相線通過時の値 [K/s]）。**G·R** = 冷却速度、**G/R** と **G·R** が組織マップ（CET、セル/デンドライト間隔）の入力。
 - 算出位置を揃える（液相線等温面上。固相線や温度ピーク位置と混ぜない）。数値微分の誤差: 熱メッシュ・Δt_out に依存。G は空間差分（メッシュ幅 ≳ 複数点）、cr は時間差分（Δt_out）。複数点の中央差分と片側差分の差を見て不確かさとする。
-- 単位: ExaCA 入力の R が「速度」か「冷却速度」か版で確認（要確認）。取り違えると G·R が桁でずれる。`ca_thermal.py rates` で G, R, G·R, G/R, Hunt CET 判定。
+- 単位: ExaCA 2.1.0 の温度ファイルは速度 R ではなく液相線での冷却速度 `cr` を持つ（version 依存。cr の単位は公式未記載・要確認、tm/tl は秒）。取り違えると G·R が桁でずれる。`ca_thermal.py rates` で G, R, G·R, G/R, Hunt CET 判定。
 - 純粋計算関数は `simthermal.py`（lib/thermal。`gradient_rate`, `crossings`, `cooling_rate_at`, `hunt_g_crit`）。
 
 ## 5. 流れの影響
@@ -28,7 +28,7 @@
 - 熱履歴だけを渡す場合、CA は熱解析の溶融池形状に従う。形状が流れで決まる系は熱解析側の検証（実験断面との比較）が前提。
 
 ## 6. 座標系・単位・時間原点・領域切り出し
-- 座標の原点・向き（x/y/z と走査方向・造形方向の対応）、長さ・時間の単位（FLOW-3D 出力と ExaCA 入力の単位、要確認）、時間原点（熱解析の t=0 と CA のレイヤー開始時刻）を `thermal_transfer.json: frame` に記録（`ca.thermal.frame`）。
+- 座標の原点・向き（x/y/z と走査方向・造形方向の対応）、長さ・時間の単位（ExaCA 2.1.0 の温度ファイルは座標 [m]・時刻 [s]。FLOW-3D 出力の単位は要確認）、時間原点（熱解析の t=0 と CA のレイヤー開始時刻）を `thermal_transfer.json: frame` に記録（`ca.thermal.frame`）。
 - 領域切り出し: CA 領域は熱解析領域の部分。切り出し範囲と境界（周期/自由）の扱い、境界近傍の不連続を `crop` に記録。切り出し境界が溶融池に近いと V4 で影響。
 
 ## 7. 検証
@@ -40,3 +40,10 @@
 ## 8. 記録
 - 上流 exp/job の成果物はコピーせず `design.depends_on` ＋ `thermal_transfer.json: source`（上流 exp id・パス・sha256）で参照（`ca.thermal.provenance`。ハッシュは `ca_thermal.py sha256 FILE`）。
 - 変換パラメータ（補間法・Δt_out・切り出し範囲・`--tliq/--tsol/--cycle`）は `thermal_transfer.json` に記録し、job には params の差分だけ持たせる。
+
+## 9. ExaCA 温度ファイル形式（ExaCA 2.1.0。version 依存、`system.code.version` と一致させる）
+- CSV: 1 行目 `x,y,z,tm,tl,cr`、以降 6 値のカンマ区切り。x,y,z=セル座標 [m]、tm=液相線を上回った時刻、tl=下回った時刻、cr=液相線での瞬時冷却速度。倍精度推奨。
+- 複数回溶融する点は複数行（行順不問、ヘッダが先頭）。最大 z を平坦な上面とみなし、複数ファイルでは一致させる。
+- 代替 `.catemp`: ヘッダ・区切りなし、リトルエンディアン倍精度の x,y,z,tm,tl,cr の連続。
+- 並進・鏡映の走査パターン: `TranslationCount`, `SpatialOffset`, `TemporalOffset`, `OffsetDirection`, `AlternatingDirection`。
+- 要確認: cr の単位（K/s と想定、公式未記載）、座標原点と CA 領域の対応、cr の符号。

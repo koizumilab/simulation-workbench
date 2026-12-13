@@ -87,32 +87,32 @@
   "V5.volume_per_atom_min": {
     "value": 4.0,
     "unit": "A^3/atom",
-    "source": "経験則・要確認（桁の妥当性。高圧水素等は下回り得る）"
+    "source": "経験則（出典なし。実データで較正する）（桁の妥当性。高圧水素等は下回り得る）"
   },
   "V5.volume_per_atom_max": {
     "value": 150.0,
     "unit": "A^3/atom",
-    "source": "経験則・要確認（桁の妥当性。真空を含むスラブ・分子は対象外）"
+    "source": "経験則（出典なし。実データで較正する）（桁の妥当性。真空を含むスラブ・分子は対象外）"
   },
   "V5.formation_energy_min": {
     "value": -5.0,
     "unit": "eV/atom",
-    "source": "経験則・要確認（桁の妥当性。典型的な化合物の形成エネルギーは数 eV/atom 以内）"
+    "source": "経験則（出典なし。実データで較正する）（桁の妥当性。典型的な化合物の形成エネルギーは数 eV/atom 以内）"
   },
   "V5.formation_energy_max": {
     "value": 1.5,
     "unit": "eV/atom",
-    "source": "経験則・要確認（準安定相でも通常 1 eV/atom 程度まで）"
+    "source": "経験則（出典なし。実データで較正する）（準安定相でも通常 1 eV/atom 程度まで）"
   },
   "V5.lattice_constant_min": {
     "value": 1.5,
     "unit": "A",
-    "source": "経験則・要確認（桁の妥当性）"
+    "source": "経験則（出典なし。実データで較正する）（桁の妥当性）"
   },
   "V5.lattice_constant_max": {
     "value": 30.0,
     "unit": "A",
-    "source": "経験則・要確認（桁の妥当性。スーパーセルは対象外）"
+    "source": "経験則（出典なし。実データで較正する）（桁の妥当性。スーパーセルは対象外）"
   },
   "V5.electron_count_tol": {
     "value": 0.001,
@@ -147,12 +147,12 @@
   "V5.eos_bprime_min": {
     "value": 2.0,
     "unit": "",
-    "source": "経験則・要確認（固体の B0' の典型範囲）"
+    "source": "経験則（出典なし。実データで較正する）（固体の B0' の典型範囲）"
   },
   "V5.eos_bprime_max": {
     "value": 8.0,
     "unit": "",
-    "source": "経験則・要確認"
+    "source": "経験則（出典なし。実データで較正する）"
   },
   "V5.eos_rms_max": {
     "value": 0.001,

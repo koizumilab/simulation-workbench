@@ -5,8 +5,8 @@ job ごとの差分は job.yaml `params` のみ（下表の `[vary]` 列）。pr
 
 | 区分 | 項目 | 値 | prepin のキー名（要確認） | 単位 | [vary] |
 |---|---|---|---|---|---|
-| 版 | FLOW-3D 版 / 精度（単精度・倍精度） | | TODO | | |
-| 版 | prepin ファイルのハッシュ | | — | | |
+| version | FLOW-3D version（solver・モデル）/ 精度・バックエンド（CPU/GPU）（単精度・倍精度） | | TODO | | |
+| version | prepin ファイルのハッシュ | | — | | |
 | 格子 | メッシュブロック数・各ブロックの範囲・セル数 | | TODO | m, - | mesh_size |
 | 格子 | 代表セルサイズ Δx（熱源/溶融池域） | | TODO | m | mesh_size |
 | 格子 | 隣接ブロックの格子比・セル縦横比 | | TODO | - | |

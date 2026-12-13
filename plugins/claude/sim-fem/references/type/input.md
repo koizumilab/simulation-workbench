@@ -1,4 +1,4 @@
-# FEM: input（P4）
+# FEM: input
 
 ## 構成
 - Abaqus: `.inp`（*Node/*Element/*Material/*Step/*Boundary/*Output）。CalculiX 同形式。
@@ -11,7 +11,7 @@
 | `mesh_conv.geo` | Gmsh: 穴あき板 1/4 モデル。`-setnumber h <値>` でメッシュ水準を掃引（`hr` で穴周り細分化比）。物理グループ名が境界条件名になる |
 | `abaqus_static.inp` / `abaqus_explicit.inp` | Abaqus 陰解法（静的）/ 陽解法（準静的）の骨格。エネルギー・反力出力要求を含む |
 | `calculix_static.inp` | CalculiX 静的解析の骨格 |
-| `moose_static.i` | MOOSE 線形弾性（反力・最大 von Mises を CSV 出力）。ブロック名は版依存（要確認） |
+| `moose_static.i` | MOOSE 線形弾性（反力・最大 von Mises を CSV 出力）。ブロック名は MOOSE の version 依存（要確認） |
 
 - メッシュ生成例: `gmsh templates/type/mesh_conv.geo -2 -setnumber h 1.0 -order 2 -format msh2 -o mesh_h1.0.msh`（`msh2` 形式は MOOSE の FileMeshGenerator・meshio 等で広く読める。使用ソフトの対応形式を確認）。Abaqus/CalculiX へは Gmsh の `-format inp` 出力または変換器を使うが、セット名の引き継ぎは要確認。
 - メッシュ収束の job 群: メッシュファイル名と `h`/要素数を job.yaml `params` に記録し、`uv run python scripts/fem_mesh_h.py` で h を算出。

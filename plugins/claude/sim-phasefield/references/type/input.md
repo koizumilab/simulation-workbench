@@ -1,9 +1,10 @@
-# Phase Field: input（P4）
+# Phase Field: input
 
 ## 構成
-- MICRESS: driving file `.dri`（下記「MICRESS」節）。MOOSE: `.i`（Mesh/Variables/ICs/Kernels/Materials/BCs/Executioner/Postprocessors/Outputs/Adaptivity）。PRISMS-PF: `parameters.prm` + `equations.cc`。自作コード: パラメータファイル + コード版（git hash）。
+コード・version・バックエンド・資源の上限は `environment.yaml` と `setup.md` から取る。version は `system.code.version` に記録し、version 依存の入力キー・既定は version を併記する。
+- MICRESS: driving file `.dri`（下記「MICRESS」節）。MOOSE: `.i`（Mesh/Variables/ICs/Kernels/Materials/BCs/Executioner/Postprocessors/Outputs/Adaptivity）。PRISMS-PF: `parameters.prm` + `equations.cc`。自作コード: パラメータファイル + コードの version（git hash）。
 - 雛形（プラグインルート基準）: `templates/type/micress/dri_checklist.md`（.dri の記録チェックリスト。基準 .dri は 1 つ）、 `templates/type/moose_allen_cahn.i`（円粒子の収縮・V6 用）、`templates/type/moose_cahn_hilliard.i`（スピノーダル分解・総組成保存）、`templates/type/pfhub_benchmark.md`（PFHub 実施手順）。どちらも Postprocessor で `total_F`・総組成・φ の min/max を CSV 出力（`scripts/pf_check.py` の既定列名）。
-- MOOSE の Kernel/Material 名は版で変わる（例: `DerivativeParsedMaterial` の `function/args/f_name` → `expression/coupled_variables/property_name`）。雛形は新名称。使う版で `--check-input` を通して確認（要確認事項）。
+- MOOSE の Kernel/Material 名は MOOSE の version で変わる（version 依存）（例: `DerivativeParsedMaterial` の `function/args/f_name` → `expression/coupled_variables/property_name`）。雛形は新名称。使う version で `--check-input` を通して確認（要確認事項）。
 - 物理パラメータ → 数値パラメータの換算結果（`pf_params.py` の出力）を `analysis/` か job の README に残す。
 
 ## 換算（二重井戸）
@@ -35,7 +36,7 @@
 | job 間差分 | vary と seed 以外の差なし（`diff` で確認） |
 
 ## MICRESS（.dri）
-**注意**: キーワード・節名・ファイル拡張子は版で異なり、ここでは確証のあるもののみ書く。**要確認**は実 .dri・マニュアルで埋める（`templates/type/micress/dri_checklist.md` の「.dri キーワード/節」欄）。
+**注意**: キーワード・節名・ファイル拡張子は MICRESS の version で異なり（version 依存）、ここでは確証のあるもののみ書く。**要確認**は実 .dri・マニュアルで埋める（`templates/type/micress/dri_checklist.md` の「.dri キーワード/節」欄）。
 
 ### 運用（DRY）
 - 基準 .dri を 1 つ置き、vary の箇所だけを差し替えて job の .dri を生成する（生成スクリプト等。差し替え箇所は base.dri 内のコメントで明示）。job の `params`（dx, interface_width_cells, dt, cooling_rate, temperature_gradient, composition, nucleation 系, seed）が生成の入力。`diff base.dri jobs/<job>/*.dri` が vary と seed 以外でゼロ。
@@ -53,8 +54,8 @@
 | 核生成 | 方式、核密度・過冷度分布、seed、初期核サイズ | V3（seed）, 感度 |
 | 温度場 | 一定 / 勾配+冷却速度 / 外部温度場の読込 | 下記「熱履歴からの組織予測」 |
 | 出力 | 表形式出力（相分率・温度・時刻）、場、ログ詳細度 | V5, V1 |
-- **数値界面幅は格子点数で指定**する（物理幅ではない）。物理界面エネルギー・モビリティとの関係は版・設定（薄界面補正の有無）で変わるため、採用値と根拠を記録し V2 で収束を確認する。点数の推奨値はマニュアルで確認（要確認。`V2.interface_cells_min` は経験則）。
-- 線形化状態図: 温度・組成が**線形化の有効範囲に収まる**ことを P4 で確認（`pf_scheil.py` で TL・fs の計算に同じ ml, k を使い、DB の状態図計算と比較）。TQ 連携: DB の元素・相名が .dri と一致、Thermo-Calc ライセンス取得可。
+- **数値界面幅は格子点数で指定**する（物理幅ではない）。物理界面エネルギー・モビリティとの関係は version・設定（薄界面補正の有無）で変わるため、採用値と根拠を記録し V2 で収束を確認する。点数の推奨値はマニュアルで確認（要確認。`V2.interface_cells_min` は経験則）。
+- 線形化状態図: 温度・組成が**線形化の有効範囲に収まる**ことを input で確認（`pf_scheil.py` で TL・fs の計算に同じ ml, k を使い、DB の状態図計算と比較）。TQ 連携: DB の元素・相名が .dri と一致、Thermo-Calc ライセンス取得可。
 - 核生成: 方式・分布の仕様を .dri から転記。実験の核密度・過冷度の出典を書く。
 
 ### 熱履歴からの組織予測（外部温度場を MICRESS に渡す場合の注意）
@@ -62,7 +63,7 @@
 - **補間と格子比**: 熱解析（FLOW-3D 等）の格子は MICRESS の格子より桁で粗いのが普通。空間・時間補間の方式（線形等）と、熱格子/MICRESS 格子の比を記録し、補間で温度勾配・冷却速度がなまらないか（熱格子 1 セル内で G が一定とみなす）を確認。
 - **熱力学データの整合**: 熱解析の物性（液相線・固相線・潜熱・比熱）と MICRESS の線形化状態図/TQ が食い違うと、凝固開始・終了温度が一致しない。両者の液相線・固相線・潜熱を並べて記録し、差を許容と比較（食い違うなら熱解析側か線形化を合わせる）。
 - **過冷**: 熱モデルが平衡（液相線で凝固開始）を仮定していると、MICRESS の核生成過冷・成長過冷と二重/不整合になる。熱モデルが過冷を含むか、MICRESS 側で核生成過冷度をどう与えるかを明記。
-- **凍結温度近似との使い分け**: 領域が小さく G・冷却速度が領域内で一定とみなせる（熱格子 1 セル程度、凝固範囲内で G・R がほぼ一定）なら、一定 G と冷却速度を与える簡易な方式で足りる。G・R が空間・時間で大きく変わる（溶融池・局所凝固速度が変わる）場合は外部温度場。適用条件を P3 で判断し記録。
+- **凍結温度近似との使い分け**: 領域が小さく G・冷却速度が領域内で一定とみなせる（熱格子 1 セル程度、凝固範囲内で G・R がほぼ一定）なら、一定 G と冷却速度を与える簡易な方式で足りる。G・R が空間・時間で大きく変わる（溶融池・局所凝固速度が変わる）場合は外部温度場。適用条件を design で判断し記録。
 - **領域切り出しと境界**: 熱解析全体のうち MICRESS で解く部分領域（位置・サイズ）と、その境界条件（周期/対称/ゼロフラックス）を記録。部分領域が代表性を持つか（凝固速度・G の変化範囲を含むか）。
 - **液相流動なし**: MICRESS（拡散のみの設定）は対流を含まない。熱解析が流動を含む場合、溶質輸送・温度場の差が組織に影響する。影響が大きい系（溶融池・Marangoni 流れ）では適用範囲を限定して明記。
 - **上流 exp の成果物**: 熱解析 exp の温度場ファイルは `design.depends_on`（exp id）＋パス＋sha256 で参照。単位・座標軸の向き・時間原点を記録。

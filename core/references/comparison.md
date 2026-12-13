@@ -1,9 +1,9 @@
-# 比較と解析（P7、全種別共通）
+# 比較と解析（analyze、全種別共通）
 
 1 exp 内の job 間の比較。exp をまたぐ比較は対象外。報告の書き方は `reporting.md`。
 
 ## 手順
-1. 入力: P6 合格の job のみ。不合格は `status: excluded` にし理由を判断ログへ。
+1. 入力: check 合格の job のみ。不合格は `status: excluded` にし理由を判断ログへ。
 2. QoI を最新 run から再実行可能なスクリプトで抽出（`analysis/`）。手作業で転記しない。
 3. 各 QoI に `u_num`（`verification.md`「数値不確かさの合成」）。V2–V4 は依存 exp を引用。
 4. 基準 job との差 Δ と `U = 2 sqrt(u_a² + u_b²)`。`|Δ| > U` で有意。

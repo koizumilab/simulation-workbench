@@ -7,10 +7,15 @@
       "particles"
     ],
     "properties": {
+      "properties_file": {"type": "string"},
+      "property_refs": {"type": "object"},
+      "assumptions": {"type": "object"},
+      "properties_required": {"type": "boolean"}, "properties_waiver_reason": {"type": "string"},
       "code": {
         "type": "object",
         "required": [
-          "name"
+          "name",
+          "version"
         ],
         "properties": {
           "name": {
@@ -132,6 +137,7 @@
       }
     }
   },
+  "property_names": ["particle_density", "youngs_modulus", "poisson_ratio", "restitution_coefficient", "sliding_friction_coefficient", "rolling_friction_coefficient", "twisting_friction_coefficient", "particle_diameter_d50", "particle_diameter_d10", "particle_diameter_d90", "particle_size_distribution", "particle_sphericity", "cohesion_surface_energy", "wall_youngs_modulus", "wall_friction_coefficient", "reference_angle_of_repose", "reference_bulk_density", "reference_friction_angle"],
   "qoi_names": [
     "angle_of_repose",
     "packing_fraction",

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import ROOT, run_type_script  # noqa: E402
+from helpers import ROOT, load_json, read_text, run_type_script  # noqa: E402
 
 FX = os.path.join(ROOT, "tests", "fixtures", "fem")
 
@@ -29,7 +29,7 @@ class FemCheckTest(unittest.TestCase):
             self.assertIn("V1: {verdict: pass", r.stdout)
             self.assertIn("カットバック 1 回", r.stdout)
             self.assertIn("最大反復 9", r.stdout)
-            self.assertEqual(len(open(csv).read().splitlines()), 6)
+            self.assertEqual(len(read_text(csv).splitlines()), 6)
 
     def test_abaqus_fail(self):
         r = run("fem_check.py", os.path.join(FX, "abaqus_fail"))
@@ -207,7 +207,7 @@ class FemSchemaThresholdTest(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, "core", "scripts"))
         import simcheck as sc
         d = os.path.join(ROOT, "types", "fem")
-        th = json.load(open(os.path.join(d, "thresholds.json")))
+        th = load_json(os.path.join(d, "thresholds.json"))
         for k, e in th.items():
             self.assertRegex(k, r"^V[0-7]\.[a-z0-9_]+$")
             self.assertTrue(e["source"])
@@ -264,10 +264,10 @@ design:
 class GuardrailsTest(unittest.TestCase):
     def test_definitions(self):
         d = os.path.join(ROOT, "types", "fem")
-        rules = json.load(open(os.path.join(d, "guardrails.json")))["rules"]
+        rules = load_json(os.path.join(d, "guardrails.json"))["rules"]
         ids = [r["id"] for r in rules]
         self.assertEqual(len(ids), len(set(ids)))
-        th = json.load(open(os.path.join(d, "thresholds.json")))
+        th = load_json(os.path.join(d, "thresholds.json"))
         for r in rules:
             self.assertRegex(r["id"], r"^fem\.[a-z_]+\.[a-z_0-9]+$")
             self.assertIn(r["gate"], ("design", "input", "check", "analyze"))
@@ -302,7 +302,7 @@ class GuardrailsTest(unittest.TestCase):
 
     def test_balance_scripts_via_rules(self):
         with tempfile.TemporaryDirectory() as d:
-            write(d, "energy.csv", open(os.path.join(FX, "energy_bad.csv")).read())
+            write(d, "energy.csv", read_text(os.path.join(FX, "energy_bad.csv")))
             write(d, "reaction.csv", "RF,APPLIED\n-500,500\n-999.5,1000\n")
             self.assertEqual(run("fem_balance.py", "energy", os.path.join(d, "energy.csv"), "--run-dir", d).returncode, 1)
             self.assertEqual(run("fem_balance.py", "reaction", "--csv", os.path.join(d, "reaction.csv"), "--run-dir", d).returncode, 0)

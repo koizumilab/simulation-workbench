@@ -1,9 +1,9 @@
 ---
 name: prepare-inputs
-description: {{title}}シミュレーションの input ファイルと OpenPBS ジョブスクリプト（submit.sh）を、metadata.yaml と job.yaml の設計から job ごとに作成・出力する（P4 前半）。input を書く、構造/メッシュ/初期配置を作る、パラメータを反映する、生成スクリプトを作るときに使う。作成後の点検は verify-inputs。
+description: {{title}}シミュレーションの input ファイルと OpenPBS ジョブスクリプト（submit.sh）を、metadata.yaml と job.yaml の設計から job ごとに作成・出力する（input（作成））。input を書く、構造/メッシュ/初期配置を作る、パラメータを反映する、生成スクリプトを作るときに使う。作成後の点検は verify-inputs。
 ---
 
-# prepare-inputs（P4 前半: 作成）
+# prepare-inputs（input）
 
 ## 読むもの
 - `../../references/core/reporting.md`, `../../references/core/conventions.md`, `../../references/core/pbs.md`, `../../references/core/units.md`

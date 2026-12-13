@@ -1,4 +1,4 @@
-# MD: check（P6）— 検証手法
+# MD: check— 検証手法
 
 ## 自動化（V0/V1 と V3/V5 の補助）
 判定は結果確認時に実行する（`submit.sh` には入れない）。閾値の既定は `references/type/thresholds.json`、上書きは `--threshold KEY=VALUE` > metadata.yaml `verification.thresholds`。
@@ -64,7 +64,7 @@ uv run python scripts/md_ensemble.py thermo.csv --temp-col Temp --target-T T --n
 
 ## V2 離散化（時間刻み）
 - **NVE エネルギー保存**: 本計算と同じ設定で NVE を短時間走らせ、全エネルギーのドリフト（線形フィットの傾き）を `meV/atom/ns` または `kT/ns/自由度` で評価。目安: |drift| < `V2.energy_drift_kt_per_ns_dof`（0.01 kT/ns/dof）、揺らぎ / 運動エネルギー揺らぎ ≪ 1。
-- 保存量: NVE が使えない系（熱浴付き本計算）は GROMACS `Conserved-En.`（`gmx energy`）・LAMMPS `econserve`（thermo キーワード、版により要確認）の時系列でドリフトを見る。
+- 保存量: NVE が使えない系（熱浴付き本計算）は GROMACS `Conserved-En.`（`gmx energy`）・LAMMPS `econserve`（thermo キーワード、version により要確認）の時系列でドリフトを見る。
 - 揺らぎ比 sd(E)/sd(KE) ≪ 1 も併せて見る（`md_drift.py --ke-col`）。
 - 力計算の精度（カットオフ打切り・PME/PPPM 精度・Verlet buffer）がドリフトの主因になりうる。Δt だけを疑わない。
 - Δt を半分にして QoI が SE 内で一致するか。
@@ -97,7 +97,7 @@ uv run python scripts/md_ensemble.py thermo.csv --temp-col Temp --target-T T --n
 
 ## ポテンシャルの妥当性（V5/V6）
 ガードレール `md.potential.*`・`md.mlip.*`（`guardrails.json`）。QoI の信頼性はポテンシャルの適用性で頭打ちになる。
-- **記録**（V5）: 出典・版・適用範囲（T/P/相）が system にあり、条件が範囲内（`md.potential.provenance` / `valid_range`）。範囲外の使用は結果に注記するか別ポテンシャルで再計算。
+- **記録**（V5）: 出典・version・適用範囲（T/P/相）が system にあり、条件が範囲内（`md.potential.provenance` / `valid_range`）。範囲外の使用は結果に注記するか別ポテンシャルで再計算。
 - **構成整合**（input ゲートのガード `md_ffcheck.py`。V の判定ではない）: 全タイプ対の pair_coeff、setfl/Tersoff/SW/ReaxFF の元素・質量対応、未定義の bond/angle 型。
 - **転移性ベンチマーク**（V6、`md.potential.benchmark`）: 格子定数・凝集エネルギー・弾性定数・空孔形成エネルギー・融点・密度・RDF のうち QoI に近いものを参照値（実験・DFT、出典付き）と比較。許容は aim の tolerance か文献の誤差幅。
 - **短距離反発**: 高エネルギー衝突では対ポテンシャルの近距離挙動（ZBL 接続）を確認。
@@ -110,7 +110,7 @@ uv run python scripts/md_ensemble.py thermo.csv --temp-col Temp --target-T T --n
 - MLIP: テストセット誤差（エネルギー meV/atom、力 meV/Å）と、DFT で検証した少数構造との比較。
 
 ## V7 再現性
-- seed・LAMMPS/GROMACS のバージョン・MPI ランク数・SIMD/GPU 設定・単精度/倍精度（GROMACS `-DGMX_DOUBLE`）を job.yaml/README に記録。
+- seed・LAMMPS/GROMACS の version（`system.code.version`）・MPI ランク数・SIMD/GPU 設定・単精度/倍精度（GROMACS `-DGMX_DOUBLE`）を job.yaml/README に記録（`environment.yaml` と一致）。バックエンド（CPU/GPU/KOKKOS）・並列数が違うと軌跡は分岐する。V7 は統計量（平均・SE）で比べ、NVE ドリフトなど短時間の数値は精度（mixed/double）ごとに閾値を見る。version が違えば別 exp。
 - MD はカオス的で軌道は並列数で分岐する → 軌道の一致ではなく、平均量が SE 内で一致することを確認。seed と並列構成を記録。
 
 ## 失敗パターン
@@ -121,7 +121,7 @@ uv run python scripts/md_ensemble.py thermo.csv --temp-col Temp --target-T T --n
 | pbs.log に `walltime ... exceeded limit`（自動） | walltime 不足 | resource / timeout | extend | restart から継続。`-maxh`/`timer timeout` を walltime 内に設定 |
 | pbs.log にメモリ超過・`Cgroup mem limit exceeded` | mem 指定不足・系が大きい | resource / memory | fix-resources | mem を増やす（`Killed` のみは要確認） |
 | Exit_status < 0 | PBS 起動失敗 | scheduler / launch | rerun | 資源指定・ノードを確認 |
-| `Segmentation fault`（自動） | コードの異常終了 | software / crash | report | 最小入力で再現・版を確認 |
+| `Segmentation fault`（自動） | コードの異常終了 | software / crash | report | 最小入力で再現・version を確認 |
 | `Cannot open`/`No such file`（自動） | 入力・ポテンシャル・restart の不在 | input / missing_file | fix-input | パス・`submit.sh` のコピー漏れを確認 |
 | LAMMPS `Unknown command`/`Illegal ... command`（自動） | 入力の構文エラー | input / syntax | fix-input | 該当コマンドを修正 |
 | `Neighbor list overflow`（LAMMPS、自動・要確認） | `neigh_modify one` 不足・過密 | input / parameter | fix-input | `neigh_modify one/page`↑、重なりを確認 |

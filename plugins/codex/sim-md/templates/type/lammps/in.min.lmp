@@ -1,4 +1,4 @@
-# P5 段 1: エネルギー最小化。 lmp -in in.min.lmp -log log.min.lammps
+# run 段 1: エネルギー最小化。 lmp -in in.min.lmp -log log.min.lammps
 units           real                   # real: 時間 fs, 圧力 atm / metal: 時間 ps, 圧力 bar
 atom_style      full                   # <系に合わせる>
 boundary        p p p

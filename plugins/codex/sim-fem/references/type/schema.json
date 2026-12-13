@@ -3,6 +3,10 @@
     "type": "object",
     "required": ["geometry", "materials", "analysis", "code"],
     "properties": {
+      "properties_file": {"type": "string"},
+      "property_refs": {"type": "object"},
+      "assumptions": {"type": "object"},
+      "properties_required": {"type": "boolean"}, "properties_waiver_reason": {"type": "string"},
       "description": {"type": "string"},
       "geometry": {"type": "object",
                    "properties": {"source": {"type": ["string", "null"]},
@@ -30,8 +34,8 @@
                                   "solver": {"type": "string", "enum": ["implicit", "explicit", "direct", "iterative"]},
                                   "nonlinear_geometry": {"type": "boolean"}}},
       "code": {"type": "object",
-               "required": ["name"],
-               "properties": {"name": {"type": "string"}, "version": {"type": ["string", "null"]}}},
+               "required": ["name", "version"],
+               "properties": {"name": {"type": "string"}, "version": {"type": "string"}}},
       "sources": {"type": ["array", "null"]}
     }
   },
@@ -56,6 +60,7 @@
       "seed": {"type": "integer"}
     }
   },
+  "property_names": ["density", "youngs_modulus", "poisson_ratio", "yield_stress", "hardening_modulus", "hardening_exponent", "strength_coefficient", "ultimate_tensile_strength", "true_stress_strain_curve", "thermal_expansion_coefficient", "thermal_conductivity", "specific_heat", "friction_coefficient", "fracture_toughness", "damping_ratio", "reference_max_displacement"],
   "qoi_names": ["reaction_force", "max_displacement", "max_von_mises", "strain_energy", "initial_stiffness",
                 "peak_load", "natural_frequency", "buckling_load", "stress_concentration_factor"]
 }

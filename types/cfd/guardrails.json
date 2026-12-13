@@ -48,7 +48,7 @@
    "severity": "error",
    "summary": "液相線・固相線・潜熱を下流（ExaCA/MICRESS）と同じ物性データ（パス+ハッシュ）で定義した",
    "check": {
-    "manual": "system.fluid.properties_ref が下流 exp と同じファイル・同じハッシュを指すことを確認し ack を記録する"
+    "manual": "system.properties_file が下流 exp と同じ CSV を指し、熱履歴 meta.yaml の properties_ref のハッシュが下流の CSV と一致することを確認し ack を記録する"
    },
    "ref": "analyze.md#組織計算への熱履歴の受け渡し",
    "scope": "exp"

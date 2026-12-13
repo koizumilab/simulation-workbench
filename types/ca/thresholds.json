@@ -78,5 +78,10 @@
     "value": 0.3,
     "unit": "",
     "source": "ランダム方位を想定したときの最多方位クラスの割合。経験則・要調整"
+  },
+  "V0.bytes_per_cell": {
+    "value": null,
+    "unit": "B/cell",
+    "source": "領域セル数あたりのデバイスメモリ（B）。ExaCA の version 依存で公式に値の記載なし。smoke test の実測から metadata.yaml verification.thresholds に設定（推測値は入れない）"
   }
 }

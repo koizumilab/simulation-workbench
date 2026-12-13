@@ -1,4 +1,4 @@
-# FEM: check（P6）— 検証手法
+# FEM: check— 検証手法
 
 ## 自動化スクリプト（プラグインルート基準）
 | 目的 | コマンド | レベル |
@@ -7,7 +7,7 @@
 | エネルギー収支（CSV） | `uv run python scripts/fem_balance.py energy energy.csv [--quasi-static] [--run-dir <run>]` | V5 |
 | 反力釣合い | `uv run python scripts/fem_balance.py reaction --reactions R1 R2 --applied F [--run-dir <run>]` | V5 |
 | h=(V/N)^(1/d) と gci コマンド生成 | `uv run python scripts/fem_mesh_h.py --vol V --dim d --n N1 N2 N3 --phi f1 f2 f3 --order p --qoi disp\|stress` | V2 |
-| QoI 抽出・収束表への追記 | `uv run python scripts/fem_extract.py out.csv --col <列> --stat last --append-csv analysis/verification/mesh_conv.csv --label-col h --label <h>` | V2, P7 |
+| QoI 抽出・収束表への追記 | `uv run python scripts/fem_extract.py out.csv --col <列> --stat last --append-csv analysis/verification/mesh_conv.csv --label-col h --label <h>` | V2, analyze |
 | 収束表 | `uv run python scripts/simwb.py conv ...` / `gci ...` | V2 |
 | MMS 次数・パッチテスト判定 | `uv run python scripts/fem_order.py order --h ... --err ... --expect p` / `patch --err ...` | V6 |
 
@@ -17,7 +17,7 @@
 - ガードレール: `guardrails.json`（ゲートで止める/警告するルール）。script ルールは `fem_guard.py`（`depends-h`/`units`/`locking`/`sources`）と `fem_balance.py` を呼ぶ。run ディレクトリに `energy.csv`（ALLIE/ALLKE/ALLWK/ALLAE/ETOTAL）と `reaction.csv`（列 `RF`=反力、`APPLIED`=外力。最終行を使う）を置く規約。`fem_guard.py` の `depends-h`/`units`/`sources` は metadata.yaml の読み込みに PyYAML が必要（無ければ exit 2）。`depends-h` は `design.fixed.h_converged` に収束試験で採用した h を記録する前提。
 - 判定はジョブ（`submit.sh`）に入れない。結果確認時（`verify-results`）に実行する。
 - 層の分類順: `classify_pbs`（scheduler/resource: Exit_status と `pbs.log`。Abaqus ライセンス失敗は resource/license、メモリ超過は resource/memory）→ アプリのログ（software/input/numerical）。PBS 層の fail では V1 は `unknown`（ログが途中で切れるため）。
-- Abaqus `.sta` の列配置は版で異なり得る。パーサは「小数表記の連続 3 値 = 総時間・ステップ時間・増分時間」とみなす（要確認: 使用版で 1 度目視照合）。陽解法の `.sta` は増分行を解析できない場合がある。
+- Abaqus `.sta` の列配置は Abaqus の version で異なり得る。パーサは「小数表記の連続 3 値 = 総時間・ステップ時間・増分時間」とみなす（要確認: 使用 version で 1 度目視照合）。陽解法の `.sta` は増分行を解析できない場合がある。
 - CalculiX の V1、FEniCS の V0/V1 は自動判定未対応（`--marker` で V0 のみ）。
 
 ## V0 正常終了
@@ -42,12 +42,12 @@
   | `TOO MANY ATTEMPTS` / `TIME INCREMENT REQUIRED IS LESS THAN THE MINIMUM` | 接触の不連続・材料軟化・座屈 | 増分↓、接触安定化、粘性正則化、弧長法（Riks） | numerical / nonconvergence | fix-input | ○ |
   | excessive distortion | 大変形・メッシュ粗・要素タイプ | リメッシュ/ALE、要素変更、メッシュ細分化 | numerical / instability | fix-input（離散化起因なら redesign） | ○ |
   | zero pivot / numerical singularity | 拘束不足・未接続部品・材料 0 剛性（座屈・材料不安定なら numerical。要確認） | 剛体モード拘束、接続確認 | input / parameter | fix-input | ○ |
-  | MOOSE `DIVERGED_LINE_SEARCH` / `DIVERGED_MAX_IT` / `Solve Did NOT Converge` | 初期値・接線不整合・材料の非凸 | 初期値/dt 見直し、`-snes_test_jacobian` 等でヤコビアン検証（要確認: オプション名は版依存） | numerical / nonconvergence | fix-input | ○ |
+  | MOOSE `DIVERGED_LINE_SEARCH` / `DIVERGED_MAX_IT` / `Solve Did NOT Converge` | 初期値・接線不整合・材料の非凸 | 初期値/dt 見直し、`-snes_test_jacobian` 等でヤコビアン検証（要確認: オプション名は version 依存） | numerical / nonconvergence | fix-input | ○ |
   | MOOSE `DIVERGED_DTOL` | 残差の発散 | dt・初期値・材料の見直し | numerical / divergence | fix-input（繰り返すなら redesign） | ○ |
   | MOOSE `DIVERGED_FNORM_NAN` / `DIVERGED_NANORINF` | NaN/Inf の発生 | 最初に出た time step・変数を特定 | numerical / nan | fix-input | ○ |
   | MOOSE `*** ERROR ***`（ファイル不在以外） | 入力の誤り（実行時エラーの可能性もあり要確認） | メッセージのオブジェクト・パラメータを修正 | input / parameter（ファイル不在は missing_file） | fix-input | ○ |
   | CalculiX `*ERROR reading ...` / その他 `*ERROR` | 入力の構文エラー / 値の誤り（後者は要確認） | 該当カードを修正 | input / syntax・parameter | fix-input | ○ |
-  | segfault / `MPI_ABORT` | ソフトウェア異常。最初に落ちた rank のログを確認 | 版・並列数・入力の切り分けを報告 | software / crash・mpi_abort | report | ○ |
+  | segfault / `MPI_ABORT` | ソフトウェア異常。最初に落ちた rank のログを確認 | version・並列数・入力の切り分けを報告 | software / crash・mpi_abort | report | ○ |
   | walltime 超過 / メモリ超過 / ライセンス取得失敗（Abaqus ライセンス待ち・不足を含む） | 資源・ライセンス不足（`pbs.log` と stdout の文字列。書式は要確認） | walltime・mem を調整 / ライセンス空きを確認して再投入 | resource / timeout・memory・license | extend・fix-resources・rerun | ○ |
   | 応力がチェッカーボード | 体積ロッキング・アワーグラス | ハイブリッド/2 次要素、アワーグラス制御 | numerical / instability（目視で判断） | redesign | |
   | `negative eigenvalues`（.msg） | 座屈・材料不安定・接触の開閉 | 物理なら Riks/安定化、数値なら接触定義・増分を見直し | physical / nonphysical か numerical（目視） | redesign / fix-input | |
@@ -64,7 +64,7 @@
 - **p 細分化**: 要素次数を上げて QoI の変化。
 - **要素タイプの感度**: 完全積分/低減積分/非適合モード/ハイブリッドで QoI を比較（ロッキング・アワーグラスの検出）。
 - **エネルギーノルム**: ひずみエネルギーの収束（h^{2p}）は全体指標として有効。
-- **誤差推定**: ZZ（応力回復）誤差推定、Abaqus の誤差指標出力変数（名称・利用可否は版で要確認）、適応メッシュの指標。
+- **誤差推定**: ZZ（応力回復）誤差推定、Abaqus の誤差指標出力変数（名称・利用可否は version で要確認）、適応メッシュの指標。
 - **時間刻み**: 動的・過渡解析で Δt 半減の感度。陽解法は安定限界 Δt_crit ≈ L_min/c_d（質量スケーリングの影響を確認）。
 - 応力特異点で応力が細分化とともに増え続ける → QoI の定義を見直す（特異点は収束しない）。
 
@@ -100,9 +100,9 @@
 - **実験比較**: 荷重–変位曲線、ひずみゲージ、DIC 場（同じ位置・同じ量で比較）。キャリブレーションに使ったデータとは別のデータで検証。
 
 ## V7 再現性
-- 同 input で結果一致（並列の直接法は丸め差のみ）。ソフト版・ソルバ設定を記録。
+- 同 input で結果一致（並列の直接法は丸め差のみ）。ソフトの version・ソルバ設定を記録。
 - 並列数（MPI ランク/スレッド）を変えた QoI 差が反復法許容差内。
-- 記録: コード・版・ユーザーサブルーチンのハッシュ、メッシュファイル（または生成スクリプト + gmsh 版）、材料パラメータ出典。
+- 記録: コード・version・ユーザーサブルーチンのハッシュ、メッシュファイル（または生成スクリプト + gmsh version）、材料パラメータ出典。
 
 ## 参考
 - ASME V&V 10-2019（固体力学の V&V）

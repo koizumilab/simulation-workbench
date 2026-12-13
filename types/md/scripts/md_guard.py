@@ -3,7 +3,7 @@
 
   uv run python scripts/md_guard.py <subcmd> <dir> [--threshold KEY=VALUE]
 
-  exp スコープ（dir = {exp_dir}）: ff-provenance（力場の出典・版が system に記録されているか。要 PyYAML）
+  exp スコープ（dir = {exp_dir}）: ff-provenance（力場の出典・version が system に記録されているか。要 PyYAML）
                                     ff-range（design の T/P が system.forcefield.valid_range 内か。要 PyYAML）
   run スコープ（dir = {run_dir}。{run_dir}/thermo.csv = md_extract.py の出力と job.yaml の params）:
                                     energy-drift（NVE の全エネルギードリフト = md_drift.py）
@@ -47,7 +47,7 @@ def eval_provenance(meta):
         miss.append("system.sources（出典・ファイルのパスと sha256）")
     if miss:
         return out(FAIL, "未記録: " + ", ".join(miss))
-    return out(PASS, f"力場 {f['name']} の出典・版が記録済み")
+    return out(PASS, f"力場 {f['name']} の出典・version が記録済み")
 
 
 def eval_range(meta):

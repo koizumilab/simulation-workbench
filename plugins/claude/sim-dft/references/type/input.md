@@ -1,4 +1,4 @@
-# DFT: input（P4）
+# DFT: input
 
 ## 構成（VASP 例）
 - `INCAR`, `POSCAR`, `KPOINTS`（または KSPACING）, `POTCAR`（ライセンス上、リポジトリにコミットしない。生成手順と PP 名を記録）
@@ -14,6 +14,7 @@
 - `{{...}}` を置換して使う。コメント行（`#`/`!`）は残してよい。
 - **job は差分だけ**: 雛形（`templates/type/INCAR`・`pw.in`）から作り、job は `job.yaml: params` の差分（ENCUT、k 点、モードなど）だけを持つ。input は params から生成する（`simwb.py render` が使える。手でコピー・編集しない）。
 - 複数 exp で使う PP（POTCAR/UPF）はパスとハッシュ（md5/sha256）を `system.pseudopotential.files` に書く。exp にコピーしない（POTCAR はコミットしない）。
+- **version 依存の入力**: INCAR タグ（IVDW・LASPH・METAGGA 等）と QE の `input_dft`・vdW・occupations の指定は `system.code.version` で既定値・名前が変わり得る。雛形を使った version を job 記録に残し、version を変えたら input を再点検する（`plan.md`「version 依存」）。
 - 点検は `scripts/dft_potcheck.py <runs/n>`（PP と入力の整合）。
 
 ## 生成
@@ -25,7 +26,7 @@
 | 項目 | 確認 |
 |---|---|
 | 構造 | 原子数・組成・格子定数・最近接距離（異常接近 < 0.7 Å なし）・空間群（spglib） |
-| POTCAR | 元素順 = POSCAR の元素順。PP 版が system と一致。`grep -E 'TITEL|ENMAX' POTCAR` で確認（`dft_potcheck.py` が元素順・生成汎関数の混在・ENCUT を自動点検） |
+| POTCAR | 元素順 = POSCAR の元素順。PP の version（POTCAR の TITEL 日付、QE は PP セット名と version）が system と一致。`grep -E 'TITEL|ENMAX' POTCAR` で確認（`dft_potcheck.py` が元素順・生成汎関数の混在・ENCUT を自動点検） |
 | PP の妥当性 | 生成汎関数 = 計算汎関数。半内殻（_pv/_sv/_d）の選択が系に合う（plan.md「PP の選定」）。QE は UPF の element・pseudo_type・functional が ATOMIC_SPECIES と一致し、ecutwfc/ecutrho が PP 推奨（SSSP/UPF ヘッダ）以上。PP を変える比較は convergence/PP の種類 exp で保証 |
 | ENCUT | depends_on の値と一致。PREC。最大 ENMAX 以上、セル緩和は × 1.3 以上（`V5.encut_enmax_factor*`）。QE は ecutwfc/ecutrho が PP 推奨以上 |
 | k 点 | 密度が job 間で同一（Å⁻¹）。Γ 中心/MP（六方晶は Γ 中心）。異方セルは軸ごとに調整 |
@@ -48,7 +49,7 @@
 | O, N, F, C, H | ENCUT が最大 ENMAX 以上（`dft_potcheck.py`）。全 job で同一 |
 | 遷移金属酸化物・f 電子 | LDAU/LDAUTYPE/LDAUL/LDAUU/LDAUJ の元素順 = POSCAR 順。U 値の出典。U あり/なしの化合物を同じ式で比較していないか |
 | Fe, Co, Ni, Mn, Cr | ISPIN=2、MAGMOM（原子数と一致）、FM/AFM の初期配置。QE は nspin と starting_magnetization(i) |
-| 重元素 | SOC を使うなら LSORBIT/非コリニア版（QE: noncolin, lspinorb と相対論 PP）。比較 job 間で統一 |
+| 重元素 | SOC を使うなら LSORBIT/非コリニア ビルド（QE: noncolin, lspinorb と相対論 PP）。比較 job 間で統一 |
 | 層状・分子系 | IVDW（11/12 等）が system.vdw と一致。全 job で統一 |
 | 金属 + 絶縁体 混在 | ISMEAR/SIGMA（QE: occupations/degauss）を全 job・参照状態で統一 |
 | 分子参照（O2 等） | 十分大きなボックス・スピン偏極・Γ 点のみ。補正の出典 |

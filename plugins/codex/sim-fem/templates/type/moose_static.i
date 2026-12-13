@@ -1,4 +1,4 @@
-# MOOSE 線形弾性（準静的）の骨格。ブロック名は版で変わる: 旧 [Modules/TensorMechanics/Master]、新 [Physics/SolidMechanics/QuasiStatic]（使用版で要確認）。
+# MOOSE 線形弾性（準静的）の骨格。ブロック名は version で変わる: 旧 [Modules/TensorMechanics/Master]、新 [Physics/SolidMechanics/QuasiStatic]（使用 version で要確認）。
 # 実行: mpirun -np $NCPUS moose-opt -i input.i Mesh/file=mesh_h1.0.msh
 [GlobalParams]
   displacements = 'disp_x disp_y'
@@ -38,7 +38,7 @@
     type = NeumannBC
     variable = disp_x
     boundary = load
-    value = 100   # 引張応力 [MPa]（符号は版で確認）
+    value = 100   # 引張応力 [MPa]（符号は version で確認）
   []
 []
 [Materials]
