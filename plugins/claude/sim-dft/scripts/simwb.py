@@ -989,7 +989,8 @@ def cmd_parquet(a):
         t = simcheck.read_table(a.input)
         simcheck.write_parquet(out, {n: t[n] for n in t.header})
     except ValueError as e:
-        sys.exit(f"parquet: {e}")
+        print(f"parquet: {e}", file=sys.stderr)
+        sys.exit(2)
     print(f"{out}: {len(t.header)} 列 × {len(t[t.header[0]])} 行")
 
 

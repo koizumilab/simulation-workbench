@@ -370,9 +370,13 @@ class PhysTest(unittest.TestCase):
 
     def test_parquet_roundtrip_or_hint(self):
         try:
-            import duckdb, pyarrow  # noqa: F401
+            import duckdb  # noqa: F401
         except ImportError:
             duckdb = None
+        try:
+            import pyarrow  # noqa: F401
+        except ImportError:
+            pyarrow = None
         with tempfile.TemporaryDirectory() as d:
             csv = self.table(d, "t.csv", "t,x\n0,1\n1,2\n2,3\n")
             pq = os.path.join(d, "t.parquet")
@@ -381,6 +385,11 @@ class PhysTest(unittest.TestCase):
                 with self.assertRaises(ValueError) as cm:
                     simcheck.read_table(pq)
                 self.assertIn("uv add duckdb", str(cm.exception))
+                return
+            if pyarrow is None:
+                with self.assertRaises(ValueError) as cm:
+                    simcheck.write_parquet(pq, {"x": [1.0]})
+                self.assertIn("uv add pyarrow", str(cm.exception))
                 return
             r = subprocess.run([sys.executable, os.path.join(ROOT, "core/scripts/simwb.py"), "parquet", csv],
                                capture_output=True, text=True)

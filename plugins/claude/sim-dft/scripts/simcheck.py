@@ -831,6 +831,8 @@ def read_parquet(path, columns=None, where=None):
         except (TypeError, ValueError):
             if columns:
                 raise ValueError(f"列 '{n}' が数値でない: {path}") from None
+    if not t:
+        raise ValueError(f"数値列がない: {path}")
     t.header, t.skipped = tuple(n for n in got if n in t), 0
     return t
 
