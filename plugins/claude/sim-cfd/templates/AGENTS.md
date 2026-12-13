@@ -13,6 +13,11 @@ simulation-workbench（sim-* プラグイン）の規約で運用する。詳細
 - agent は作業ごとに適したツール（種別スクリプト・`simwb.py`・解析ライブラリ・サブエージェント）を使い分け、既存スクリプトで足りる処理を自前実装しない。実行は `uv run`。
 - 判断は README の判断ログに残す。
 
+## 解析コードの配置（Python / TypeScript）
+- ワークスペースに解析・抽出・作図のコードを書くときは `src/` 配下に置く（アドホックなスクリプトを exp 直下に散らさない）。Python は `src/<package>/`、TypeScript は `src/` に。実行は `uv run python -m <package>.<module>`。
+- Parquet の入出力は `src/utils/`（例 `src/utils/parquet.py`）に 1 か所だけ置き、他のコードはそこ経由で読み書きする。読みは DuckDB、書きは pyarrow（`conventions.md`「表データ」）。プラグイン同梱の `simcheck.read_parquet` / `simwb.py parquet` があればそれを呼ぶ（再実装しない）。
+- DuckDB / pyarrow が未導入なら、ユーザーの承認を得て `uv add duckdb pyarrow` で導入する。
+
 ## hook
 - hook（`pbs_guard.py`）はプラグインに同梱せず、setup が `.simwb/hooks/` に配置し、`.claude/settings.json` の PreToolUse から呼ぶ（`simsetup.py hooks`）。
 - プラグインを更新したら `uv run python <plugin>/scripts/simsetup.py hooks --workspace . --platform <p> --apply` で再配置する（配置済み version は `.simwb/hooks/VERSION`）。外すときは `--remove`。

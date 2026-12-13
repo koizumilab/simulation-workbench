@@ -21,6 +21,9 @@ jobs:
       - name: tests (with PyYAML)
         run: |
           uv run --python 3.14 --with pyyaml python -m unittest discover -s tests -v
+      - name: tests (with DuckDB / pyarrow)
+        run: |
+          uv run --python 3.14 --with duckdb --with pyarrow python -m unittest discover -s tests -v
       - name: warn if plugin changed without version bump
         if: github.event_name == 'pull_request'
         run: |
