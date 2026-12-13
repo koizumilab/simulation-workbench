@@ -81,6 +81,7 @@ README の表は正本から作る。記録の作成・更新は `record-experim
 - 読み出しは `simcheck.read_table(path)`（拡張子 `.parquet` で DuckDB に切り替わる）か `simcheck.read_parquet(path, columns, where)`。自前で DuckDB を呼ばない。対話的な集計は `duckdb -c "SELECT ... FROM 'x.parquet'"` のインライン SQL でよい。
 - 変換・書き込み: `uv run python scripts/simwb.py parquet <in.csv> [-o out.parquet]`。DuckDB（読み）・pyarrow（書き）は任意依存で、標準ライブラリのみの規約の例外（DFT の spglib と同じ）。
 - 未導入なら読み出しは `ValueError`（check は exit 2 / `unknown`）で導入手順を示す。agent は `uv add duckdb pyarrow`（一時利用は `uv run --with duckdb --with pyarrow`）を提案し、**ユーザーの承認を得て**実行する。書き込みは pyarrow をプロジェクトの uv 環境に追加するのを推奨する。
+- ワークスペースに Python / TypeScript の解析コードを書くときは `src/` 配下に置き、Parquet の入出力は `src/utils/` に分離する（ワークスペースの `AGENTS.md`「解析コードの配置」）。
 - クラスタ等で導入できない環境では CSV で保存する（Parquet は必須ではない）。
 
 ## 記録の原則
