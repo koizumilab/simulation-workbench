@@ -982,6 +982,18 @@ def read_table(path):
     return header, rows
 
 
+def cmd_parquet(a):
+    """CSV / 空白区切りの数値表を Parquet に変換する（書き込みは pyarrow）。"""
+    out = a.output or os.path.splitext(a.input)[0] + ".parquet"
+    try:
+        t = simcheck.read_table(a.input)
+        simcheck.write_parquet(out, {n: t[n] for n in t.header})
+    except ValueError as e:
+        print(f"parquet: {e}", file=sys.stderr)
+        sys.exit(2)
+    print(f"{out}: {len(t.header)} 列 × {len(t[t.header[0]])} 行")
+
+
 def cmd_concat(a):
     if len(a.inputs) < 2:
         sys.exit("入力は 2 つ以上")
@@ -1098,6 +1110,11 @@ def main():
     s.add_argument("--skip", type=int, default=0, help="先頭から捨てる点数")
     s.add_argument("--tol", type=float, help="SE の許容値")
     s.set_defaults(f=cmd_blockavg)
+
+    s = sp.add_parser("parquet", help="CSV / 空白区切りの数値表を Parquet に変換（読み出しは DuckDB、書き込みは pyarrow）")
+    s.add_argument("input")
+    s.add_argument("-o", "--output", help="出力先（既定: 入力の拡張子を .parquet に）")
+    s.set_defaults(f=cmd_parquet)
 
     s = sp.add_parser("concat", help="extend した複数 run の時系列を時刻で連結（重複・巻き戻りは後の run を優先）")
     s.add_argument("out")

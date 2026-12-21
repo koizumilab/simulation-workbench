@@ -744,6 +744,8 @@ def read_table(path, columns=None):
     """
     if not os.path.isfile(path):
         raise ValueError(f"ファイルがない: {path}")
+    if path.lower().endswith(".parquet"):
+        return read_parquet(path, columns)
     header, rows, skipped = None, [], 0
     with open(path, errors="replace") as f:
         for line in f:
@@ -784,6 +786,62 @@ def read_table(path, columns=None):
         t[names[i]] = [r[i] if i < len(r) else float("nan") for r in rows]
     t.header, t.skipped = tuple(names), skipped
     return t
+
+
+def _need(mod, hint):
+    """任意依存の import。無ければ導入手順つきの ValueError（呼び出し側で exit 2 / unknown）。"""
+    try:
+        return __import__(mod)
+    except ImportError:
+        raise ValueError(f"{mod} が未導入。導入を進める: {hint}（ユーザーの承認を得て実行）") from None
+
+
+def read_parquet(path, columns=None, where=None):
+    """Parquet を DuckDB で読む（任意依存）。必要な列・行だけ読む。
+
+    columns: 列名のリスト（None なら全列）。where: SQL の WHERE 句（例 `t > 100`。信頼できる入力のみ）。
+    数値列だけを Table にする。DuckDB 未導入・列なしは ValueError。
+    """
+    if not os.path.isfile(path):
+        raise ValueError(f"ファイルがない: {path}")
+    duckdb = _need("duckdb", "`uv add duckdb`（一時利用は `uv run --with duckdb ...`）")
+    q = lambda c: '"' + str(c).replace('"', '""') + '"'
+    con = duckdb.connect()
+    try:
+        names = [r[0] for r in con.execute("DESCRIBE SELECT * FROM read_parquet(?)", [path]).fetchall()]
+        for c in columns or []:
+            if str(c) not in names:
+                raise ValueError(f"列 '{c}' がない（列: {', '.join(names)}）: {path}")
+        sel = ", ".join(q(c) for c in columns) if columns else "*"
+        sql = f"SELECT {sel} FROM read_parquet(?)" + (f" WHERE {where}" if where else "")
+        cur = con.execute(sql, [path])
+        got = [d[0] for d in cur.description]
+        data = cur.fetchall()
+    except duckdb.Error as e:
+        raise ValueError(f"Parquet を読めない: {path}: {e}") from None
+    finally:
+        con.close()
+    if not data:
+        raise ValueError(f"数値行がない: {path}")
+    t = Table()
+    for i, n in enumerate(got):
+        col = [r[i] for r in data]
+        try:
+            t[n] = [float("nan") if x is None else float(x) for x in col]
+        except (TypeError, ValueError):
+            if columns:
+                raise ValueError(f"列 '{n}' が数値でない: {path}") from None
+    if not t:
+        raise ValueError(f"数値列がない: {path}")
+    t.header, t.skipped = tuple(n for n in got if n in t), 0
+    return t
+
+
+def write_parquet(path, cols):
+    """列名→数値リストの dict を Parquet に書く（pyarrow、任意依存）。"""
+    pa = _need("pyarrow", "`uv add pyarrow`（一時利用は `uv run --with pyarrow ...`）")
+    import pyarrow.parquet as pq
+    pq.write_table(pa.table({k: list(v) for k, v in cols.items()}), path)
 
 
 def _flat(cols):
